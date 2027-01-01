@@ -1,0 +1,10 @@
+  visor abierto 88 s (1 de 4): proceso  → 
+  visor abierto 88 s (2 de 4): proceso  → 
+  visor abierto 88 s (3 de 4): proceso  → 
+  visor abierto 88 s (4 de 4): proceso  → 
+  razones de cada cierre, según Android:
+Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+✓ control con el visor web
+✓ sin caídas
+  procesador:  AMD EPYC 7763 64-Core Processor · caídas del propio sistema: 0 · programas que se cayeron:  1 com.android.systemui, 2 com.google.android.apps.messaging, 2 com.google.android.apps.nexuslauncher, 1 com.google.android.apps.wellbeing, 1 com.google.android.gms, 1 com.google.android.gms.persistent, 1 com.google.android.gms.ui, 1 com.google.android.gms.unstable, 1 com.google.android.googlequicksearchbox:interactor, 1 com.google.android.googlequicksearchbox:search, 1 com.google.android.partnersetup, 1 com.google.android.providers.media.module, 1 system_server, · dentro de las bibliotecas de Nexa: 0

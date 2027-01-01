@@ -1,0 +1,134 @@
+--------- beginning of crash
+01-01 16:44:09.457  1246  1250 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xc in tid 1250 (HeapTaskDaemon), pid 1246 (s.nexuslauncher)
+01-01 16:44:10.942  2909  2909 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 16:44:10.947  2909  2909 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 16:44:10.947  2909  2909 F DEBUG   : Revision: '0'
+01-01 16:44:10.947  2909  2909 F DEBUG   : ABI: 'x86_64'
+01-01 16:44:10.947  2909  2909 F DEBUG   : Timestamp: 2027-01-01 16:44:09.929316598+0000
+01-01 16:44:10.947  2909  2909 F DEBUG   : Process uptime: 21s
+01-01 16:44:10.947  2909  2909 F DEBUG   : Page size: 16384 bytes
+01-01 16:44:10.947  2909  2909 F DEBUG   : Cmdline: com.google.android.apps.nexuslauncher
+01-01 16:44:10.947  2909  2909 F DEBUG   : pid: 1246, tid: 1250, name: HeapTaskDaemon  >>> com.google.android.apps.nexuslauncher <<<
+01-01 16:44:10.947  2909  2909 F DEBUG   : uid: 10180
+01-01 16:44:10.947  2909  2909 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x000000000000000c
+01-01 16:44:10.947  2909  2909 F DEBUG   : Cause: null pointer dereference
+01-01 16:44:10.947  2909  2909 F DEBUG   :     rax 0000000000000000  rbx 000000001427b060  rcx 0000000000000fb8  rdx 0000000000000fb7
+01-01 16:44:10.947  2909  2909 F DEBUG   :     r8  007ffffffffe70bc  r9  000078a0c5c43130  r10 000000000001cfa0  r11 0000789fffeb4698
+01-01 16:44:10.947  2909  2909 F DEBUG   :     r12 000078a0c5c43140  r13 000078a0c5c43130  r14 000078a165c60948  r15 000078a0c5c43130
+01-01 16:44:10.947  2909  2909 F DEBUG   :     rdi 000078a0c5c43130  rsi 000000001427b060
+01-01 16:44:10.947  2909  2909 F DEBUG   :     rbp 000078a0c5c43450  rsp 0000789fca0e41c0  rip 0000789fff6e9f94
+01-01 16:44:10.947  2909  2909 F DEBUG   : 17 total frames
+01-01 16:44:10.947  2909  2909 F DEBUG   : backtrace:
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #00 pc 0000000000641f94  /apex/com.android.art/lib64/libart.so (void art::gc::collector::MarkCompact::ScanObject<true>(art::mirror::Object*)+36) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #01 pc 0000000000636b3d  /apex/com.android.art/lib64/libart.so (art::gc::collector::MarkCompact::MarkingPhase()+1165) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #02 pc 00000000006356c3  /apex/com.android.art/lib64/libart.so (art::gc::collector::MarkCompact::RunPhases()+451) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #03 pc 000000000062eb37  /apex/com.android.art/lib64/libart.so (art::gc::collector::GarbageCollector::Run(art::gc::GcCause, bool)+311) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #04 pc 000000000066aaeb  /apex/com.android.art/lib64/libart.so (art::gc::Heap::CollectGarbageInternal(art::gc::collector::GcType, art::gc::GcCause, bool, unsigned int)+2683) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #05 pc 0000000000682ebb  /apex/com.android.art/lib64/libart.so (art::gc::Heap::ConcurrentGCTask::Run(art::Thread*)+171) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #06 pc 00000000006be615  /apex/com.android.art/lib64/libart.so (art::gc::TaskProcessor::RunAllTasks(art::Thread*)+501) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #07 pc 00000000000161d3  /system/framework/x86_64/boot-core-libart.oat (art_jni_trampoline+131) (BuildId: 2745a90d2047b0ef078df0f659dab52c701a4608)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #08 pc 0000000000048cbc  /system/framework/x86_64/boot-core-libart.oat (java.lang.Daemons$HeapTaskDaemon.runInternal+188) (BuildId: 2745a90d2047b0ef078df0f659dab52c701a4608)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #09 pc 0000000000023b58  /system/framework/x86_64/boot-core-libart.oat (java.lang.Daemons$Daemon.run+120) (BuildId: 2745a90d2047b0ef078df0f659dab52c701a4608)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #10 pc 000000000015c3ba  /system/framework/x86_64/boot.oat (java.lang.Thread.run+74) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #11 pc 0000000000212154  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #12 pc 0000000000563fd5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #13 pc 00000000009b5243  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1427) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #14 pc 00000000009b4ca5  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+5) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #15 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 16:44:10.947  2909  2909 F DEBUG   :       #16 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 16:44:22.376   569   596 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0 in tid 596 (android.fg), pid 569 (system_server)
+01-01 16:44:26.688  3709  3709 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 16:44:26.688  3709  3709 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 16:44:26.688  3709  3709 F DEBUG   : Revision: '0'
+01-01 16:44:26.688  3709  3709 F DEBUG   : ABI: 'x86_64'
+01-01 16:44:26.688  3709  3709 F DEBUG   : Timestamp: 2027-01-01 16:44:24.908191578+0000
+01-01 16:44:26.688  3709  3709 F DEBUG   : Process uptime: 54s
+01-01 16:44:26.688  3709  3709 F DEBUG   : Page size: 16384 bytes
+01-01 16:44:26.688  3709  3709 F DEBUG   : Cmdline: system_server
+01-01 16:44:26.688  3709  3709 F DEBUG   : pid: 569, tid: 596, name: android.fg  >>> system_server <<<
+01-01 16:44:26.688  3709  3709 F DEBUG   : uid: 1000
+01-01 16:44:26.688  3709  3709 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000000
+01-01 16:44:26.688  3709  3709 F DEBUG   : Cause: null pointer dereference
+01-01 16:44:26.688  3709  3709 F DEBUG   :     rax 0000000070d04968  rbx 000000000000278d  rcx 0000000000000003  rdx 0000000000000001
+01-01 16:44:26.688  3709  3709 F DEBUG   :     r8  0000000000000000  r9  0000789ed9458150  r10 0000000070e3cd38  r11 0000000000000000
+01-01 16:44:26.688  3709  3709 F DEBUG   :     r12 0000000015868000  r13 0000789ed94582e4  r14 0000789fff2a8800  r15 0000789ed94582d8
+01-01 16:44:26.688  3709  3709 F DEBUG   :     rdi 0000789f361af188  rsi 0000000015868000
+01-01 16:44:26.688  3709  3709 F DEBUG   :     rbp 0000000000000000  rsp 0000789ed9458248  rip 0000000000000000
+01-01 16:44:26.688  3709  3709 F DEBUG   : 3 total frames
+01-01 16:44:26.688  3709  3709 F DEBUG   : backtrace:
+01-01 16:44:26.688  3709  3709 F DEBUG   :       #00 pc 0000000000000000  <unknown>
+01-01 16:44:26.688  3709  3709 F DEBUG   :       #01 pc 0000000000370205  /system/framework/oat/x86_64/services.odex (com.android.server.location.injector.AppForegroundHelper.notifyAppForeground+133) (BuildId: d252778afdcd06d3834ad876c5147792af2ee8d0)
+01-01 16:44:26.688  3709  3709 F DEBUG   :       #02 pc 00000000001002d7  [anon:stack_and_tls:596]
+01-01 16:44:27.101  3002  3063 E AndroidRuntime: FATAL EXCEPTION: launcher-loader
+01-01 16:44:27.101  3002  3063 E AndroidRuntime: Process: com.google.android.apps.nexuslauncher, PID: 3002
+01-01 16:44:27.101  3002  3063 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.104  1609  1609 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 16:44:27.104  1609  1609 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:search, PID: 1609
+01-01 16:44:27.104  1609  1609 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.126  2594  2640 E AndroidRuntime: FATAL EXCEPTION: GoogleApiHandler
+01-01 16:44:27.126  2594  2640 E AndroidRuntime: Process: com.google.android.gms.unstable, PID: 2594
+01-01 16:44:27.126  2594  2640 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.164   974   974 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 16:44:27.164   974   974 E AndroidRuntime: Process: com.android.systemui, PID: 974
+01-01 16:44:27.164   974   974 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.204  1304  1304 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 16:44:27.204  1304  1304 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1304
+01-01 16:44:27.204  1304  1304 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.216  1523  1523 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 16:44:27.216  1523  1523 E AndroidRuntime: Process: com.google.android.googlequicksearchbox:interactor, PID: 1523
+01-01 16:44:27.216  1523  1523 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.223  1543  2592 E AndroidRuntime: FATAL EXCEPTION: [com.google.android.gms.chimera.container.intentoperation.GmsIntentOperationChimeraService-Executor] idle
+01-01 16:44:27.223  1543  2592 E AndroidRuntime: Process: com.google.android.gms, PID: 1543
+01-01 16:44:27.223  1543  2592 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.276  2036  2171 E AndroidRuntime: FATAL EXCEPTION: GoogleApiHandler
+01-01 16:44:27.276  2036  2171 E AndroidRuntime: Process: com.google.android.partnersetup, PID: 2036
+01-01 16:44:27.276  2036  2171 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.279  3527  3684 E AndroidRuntime: FATAL EXCEPTION: GoogleApiHandler
+01-01 16:44:27.279  3527  3684 E AndroidRuntime: Process: com.google.android.apps.messaging, PID: 3527
+01-01 16:44:27.279  3527  3684 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.284  1433  1484 E AndroidRuntime: FATAL EXCEPTION: GoogleApiHandler
+01-01 16:44:27.284  1433  1484 E AndroidRuntime: Process: com.google.android.apps.wellbeing, PID: 1433
+01-01 16:44:27.284  1433  1484 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.876  3805  3805 E AndroidRuntime: FATAL EXCEPTION: main
+01-01 16:44:27.876  3805  3805 E AndroidRuntime: Process: com.google.android.gms.ui, PID: 3805
+01-01 16:44:27.876  3805  3805 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:44:27.883  1532  1676 E AndroidRuntime: FATAL EXCEPTION: fg
+01-01 16:44:27.883  1532  1676 E AndroidRuntime: Process: com.google.android.providers.media.module, PID: 1532
+01-01 16:44:27.883  1532  1676 E AndroidRuntime: DeadSystemException: The system died; earlier logs will point to the root cause
+01-01 16:45:16.727  5990  5999 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0xc in tid 5999 (HeapTaskDaemon), pid 5990 (.apps.messaging)
+01-01 16:45:17.251  6793  6793 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 16:45:17.251  6793  6793 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 16:45:17.251  6793  6793 F DEBUG   : Revision: '0'
+01-01 16:45:17.251  6793  6793 F DEBUG   : ABI: 'x86_64'
+01-01 16:45:17.251  6793  6793 F DEBUG   : Timestamp: 2027-01-01 16:45:16.939560151+0000
+01-01 16:45:17.251  6793  6793 F DEBUG   : Process uptime: 29s
+01-01 16:45:17.251  6793  6793 F DEBUG   : Page size: 16384 bytes
+01-01 16:45:17.251  6793  6793 F DEBUG   : Cmdline: com.google.android.apps.messaging
+01-01 16:45:17.251  6793  6793 F DEBUG   : pid: 5990, tid: 5999, name: HeapTaskDaemon  >>> com.google.android.apps.messaging <<<
+01-01 16:45:17.251  6793  6793 F DEBUG   : uid: 10142
+01-01 16:45:17.251  6793  6793 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x000000000000000c
+01-01 16:45:17.251  6793  6793 F DEBUG   : Cause: null pointer dereference
+01-01 16:45:17.251  6793  6793 F DEBUG   :     rax 0000000000000000  rbx 00000000142b2390  rcx 0000000000004ae4  rdx 0000000000004ae3
+01-01 16:45:17.251  6793  6793 F DEBUG   :     r8  0000704bcf72c6d0  r9  0000704abf6e0190  r10 000000000001cfa0  r11 00007049fba3c698
+01-01 16:45:17.251  6793  6793 F DEBUG   :     r12 0000704abf6e01a0  r13 0000704abf6e0190  r14 0000704a8f6d6308  r15 0000704abf6e0190
+01-01 16:45:17.251  6793  6793 F DEBUG   :     rdi 0000704abf6e0190  rsi 00000000142b2390
+01-01 16:45:17.251  6793  6793 F DEBUG   :     rbp 0000704abf6e04b0  rsp 00007049c97401c0  rip 00007049fb271f94
+01-01 16:45:17.251  6793  6793 F DEBUG   : 17 total frames
+01-01 16:45:17.251  6793  6793 F DEBUG   : backtrace:
+01-01 16:45:17.251  6793  6793 F DEBUG   :       #00 pc 0000000000641f94  /apex/com.android.art/lib64/libart.so (void art::gc::collector::MarkCompact::ScanObject<true>(art::mirror::Object*)+36) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.251  6793  6793 F DEBUG   :       #01 pc 0000000000636b3d  /apex/com.android.art/lib64/libart.so (art::gc::collector::MarkCompact::MarkingPhase()+1165) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.251  6793  6793 F DEBUG   :       #02 pc 00000000006356c3  /apex/com.android.art/lib64/libart.so (art::gc::collector::MarkCompact::RunPhases()+451) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.251  6793  6793 F DEBUG   :       #03 pc 000000000062eb37  /apex/com.android.art/lib64/libart.so (art::gc::collector::GarbageCollector::Run(art::gc::GcCause, bool)+311) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.251  6793  6793 F DEBUG   :       #04 pc 000000000066aaeb  /apex/com.android.art/lib64/libart.so (art::gc::Heap::CollectGarbageInternal(art::gc::collector::GcType, art::gc::GcCause, bool, unsigned int)+2683) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.251  6793  6793 F DEBUG   :       #05 pc 0000000000682ebb  /apex/com.android.art/lib64/libart.so (art::gc::Heap::ConcurrentGCTask::Run(art::Thread*)+171) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.251  6793  6793 F DEBUG   :       #06 pc 00000000006be615  /apex/com.android.art/lib64/libart.so (art::gc::TaskProcessor::RunAllTasks(art::Thread*)+501) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #07 pc 00000000000161d3  /system/framework/x86_64/boot-core-libart.oat (art_jni_trampoline+131) (BuildId: 2745a90d2047b0ef078df0f659dab52c701a4608)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #08 pc 0000000000048cbc  /system/framework/x86_64/boot-core-libart.oat (java.lang.Daemons$HeapTaskDaemon.runInternal+188) (BuildId: 2745a90d2047b0ef078df0f659dab52c701a4608)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #09 pc 0000000000023b58  /system/framework/x86_64/boot-core-libart.oat (java.lang.Daemons$Daemon.run+120) (BuildId: 2745a90d2047b0ef078df0f659dab52c701a4608)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #10 pc 000000000015c3ba  /system/framework/x86_64/boot.oat (java.lang.Thread.run+74) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #11 pc 0000000000212154  /apex/com.android.art/lib64/libart.so (art_quick_invoke_stub+756) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #12 pc 0000000000563fd5  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+181) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #13 pc 00000000009b5243  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallback(void*)+1427) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #14 pc 00000000009b4ca5  /apex/com.android.art/lib64/libart.so (art::Thread::CreateCallbackWithUffdGc(void*)+5) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #15 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 16:45:17.252  6793  6793 F DEBUG   :       #16 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)

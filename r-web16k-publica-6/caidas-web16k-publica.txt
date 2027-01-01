@@ -1,0 +1,128 @@
+--------- beginning of crash
+01-01 16:45:11.013  4409  4431 E AndroidRuntime: FATAL EXCEPTION: ReferenceQueueDaemon
+01-01 16:45:11.013  4409  4431 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 4409
+01-01 16:45:11.013  4409  4431 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'java.lang.ref.ReferenceQueue java.lang.ref.Reference.queue' on a null object reference in method 'void java.lang.ref.ReferenceQueue.enqueuePending(java.lang.ref.Reference, java.util.concurrent.atomic.AtomicInteger)'
+01-01 16:45:11.013  4409  4431 E AndroidRuntime: 	at java.lang.ref.ReferenceQueue.enqueuePending(ReferenceQueue.java:239)
+01-01 16:45:11.013  4409  4431 E AndroidRuntime: 	at java.lang.Daemons$ReferenceQueueDaemon.runInternal(Daemons.java:260)
+01-01 16:45:11.013  4409  4431 E AndroidRuntime: 	at java.lang.Daemons$Daemon.run(Daemons.java:131)
+01-01 16:45:11.013  4409  4431 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: FATAL EXCEPTION: lowpool[10]
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 4409
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: java.lang.IllegalStateException: czwg.sizeOf() is reporting inconsistent results!
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at android.util.LruCache.trimToSize(LruCache.java:205)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at android.util.LruCache.evictAll(LruCache.java:323)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at czwh.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):3)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at czwc.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1480)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at czwb.i(:com.google.android.gms@242335041@24.23.35 (190800-646585959):3)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at czvx.h(:com.google.android.gms@242335041@24.23.35 (190800-646585959):18)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at czvx.f(:com.google.android.gms@242335041@24.23.35 (190800-646585959):11)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at boey.hj(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at bofh.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):97)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at angs.c(:com.google.android.gms@242335041@24.23.35 (190800-646585959):50)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at angs.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):97)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at anmg.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 	Suppressed: emtl: 
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 		at tk_trace.51-CommitToConfigurationOperationCall(Unknown Source:0)
+01-01 16:45:11.016  4409  4893 E AndroidRuntime: 		at tk_trace.phenotype-PhenotypeChimeraService-IPhenotypeService_4(Unknown Source:0)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: FATAL EXCEPTION: lowpool[12]
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 4409
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: java.lang.IllegalStateException: czwg.sizeOf() is reporting inconsistent results!
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at android.util.LruCache.trimToSize(LruCache.java:205)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at android.util.LruCache.evictAll(LruCache.java:323)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at czwh.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):3)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at czwc.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1480)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at czwb.i(:com.google.android.gms@242335041@24.23.35 (190800-646585959):3)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at czvx.h(:com.google.android.gms@242335041@24.23.35 (190800-646585959):18)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at czvx.f(:com.google.android.gms@242335041@24.23.35 (190800-646585959):11)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at boey.hj(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at bofh.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):97)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at angs.c(:com.google.android.gms@242335041@24.23.35 (190800-646585959):50)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at angs.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):97)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at anmg.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 	Suppressed: emtl: 
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 		at tk_trace.51-CommitToConfigurationOperationCall(Unknown Source:0)
+01-01 16:45:11.021  4409  5099 E AndroidRuntime: 		at tk_trace.platformconfigurator-PhenotypeConfigurationUpdateListener_onHandleIntentWithRedelivery(Unknown Source:0)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: FATAL EXCEPTION: lowpool[14]
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 4409
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: java.lang.IllegalStateException: czwg.sizeOf() is reporting inconsistent results!
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at android.util.LruCache.trimToSize(LruCache.java:205)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at android.util.LruCache.evictAll(LruCache.java:323)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at czwh.a(:com.google.android.gms@242335041@24.23.35 (190800-646585959):3)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at czwc.b(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1480)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at czwb.i(:com.google.android.gms@242335041@24.23.35 (190800-646585959):3)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at czvx.h(:com.google.android.gms@242335041@24.23.35 (190800-646585959):18)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at czvx.f(:com.google.android.gms@242335041@24.23.35 (190800-646585959):11)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at boey.hj(:com.google.android.gms@242335041@24.23.35 (190800-646585959):1)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at bofh.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):97)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at emsz.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):21)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at angs.c(:com.google.android.gms@242335041@24.23.35 (190800-646585959):50)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at angs.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):97)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1145)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:644)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at anmg.run(:com.google.android.gms@242335041@24.23.35 (190800-646585959):8)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:1012)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 	Suppressed: emtl: 
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 		at tk_trace.51-CommitToConfigurationOperationCall(Unknown Source:0)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 		at tk_trace.ScheduledTaskImpl(Unknown Source:0)
+01-01 16:45:11.022  4409  5116 E AndroidRuntime: 		at tk_trace.phenotype-HeterodyneSyncTaskChimeraService_onRunTaskAsync(Unknown Source:0)
+01-01 16:47:27.072  1600  6530 F libc    : Fatal signal 11 (SIGSEGV), code 128 (SI_KERNEL), fault addr 0x0 in tid 6530 (MemoryInfra), pid 1600 (earchbox:search)
+01-01 16:47:28.293  6994  6994 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 16:47:28.293  6994  6994 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 16:47:28.293  6994  6994 F DEBUG   : Revision: '0'
+01-01 16:47:28.293  6994  6994 F DEBUG   : ABI: 'x86_64'
+01-01 16:47:28.293  6994  6994 F DEBUG   : Timestamp: 2027-01-01 16:47:27.209465242+0000
+01-01 16:47:28.293  6994  6994 F DEBUG   : Process uptime: 211s
+01-01 16:47:28.293  6994  6994 F DEBUG   : Page size: 16384 bytes
+01-01 16:47:28.293  6994  6994 F DEBUG   : Cmdline: com.google.android.googlequicksearchbox:search
+01-01 16:47:28.293  6994  6994 F DEBUG   : pid: 1600, tid: 6530, name: MemoryInfra  >>> com.google.android.googlequicksearchbox:search <<<
+01-01 16:47:28.293  6994  6994 F DEBUG   : uid: 10144
+01-01 16:47:28.293  6994  6994 F DEBUG   : signal 11 (SIGSEGV), code 128 (SI_KERNEL), fault addr 0x0000000000000000
+01-01 16:47:28.293  6994  6994 F DEBUG   :     rax 0000000000000000  rbx 00007c1ce094fe40  rcx 0000000000000010  rdx 0000000000000001
+01-01 16:47:28.293  6994  6994 F DEBUG   :     r8  0101010101010101  r9  00007c1c438635e7  r10 00007c1c438635f0  r11 00007c1ffda715f8
+01-01 16:47:28.293  6994  6994 F DEBUG   :     r12 0000000000000000  r13 000000000000000c  r14 0000201c00861878  r15 0000201c00861800
+01-01 16:47:28.293  6994  6994 F DEBUG   :     rdi 0000000080000014  rsi 0000000000000140
+01-01 16:47:28.293  6994  6994 F DEBUG   :     rbp 0000000000000010  rsp 00007c1c438636f0  rip 00007c1cde1ab203
+01-01 16:47:28.293  6994  6994 F DEBUG   : 34 total frames
+01-01 16:47:28.293  6994  6994 F DEBUG   : backtrace:
+01-01 16:47:28.293  6994  6994 F DEBUG   :       #00 pc 0000000005457203  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #01 pc 000000000527ee0d  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #02 pc 000000000545cbc9  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #03 pc 0000000003ed5d1c  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #04 pc 00000000038604ef  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #05 pc 000000000385fc2e  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #06 pc 000000000385e896  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #07 pc 00000000034a0fd1  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #08 pc 0000000004a931da  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #09 pc 0000000004a94190  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #10 pc 0000000005439322  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #11 pc 000000000386c3b6  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #12 pc 00000000028cd0ba  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #13 pc 00000000028cc6db  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #14 pc 00000000028ccae8  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #15 pc 00000000028bf6b6  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #16 pc 00000000028bf2dd  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #17 pc 00000000028cc6db  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #18 pc 00000000028cbd9c  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #19 pc 00000000028cb213  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #20 pc 00000000028cb0b1  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #21 pc 00000000021a1af8  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.294  6994  6994 F DEBUG   :       #22 pc 00000000028caf2a  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #23 pc 000000000295665f  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #24 pc 00000000028d9390  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #25 pc 000000000540ce3f  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #26 pc 0000000002984c5f  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #27 pc 00000000028ddd7e  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #28 pc 00000000028dd99d  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #29 pc 00000000028dd824  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #30 pc 00000000028c62af  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #31 pc 000000000291fab9  /data/app/~~AxQ2tj78ENQ2i7tgI9M7_A==/com.google.android.trichromelibrary_636771938-cNtcl9CjNtC1KB5eGPBQAA==/TrichromeLibrary.apk!libmonochrome_64.so (offset 0x8cc000) (BuildId: 2fdf3a989203643cc036b36c2d7975dfe53e8ca3)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #32 pc 000000000006d62a  /apex/com.android.runtime/lib64/bionic/libc.so (__pthread_start(void*)+58) (BuildId: eb58b4d427279994f00c0e1818477e4f)
+01-01 16:47:28.295  6994  6994 F DEBUG   :       #33 pc 0000000000060348  /apex/com.android.runtime/lib64/bionic/libc.so (__start_thread+56) (BuildId: eb58b4d427279994f00c0e1818477e4f)

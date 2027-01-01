@@ -1,0 +1,18 @@
+  visor abierto 88 s (1 de 4): proceso 3834 → 3834
+  visor abierto 88 s (2 de 4): proceso 5238 → 5238
+  visor abierto 88 s (3 de 4): proceso 5690 → 5690
+  visor abierto 88 s (4 de 4): proceso 6094 → 6094
+  razones de cada cierre, según Android:
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          process=control.visor reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          process=control.visor reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          process=control.visor reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          process=control.visor reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 124.0.6367.219)
+✓ control con el visor web
+✓ sin caídas
+  procesador:  AMD EPYC 7763 64-Core Processor · caídas del propio sistema: 0 · programas que se cayeron:  2 com.google.android.apps.messaging, 1 com.google.android.gms.persistent, · dentro de las bibliotecas de Nexa: 0
