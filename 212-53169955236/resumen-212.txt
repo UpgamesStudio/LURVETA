@@ -1,0 +1,70 @@
+✓ en la app, lo que hago sola: la nueva pregunta con sus piezas y la lista sale con su interruptor
+✓ en la app: el nuevo, con sus tildes, y el que va, que se actualiza solo
+✓ en la app: lo que trajo con la app cerrada, en la lista y abierto con su tabla
+✓ la hoja dice cuántos lleva del mes, y si el servidor no manda el tope, no lo dice
+✓ las siete fotos de la página salieron pintadas
+✓ el Android de prueba llegó hasta el final
+RED abierta 17:28:05 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED antes 17:28:15 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED después 17:28:21 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+01-01 17:28:18.185  4740  4766 I ManosNexa: paso: Al conectar los audífonos voy a poner tu música y leerte los mensajes. ¿La guardo?
+01-01 17:28:28.855  4740  4766 I ManosNexa: paso: Listo, la guardé. 
+RED abierta 17:29:06 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED antes 17:29:06 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED después 17:29:12 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED&EVER_VALIDATED 
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+01-01 17:29:08.548  5610  5636 I ManosNexa: paso: Te busco tres portátiles de menos de $2.500.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+01-01 17:29:19.994  5610  5636 I ManosNexa: paso: Listo, ya lo empecé. Puedes apagar el celular. Te aviso cuando termine.
+RED abierta 17:30:11 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED 
+RED antes 17:30:11 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED 
+RED después 17:30:17 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED 
+01-01 17:30:13.459  6083  6108 I ManosNexa: paso: Ya está el de tres portátiles. Di «léemelo» y te lo cuento.
+RED abierta 17:30:58 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED abierta la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED 
+RED antes 17:30:58 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED antes la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED 
+RED después 17:31:04 · servidor guardado: api_prueba">http://10.0.2.2:8787 · por defecto: Active default network: 101
+RED después la app llega: run-as: exec failed for curl: Permission denied · adb llega: /system/bin/sh: curl: inaccessible or not found · afuera: 401
+RED    WIFI CONNECTED extra:  TRANSPORT_PRIMARY&EVER_EVALUATED&IS_UNMETERED&EVER_VALIDATED 
+RED    MOBILE[HSPA] CONNECTED extra: epc.tmobile.com EVER_EVALUATED 
+01-01 17:31:00.611  6447  6472 I ManosNexa: paso: Te busco dos bicicletas de menos de $1.000.000. Puedes apagar el celular y te aviso. ¿Lo empiezo?
+✗ Nexa no se reinició sola
+CIERRE process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+CIERRE process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+CIERRE process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+CIERRE process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+CIERRE process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+CIERRE process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+CIERRE process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+CIERRES de más: 3
+TRAMO 212: 6 bien · 1 mal
