@@ -1,0 +1,5 @@
+n() { sed -nE 's/.*volumen 7 a ([0-9]+) .*/\1/p' <<< "$1"; }; b() { sed -nE 's/.*brillo 120 a ([0-9]+) .*/\1/p' <<< "$1"; }
+while IFS= read -r l; do f="${l#*: }"; f="${f%% esperado*}"; e=$(sed -nE 's/.*esperado ([a-z0-9]+) .*/\1/p' <<< "$l"); V=$(n "$l"); B=$(b "$l"); r=1
+  case "$e" in vol0) [ "$V" = 0 ] && r=0;; volmax) [ "${V:-0}" -ge 15 ] && r=0;; volbaja) [ "${V:-9}" -lt 7 ] && [ "${V:-0}" -gt 0 ] && r=0;; volsube) [ "${V:-0}" -gt 7 ] && [ "${V:-0}" -lt 15 ] && r=0;; volmedio) [ "${V:-0}" -ge 6 ] && [ "${V:-0}" -le 8 ] && r=0;; bri0) [ "${B:-99}" -le 12 ] && r=0;; brimax) [ "${B:-0}" -ge 240 ] && r=0;;
+    ajustes) grep -q 'delante com.android.settings' <<< "$l" && r=0;; otra) grep -qi 'delante .*contacts' <<< "$l" && r=0;; inicio) grep -q 'delante .*launcher' <<< "$l" && r=0;; esac
+  ok "$f: $e" "[ $r = 0 ]"; done < <(grep -E '^[va][0-9]+ cuenta: ' "$E"); ok "se probaron las 24" "[ $(grep -cE '^[va][0-9]+ cuenta: ' "$E") = 24 ]"; ok "Nexa no se reinició sola" "grep -q '^CIERRES de más: 0' '$E'"; grep -aE '^([va][0-9]+ cuenta|CIERRE)' "$E"

@@ -1,0 +1,1 @@
+ok "cincuenta cosas después de su voz, sin reiniciarse" "grep -q '^h cuenta: dichas 50, reinicios 0' '$E'"; ok "Nexa no se reinició sola" "grep -q '^CIERRES de más: 0' '$E'"; grep -aE '^(h cuenta|REINICIO|CIERRE)' "$E"
