@@ -1,6 +1,6 @@
 # Tramo 91 (0.7.2): el micrófono se abre una vez y ahí se queda, y «Listo, no contesté.» no se queda pegado.
 F='escucha: |llamadas:|panel: dice|panel: escuchando'
-abre() { timeout 15 $ADB logcat -d -s ManosNexa | grep -c "${1:-escucha: el oído propio abre el micrófono}"; }
+abre() { timeout 15 $ADB logcat -d -s ManosNexa EscuchaNexa | grep -c "${1:-escucha: el oído propio abre el micrófono}"; }
 quitar_manos() { $ADB shell settings delete secure enabled_accessibility_services > /dev/null; $ADB shell settings put secure accessibility_enabled 0; }
 poner_manos() { $ADB shell settings put secure enabled_accessibility_services $QUIEN/com.lurveta.nexa.ManosNexa; $ADB shell settings put secure accessibility_enabled 1; }
 ventanas() { $ADB shell dumpsys window windows | grep -c "Window{.* $QUIEN}"; }
