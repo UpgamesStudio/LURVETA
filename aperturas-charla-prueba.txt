@@ -1,0 +1,14 @@
+01-01 09:39:25:310 rec start riid:119 uid:10127 session:129 src:VOICE_RECOGNITION not silenced pack:com.google.android.as
+01-01 09:39:26:042 rec start riid:143 uid:10127 session:145 src:VOICE_RECOGNITION not silenced pack:com.google.android.as
+01-01 09:39:26:946 rec start riid:159 uid:10127 session:161 src:VOICE_RECOGNITION not silenced pack:com.google.android.as
+01-01 09:42:40:568 rec start riid:247 uid:10192 session:249 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa
+01-01 09:44:01:462 rec start riid:303 uid:10147 session:305 src:VOICE_RECOGNITION not silenced pack:com.google.android.tts
+01-01 09:44:05:625 rec start riid:335 uid:10192 session:337 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa
+01-01 09:44:15:346 rec start riid:367 uid:10192 session:369 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa
+01-01 09:44:22:159 rec start riid:407 uid:10147 session:409 src:VOICE_RECOGNITION not silenced pack:com.google.android.tts
+01-01 09:44:42:073 rec start riid:487 uid:10192 session:489 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa
+01-01 09:44:52:409 rec start riid:495 uid:10147 session:497 src:VOICE_RECOGNITION not silenced pack:com.google.android.tts
+01-01 09:44:55:535 rec start riid:535 uid:10192 session:537 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa
+01-01 09:44:56:244 rec start riid:543 uid:10147 session:545 src:VOICE_RECOGNITION not silenced pack:com.google.android.tts
+01-01 09:44:59:722 rec start riid:575 uid:10192 session:577 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa
+01-01 09:45:53:693 rec start riid:583 uid:10147 session:585 src:VOICE_RECOGNITION not silenced pack:com.google.android.tts

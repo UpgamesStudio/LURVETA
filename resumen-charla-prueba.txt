@@ -1,0 +1,11 @@
+Android ve: fma f16c avx2 bmi2 
+abierto: 1 · procesador:  AMD EPYC 7763 64-Core Processor
+  despertó con es-419+m7 «el examen es la próxima semana»
+  despertó con es_AR-daniela-high «el examen es la próxima semana»
+  despertó con es_AR-daniela-high «el anexo»
+  despertó con es_MX-ald-medium «un examen»
+  despertó con es_AR-daniela-high «un examen»
+  despertó con es_MX-ald-medium «un examen»
+✗ 103 frases de charla: se despertó sola 6 veces
+✓ un minuto de música fuerte: se despertó sola 0 veces
+✓ sin caídas
