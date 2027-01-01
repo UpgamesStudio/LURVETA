@@ -1,0 +1,30 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo vieja-prueba.apk sha256 925139139c43771945de609db2f3030b401659799161e7b8ce021b728e1340ca
+instala: Success · versionCode=22 minSdk=24 targetSdk=36 versionName=0.7.1 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3600
+encima, nueva-prueba.apk sha256 f54851594c29ab89b1f63e240dcde8c0472b2b924b39e4021ba834979f6ad815: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+BIEN no se pierde ningún dato guardado (11 archivos; faltan {})
+  valores que cambiaron: {}
+BIEN la marca sigue
+BIEN los mismos 19 permisos
+BIEN siguen la accesibilidad y el acceso a los avisos
+BIEN el servicio de accesibilidad vuelve solo, sin abrir la app
+BIEN y oye sin abrir la app
+abre: Status: ok TotalTime: 1183
+BIEN abre y no se cae (caídas 0)
+  su registro: ['01/01 16:58:37 oído por texto: este celular puede (oido_texto_rapido)', '01/01 16:58:37 empieza el oído propio', '01/01 16:58:37 oído por texto: Whisper listo', '01/01 16:58:37 oído propio abre el micrófono</string>']
+  pantallas: 7
+BIEN pantalla ApoyoActivity: sin caída · mCurrentFocus=Window{a98e5cd u0 com.lurveta.nexa/com.lurveta.nexa.ApoyoActivity} 
+BIEN pantalla CamaraNexa: sin caída · mCurrentFocus=Window{1a46118 u0 com.google.android.apps.nexuslauncher/com.google 
+BIEN pantalla CreacionActivity: sin caída · mCurrentFocus=Window{13c2314 u0 com.lurveta.nexa/com.lurveta.nexa.CreacionActivi 
+BIEN pantalla MainActivity: sin caída · mCurrentFocus=Window{ca53267 u0 com.lurveta.nexa/com.lurveta.nexa.MainActivity}  
+BIEN pantalla CamaraManoActivity: sin caída · mCurrentFocus=Window{8c3db9a u0 com.lurveta.nexa/com.lurveta.os.CamaraManoActivi 
+BIEN pantalla InicioActivity: sin caída · mCurrentFocus=Window{c592240 u0 com.lurveta.nexa/com.lurveta.os.InicioActivity}  
+BIEN pantalla SeguroActivity: sin caída · mCurrentFocus=Window{ecce69f u0 com.lurveta.nexa/com.lurveta.os.SeguroActivity}  
+== recién instalada, sin permisos ni ajustes
+instala: Success
+abre: Status: ok TotalTime: 1813
+BIEN recién instalada abre y sigue abierta un minuto
+  clases o bibliotecas que no abren: []
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

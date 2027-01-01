@@ -1,0 +1,45 @@
+Android 15 · página 16384 · procesador avx2 fma f16c bmi2
+página de memoria: 16384
+archivo nueva-publica.apk sha256 7cbe3737a87121a26d0c29a100c85e29d62525df566c7ab3c8487b9d2cf101cf
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+BIEN oye sin abrir su página (carga la librería que oye el nombre)
+BIEN con la accesibilidad y el oído, sin la página: caídas 0
+  página, vez 1: Status: ok TotalTime: 4356
+    caídas nuevas 0, proceso 3514
+  página, vez 2: Status: ok TotalTime: 2059
+    caídas nuevas 1, proceso muerto
+  página, vez 3: Status: ok TotalTime: 1422
+    caídas nuevas 0, proceso 6290
+  página, vez 4: Status: ok TotalTime: 1505
+    caídas nuevas 0, proceso 6420
+  página, vez 5: Status: ok TotalTime: 1450
+    caídas nuevas 0, proceso 6562
+  página, vez 6: Status: ok TotalTime: 1416
+    caídas nuevas 0, proceso 6702
+  quién se cayó en total: {'com.lurveta.nexa.app': 1}
+      : pid: 5937, tid: 6019, name: MemoryInfra  >>> com.lurveta.nexa.app <<<
+      : signal 5 (SIGTRAP), code 128 (SI_KERNEL), fault addr 0x0000000000000000
+      :       #00 pc 0000000003edc194  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+      :       #01 pc 000000000290912b  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+      :       #02 pc 0000000005439d6e  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+      :       #03 pc 00000000053e953b  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+      :       #04 pc 0000000002cc669d  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+      :       #05 pc 000000000284c8ea  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+    —
+MAL  caídas de Nexa: 1
+  caída: 01-01 17:04:18.189  1595  1607 E AndroidRuntime: Process: com.google.android.gms.persistent, PID: 1595
+  caída: 01-01 17:04:18.189  1595  1607 E AndroidRuntime: java.lang.NullPointerException: Attempt to read from field 'java.lang.ref.ReferenceQueue java.lang.ref.Reference.queue' on a null object reference in method 'void java.lang.ref.Refe
+  caída: 01-01 17:04:25.100  5937  6019 F libc    : Fatal signal 5 (SIGTRAP), code 128 (SI_KERNEL), fault addr 0x0 in tid 6019 (MemoryInfra), pid 5937 (urveta.nexa.app)
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   : signal 5 (SIGTRAP), code 128 (SI_KERNEL), fault addr 0x0000000000000000
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #00 pc 0000000003edc194  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #01 pc 000000000290912b  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #02 pc 0000000005439d6e  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #03 pc 00000000053e953b  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #04 pc 0000000002cc669d  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #05 pc 000000000284c8ea  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #06 pc 000000000295665f  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #07 pc 00000000028d9390  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #08 pc 000000000540ce3f  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-01 17:04:25.357  6252  6252 F DEBUG   :       #09 pc 0000000002984c5f  /data/app/~~5r2Og-m4nQ9mFhwbt5tzPA==/com.google.android.trichromelibrary_636771938-agiXL3bkFC9iyYjlWYtf4Q==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+MAL  Nexa no se cierra sola: 1
+  cierre: 2027-01-01 17:04:25.373 5 (APP CRASH(NATIVE)) 0 (UNKNOWN) · crash

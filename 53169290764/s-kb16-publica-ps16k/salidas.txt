@@ -1,0 +1,52 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.lurveta.nexa.app
+    Historical Process Exit for uid=10207
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 17:05:40.352 pid=6736 realUid=99007 packageUid=10207 definingUid=10146 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-01 17:05:40.339 pid=6702 realUid=10207 packageUid=10207 definingUid=10207 user=0
+          process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.lurveta.nexa.app due to from pid 6808 state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2027-01-01 17:05:22.368 pid=6598 realUid=99006 packageUid=10207 definingUid=10146 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2027-01-01 17:05:22.353 pid=6562 realUid=10207 packageUid=10207 definingUid=10207 user=0
+          process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.lurveta.nexa.app due to from pid 6682 state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2027-01-01 17:05:04.345 pid=6456 realUid=99005 packageUid=10207 definingUid=10146 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2027-01-01 17:05:04.338 pid=6420 realUid=10207 packageUid=10207 definingUid=10207 user=0
+          process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.lurveta.nexa.app due to from pid 6544 state=empty trace=null
+        ApplicationExitInfo #6:
+          timestamp=2027-01-01 17:04:46.290 pid=6316 realUid=99004 packageUid=10207 definingUid=10146 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #7:
+          timestamp=2027-01-01 17:04:46.273 pid=6290 realUid=10207 packageUid=10207 definingUid=10207 user=0
+          process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.lurveta.nexa.app due to from pid 6398 state=empty trace=null
+        ApplicationExitInfo #8:
+          timestamp=2027-01-01 17:04:25.427 pid=6022 realUid=99003 packageUid=10207 definingUid=10146 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #9:
+          timestamp=2027-01-01 17:04:25.373 pid=5937 realUid=10207 packageUid=10207 definingUid=10207 user=0
+          process=com.lurveta.nexa.app reason=5 (APP CRASH(NATIVE)) subreason=0 (UNKNOWN) status=5
+          importance=100 pss=0.00 rss=0.00 description=crash state=empty trace=null
+        ApplicationExitInfo #10:
+          timestamp=2027-01-01 17:04:08.349 pid=5339 realUid=99001 packageUid=10207 definingUid=10146 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=0.00 rss=0.00 description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #11:
+          timestamp=2027-01-01 17:04:08.338 pid=3514 realUid=10207 packageUid=10207 definingUid=10207 user=0
+          process=com.lurveta.nexa.app reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=0.00 rss=0.00 description=stop com.lurveta.nexa.app due to from pid 5892 state=empty trace=null

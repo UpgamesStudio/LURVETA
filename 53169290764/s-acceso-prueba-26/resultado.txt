@@ -1,0 +1,13 @@
+Android 8.0.0 · página /system/bin/sh: getconf: not found · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 f54851594c29ab89b1f63e240dcde8c0472b2b924b39e4021ba834979f6ad815
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+BIEN vez 1: queda encendida y el proceso sigue (4780 a 4780, caídas 0)
+BIEN vez 2: queda encendida y el proceso sigue (4780 a 4780, caídas 0)
+abre: Status: ok TotalTime: 999
+BIEN vez 3: queda encendida y el proceso sigue (4780 a 4780, caídas 0)
+BIEN vez 4: queda encendida y el proceso sigue (4780 a 4780, caídas 0)
+BIEN vez 5: queda encendida y el proceso sigue (5471 a 5471, caídas 0)
+BIEN vez 6: queda encendida y el proceso sigue (5471 a 5471, caídas 0)
+BIEN oye
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

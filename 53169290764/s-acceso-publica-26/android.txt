@@ -1,0 +1,97 @@
+01-01 16:57:37.474 I/ActivityManager( 1704): Killing 3610:com.google.android.apps.wallpaper/u0a72 (adj 906): empty #17
+01-01 16:57:38.787 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:38.788 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@8c91500
+01-01 16:57:38.937 I/ActivityManager( 1704): Killing 3851:com.google.android.videos/u0a71 (adj 900): change com.google.android.videos
+01-01 16:57:38.954 I/ActivityManager( 1704): Killing 3487:com.google.android.apps.maps/u0a61 (adj 902): change com.google.android.apps.maps
+01-01 16:57:38.977 I/ActivityManager( 1704): Killing 3913:com.google.android.youtube/u0a76 (adj 902): change com.google.android.youtube
+01-01 16:57:39.109 I/ActivityManager( 1704): Start proc 4501:com.google.android.youtube/u0a76 for service com.google.android.youtube/com.google.android.libraries.youtube.common.gcore.gcoreclient.gcm.impl.GcmTaskServiceDelegator
+01-01 16:57:39.454 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:39.455 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@17e5694
+01-01 16:57:39.866 W/BroadcastQueue( 1704): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa.app flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+01-01 16:57:39.867 W/BroadcastQueue( 1704): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa.app flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+01-01 16:57:39.867 W/BroadcastQueue( 1704): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa.app flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+01-01 16:57:39.867 W/BroadcastQueue( 1704): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa.app flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+01-01 16:57:40.333 I/ActivityManager( 1704): Start proc 4656:com.google.android.apps.maps/u0a61 for broadcast com.google.android.apps.maps/com.google.android.gms.gcm.GcmReceiver
+01-01 16:57:40.356 I/ActivityManager( 1704): Start proc 4673:com.lurveta.nexa.app/u0a77 for service com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa
+01-01 16:57:40.527 I/ActivityManager( 1704): Start proc 4713:com.google.android.tts/u0a54 for service com.google.android.tts/.service.GoogleTTSService
+01-01 16:57:40.540 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.c2dm.intent.REGISTRATION pkg=com.google.android.apps.maps } U=0: not found
+01-01 16:57:40.569 I/ActivityManager( 1704): Start proc 4738:com.android.keychain/1000 for service com.android.keychain/.KeyChainService
+01-01 16:57:42.021 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:42.021 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@20d5b92
+01-01 16:57:44.653 I/ActivityManager( 1704): Killing 2553:com.google.android.deskclock/u0a66 (adj 906): empty #17
+01-01 16:57:44.798 I/ActivityManager( 1704): Start proc 4862:com.google.android.videos/u0a71 for service com.google.android.videos/.service.drm.RefreshLicenseTaskService
+01-01 16:57:44.934 W/ActivityManager( 1704): Unable to start service Intent { act=com.android.vending.contentfilters.IContentFiltersService.BIND pkg=com.android.vending } U=0: not found
+01-01 16:57:44.961 W/ActivityManager( 1704): Background start not allowed: service Intent { cmp=com.google.android.videos/.service.pinning.TransferService (has extras) } to com.google.android.videos/.service.pinning.TransferService from pid=4862 uid=10071 pkg=com.google.android.videos
+01-01 16:57:46.220 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:46.222 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@33db72f
+01-01 16:57:46.267 D/ProfileInstaller( 4673): Installing profile for com.lurveta.nexa.app
+01-01 16:57:46.922 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:46.922 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@2e34ccf
+01-01 16:57:47.154 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:47.156 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@b959d9a
+01-01 16:57:48.043 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:48.043 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@defc4be
+01-01 16:57:48.265 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:48.267 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@8b2ed70
+01-01 16:57:48.456 I/ActivityManager( 1704): Killing 3285:com.android.providers.calendar/u0a1 (adj 906): empty #17
+01-01 16:57:48.558 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:48.567 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@637ba3e
+01-01 16:57:48.872 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-01 16:57:48.873 W/ActivityManager( 1704): Unbind failed: could not find connection for android.os.BinderProxy@9c3f8b4
+01-01 16:57:52.932 I/ActivityManager( 1704): Start proc 4983:com.android.providers.calendar/u0a1 for content provider com.android.providers.calendar/.CalendarProvider2
+01-01 16:57:52.969 I/ActivityManager( 1704): Killing 3773:com.android.chrome/u0a50 (adj 906): empty #17
+01-01 16:57:53.549 I/ActivityManager( 1704): Killing 3791:com.google.android.onetimeinitializer/u0a16 (adj 906): empty #17
+01-01 16:57:54.675 I/ActivityManager( 1704): Killing 3820:com.google.android.packageinstaller/u0a19 (adj 906): empty #17
+01-01 16:57:58.220 D/ZenLog  ( 1704): disable_effects: 0|com.lurveta.nexa.app|7302|null|10077,booleanState
+01-01 16:58:00.687 I/ActivityManager( 1704): Start proc 5028:com.google.android.deskclock/u0a66 for broadcast com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver
+01-01 16:58:00.786 I/ActivityManager( 1704): Killing 3122:com.google.process.gapps/u0a45 (adj 906): empty #17
+01-01 16:58:01.056 W/WindowManager( 1704): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@e7b42e5
+01-01 16:58:01.061 I/ActivityManager( 1704): Killing 4055:com.android.cellbroadcastreceiver/u0a5 (adj 906): empty #17
+01-01 16:58:01.078 I/ActivityManager( 1704): Killing 3707:com.google.android.gm/u0a68 (adj 906): empty #17
+01-01 16:58:01.081 E/lowmemorykiller( 1434): Error writing /proc/3707/oom_score_adj; errno=22
+01-01 16:58:04.933 I/ActivityManager( 1704): Killing 4242:com.android.defcontainer/u0a7 (adj 906): empty #17
+01-01 16:58:20.686 I/ActivityManager( 1704): Start proc 5171:com.google.android.apps.wallpaper/u0a72 for broadcast com.google.android.apps.wallpaper/.module.DailyLoggingAlarmReceiver
+01-01 16:58:21.530 I/ActivityManager( 1704): Killing 4106:com.google.android.gms.ui/u0a13 (adj 906): empty #17
+01-01 16:58:22.625 D/ZenLog  ( 1704): disable_effects: 0|com.lurveta.nexa.app|7302|null|10077,booleanState
+01-01 16:58:25.731 W/WindowManager( 1704): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@6a06b39
+01-01 16:58:25.733 I/ActivityManager( 1704): Killing 2781:com.google.android.partnersetup/u0a18 (adj 906): empty #17
+01-01 16:58:25.755 I/ActivityManager( 1704): Killing 4656:com.google.android.apps.maps/u0a61 (adj 906): empty #17
+01-01 16:58:29.783 I/ActivityManager( 1704): START u0 {flg=0x10000000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.MainActivity} from uid 0
+01-01 16:58:29.895 E/cr_VariationsUtils( 4673): Failed reading seed file "/data/user/0/com.lurveta.nexa.app/app_webview/variations_seed_new": /data/user/0/com.lurveta.nexa.app/app_webview/variations_seed_new (No such file or directory)
+01-01 16:58:29.895 E/cr_VariationsUtils( 4673): Failed reading seed file "/data/user/0/com.lurveta.nexa.app/app_webview/variations_seed": /data/user/0/com.lurveta.nexa.app/app_webview/variations_seed (No such file or directory)
+01-01 16:58:29.910 I/ActivityManager( 1704): Start proc 5241:com.android.chrome:webview_service/u0a50 for service com.android.chrome/org.chromium.android_webview.services.VariationsSeedServer
+01-01 16:58:29.995 I/ActivityManager( 1704): Start proc 5267:com.android.chrome:sandboxed_process0/u0i0 for webview_service com.lurveta.nexa.app/org.chromium.content.app.SandboxedProcessService0
+01-01 16:58:30.130 D/ZenLog  ( 1704): disable_effects: 0|com.lurveta.nexa.app|7302|null|10077,booleanState
+01-01 16:58:30.683 I/ActivityManager( 1704): Displayed com.lurveta.nexa.app/com.lurveta.nexa.MainActivity: +884ms
+01-01 16:58:30.941 W/cr_CrashFileManager( 4673): /data/user/0/com.lurveta.nexa.app/cache/WebView/Crash Reports does not exist or is not a directory
+01-01 16:58:32.332 I/chatty  ( 4673): uid=10077(u0_a77) com.lurveta.nexa.app identical 10 lines
+01-01 16:58:50.795 W/ActivityManager( 1704): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+01-01 16:58:56.996 I/chatty  ( 4673): uid=10077(u0_a77) com.lurveta.nexa.app identical 2 lines
+01-01 16:59:02.254 D/ZenLog  ( 1704): disable_effects: 0|com.lurveta.nexa.app|7302|null|10077,booleanState
+01-01 16:59:04.990 W/WindowManager( 1704): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@dae5838
+01-01 16:59:09.151 I/chatty  ( 4673): uid=10077(u0_a77) com.lurveta.nexa.app identical 1 line
+01-01 16:59:26.558 D/ZenLog  ( 1704): disable_effects: 0|com.lurveta.nexa.app|7302|null|10077,booleanState
+01-01 16:59:29.285 W/WindowManager( 1704): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@81aeb5e
+01-01 16:59:33.327 I/ActivityManager( 1704): Force stopping com.lurveta.nexa.app appid=10077 user=0: from pid 5473
+01-01 16:59:33.327 I/ActivityManager( 1704): Killing 4673:com.lurveta.nexa.app/u0a77 (adj 0): stop com.lurveta.nexa.app
+01-01 16:59:33.329 W/ActivityManager( 1704): Force removing ActivityRecord{2490359 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity t6}: app died, no saved state
+01-01 16:59:33.392 W/InputDispatcher( 1704): channel '4685cdb com.lurveta.nexa.app/com.lurveta.nexa.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+01-01 16:59:33.392 E/InputDispatcher( 1704): channel '4685cdb com.lurveta.nexa.app/com.lurveta.nexa.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+01-01 16:59:33.469 W/InputDispatcher( 1704): Attempted to unregister already unregistered input channel '4685cdb com.lurveta.nexa.app/com.lurveta.nexa.MainActivity (server)'
+01-01 16:59:33.472 W/WindowManager( 1704): Failed looking up window callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5704 com.android.server.wm.WindowState$DeathRecipient.binderDied:2284 android.os.BinderProxy.sendDeathNotice:828 
+01-01 16:59:33.472 I/WindowManager( 1704): WIN DEATH: null
+01-01 16:59:33.474 I/ActivityManager( 1704): Killing 5267:com.android.chrome:sandboxed_process0/u0a77i0 (adj 0): isolated not needed
+01-01 16:59:33.477 W/zygote64( 1704): Long monitor contention with owner Binder:1704_1 (1715) at void com.android.server.am.ActivityManagerService.forceStopPackage(java.lang.String, int)(ActivityManagerService.java:5990) waiters=2 in void com.android.server.am.TaskChangeNotificationController$MainHandler.handleMessage(android.os.Message) for 147ms
+01-01 16:59:33.477 W/zygote64( 1704): Long monitor contention with owner Binder:1704_1 (1715) at void com.android.server.am.ActivityManagerService.forceStopPackage(java.lang.String, int)(ActivityManagerService.java:5990) waiters=3 in void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied() for 141ms
+01-01 16:59:33.502 W/Looper  ( 1704): Dispatch took 175ms on android.ui, h=Handler (com.android.server.am.ActivityManagerService$UiHandler) {751278c} cb=null msg=53
+01-01 16:59:33.506 W/ActivityManager( 1704): setHasOverlayUi called on unknown pid: 4673
+01-01 16:59:35.604 I/ActivityManager( 1704): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10200000 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 1000
+01-01 16:59:36.638 I/ActivityManager( 1704): Start proc 5510:com.lurveta.nexa.app/u0a77 for service com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa
+01-01 16:59:42.088 D/ProfileInstaller( 5510): Skipping profile installation for com.lurveta.nexa.app
+01-01 16:59:54.283 D/ZenLog  ( 1704): disable_effects: 0|com.lurveta.nexa.app|7302|null|10077,booleanState
+01-01 16:59:57.226 W/WindowManager( 1704): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@62ba84a
+01-01 16:59:57.250 I/ActivityManager( 1704): Killing 4738:com.android.keychain/1000 (adj 906): empty #17
+01-01 17:00:01.216 I/ActivityManager( 1704): Killing 3645:com.google.android.configupdater/u0a4 (adj 906): empty #17
+01-01 17:00:18.810 D/ZenLog  ( 1704): disable_effects: 0|com.lurveta.nexa.app|7302|null|10077,booleanState
+01-01 17:00:21.847 W/WindowManager( 1704): removeWindowToken: Attempted to remove non-existing token: android.os.Binder@659b1d6
+01-01 17:00:25.728 I/ActivityManager( 1704): Killing 4862:com.google.android.videos/u0a71 (adj 906): empty #17

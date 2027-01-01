@@ -1,0 +1,27 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo vieja-publica.apk sha256 cf93aac47739dd5a55018de6dce0548259a5c0a0e1062a655cd771bc8021d1a5
+instala: Success · versionCode=21 minSdk=26 targetSdk=36 versionName=0.7.1 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 4182
+encima, nueva-publica.apk sha256 7cbe3737a87121a26d0c29a100c85e29d62525df566c7ab3c8487b9d2cf101cf: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+BIEN no se pierde ningún dato guardado (11 archivos; faltan {})
+  valores que cambiaron: {}
+BIEN la marca sigue
+BIEN los mismos 19 permisos
+BIEN siguen la accesibilidad y el acceso a los avisos
+BIEN el servicio de accesibilidad vuelve solo, sin abrir la app
+BIEN y oye sin abrir la app
+abre: Status: ok TotalTime: 1515
+BIEN abre y no se cae (caídas 0)
+  su registro: ['01/01 16:58:47 oído por texto: este celular puede (oido_texto_rapido)', '01/01 16:58:47 empieza el oído propio', '01/01 16:58:47 oído por texto: Whisper listo', '01/01 16:58:47 oído propio abre el micrófono</string>']
+  pantallas: 4
+BIEN pantalla ApoyoActivity: sin caída · mCurrentFocus=Window{8290805 u0 com.lurveta.nexa.app/com.lurveta.nexa.ApoyoActiv 
+BIEN pantalla CamaraNexa: sin caída · mCurrentFocus=Window{7f7a8e u0 com.google.android.apps.nexuslauncher/com.google. 
+BIEN pantalla CreacionActivity: sin caída · mCurrentFocus=Window{4b939b5 u0 com.lurveta.nexa.app/com.lurveta.nexa.CreacionAc 
+BIEN pantalla MainActivity: sin caída · mCurrentFocus=Window{badf50f u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivi 
+== recién instalada, sin permisos ni ajustes
+instala: Success
+abre: Status: ok TotalTime: 1740
+BIEN recién instalada abre y sigue abierta un minuto
+  clases o bibliotecas que no abren: []
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0
