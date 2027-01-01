@@ -33,7 +33,7 @@ espera_n 'panel: dice «Enviado a @ana' 1 25
 gancho "--es oido 'respóndele a carlos que ya lo estoy arreglando'" 1
 espera_n 'panel: dice «Le respondo a @carlos' 1 25
 gancho "--es oido 'espera'" 1
-espera_n 'panel: dice «Listo, no lo envié' 1 25
+espera_n 'panel: dice «Listo, no lo envié' 1 25; sleep 2      # que termine de decirlo y vuelva a oír: antes de eso no lo toma
 gancho "--es oido 'respóndele a pedro que hola'" 1
 espera_n 'panel: dice «No veo un comentario' 1 25
 gancho "--es oido 'gracias'" 3
