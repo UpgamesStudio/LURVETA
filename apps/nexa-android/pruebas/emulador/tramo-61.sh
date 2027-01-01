@@ -4,6 +4,8 @@
 preparar
 P='paso:|fin ok|panel: dice|panel: página|recordatorios:|prueba: repite'
 listo61() { gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; $ADB shell "settings put global auto_time 0; locksettings set-disabled true" > /dev/null 2>&1; }
+# Espera a que, después de lo último que dijo, ya esté escuchando
+escucha61() { local i; for i in $(seq 1 "$1"); do timeout 10 $ADB logcat -d -s ManosNexa | grep -E 'panel: (dice|escuchando)' | tail -n 1 | grep -q escuchando && return 0; sleep 1; done; echo "NO ESCUCHÓ A TIEMPO"; }
 fecha() { $ADB shell date "+%Y-%m-%d_%H:%M:%S" | tr -d '\r'; }
 listo61; gancho "--es rec_limpia 1" 1
 # Diciembre, a media mañana: así «a las 9» y «a las 3 de la tarde» caen siempre donde se esperan
@@ -34,7 +36,9 @@ gancho "--es rec_proximos 1" 1; marca 'DOS HORAS DESPUES' "$P" 40
 $ADB shell "date 043008592027.10" > /dev/null 2>&1; echo "reloj en: $(fecha)"
 espera_n 'panel: dice «.*Con el teléfono apagado se pasó' 1 60; echo "dijo los pasados: $(fecha)"; gancho "--es oido ''" 1
 espera_hora 0430085958; espera_n 'panel: dice «Recordatorio: pagar' 1 60; echo "sonó el de hoy: $(fecha)"; sleep 1; foto e61-4-abril
-gancho "--es oido ''" 1; espera_n 'recordatorios: suena' 4 340; echo "insistió: $(fecha)"; gancho "--es oido 'los dos'" 1; espera_n 'recordatorios: listo' 1 30; sleep 3
+# A las 9:04 vuelve también la pastilla, y si su hoja sigue abierta los pagos esperan unos segundos para no hablarle encima:
+# se contesta «los dos» cuando ya dijo los pagos por segunda vez y está escuchando, no apenas vence la hora
+gancho "--es oido ''" 1; espera_n 'panel: dice «Recordatorio: pagar' 2 340; echo "insistió: $(fecha)"; escucha61 30; gancho "--es oido 'los dos'" 1; espera_n 'recordatorios: listo' 1 30; sleep 3
 gancho "--es rec_proximos 1" 1; marca 'ABRIL SIN CONTESTAR' "$P" 60
 # 4. El aparato se reinicia de verdad (vuelve con la fecha de la máquina): los tres siguen guardados
 reinicia; listo61; gancho "--es rec_proximos 1" 1; marca 'TRAS REINICIAR' "$P" 20
