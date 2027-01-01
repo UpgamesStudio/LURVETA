@@ -12,13 +12,16 @@ foto() { $ADB exec-out screencap -p > "$S/$CASO-$APP-$1.png" 2>/dev/null; }
 # ── Un cuarto con sonido de mentira: lo que se ponga en «cuarto» es lo que oye el micrófono del celular ──
 sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq pulseaudio pulseaudio-utils espeak-ng ffmpeg libpulse0 > /dev/null 2>&1
 pulseaudio --start --exit-idle-time=-1 > /dev/null 2>&1; sleep 1
+# El emulador trae su propia biblioteca de sonido y no encuentra el enchufe de siempre: se le da uno fijo
+pactl load-module module-native-protocol-tcp auth-anonymous=1 listen=127.0.0.1 port=4713 > /dev/null; export PULSE_SERVER=tcp:127.0.0.1:4713 QEMU_AUDIO_DRV=pa; pactl info | grep -i 'server name'
+
 pactl load-module module-null-sink sink_name=cuarto > /dev/null; pactl load-module module-null-sink sink_name=parlante > /dev/null
 pactl set-default-source cuarto.monitor; pactl set-default-sink parlante
 
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 for k in 1 2 3; do yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMG" "build-tools;36.0.0" > /dev/null 2>&1 || true; [ -x "$SDK/emulator/emulator" ] && [ -d "$SDK/system-images" ] && break; sleep 15; done
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6 > /dev/null 2>&1
-nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -allow-host-audio -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back none -accel on > "$S/emulador-$CASO-$APP.log" 2>&1 &
+nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -allow-host-audio -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back none -accel on $([ "$CASO" = oye ] && echo "-qemu -cpu host") > "$S/emulador-$CASO-$APP.log" 2>&1 &
 timeout 120 $ADB wait-for-device; timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 4; done' "$ADB" || { dice "✗ Android no arrancó"; exit 0; }
 $ADB shell settings put global hide_error_dialogs 1; $ADB root > /dev/null; sleep 5; timeout 60 $ADB wait-for-device
 
@@ -27,7 +30,7 @@ poner() {    # paquete apk
   $ADB install -r -g "$2" 2>&1 | tail -1
   for p in POST_NOTIFICATIONS READ_CONTACTS RECORD_AUDIO CALL_PHONE READ_PHONE_STATE ANSWER_PHONE_CALLS READ_CALL_LOG; do $ADB shell pm grant "$q" android.permission.$p > /dev/null 2>&1 || true; done
   local u; u="$($ADB shell stat -c %u /data/data/$q | tr -d '\r')"
-  $ADB shell "mkdir -p /data/data/$q/shared_prefs; echo '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"escucha\" value=\"$ESCUCHA\" /><boolean name=\"llamadas\" value=\"true\" /></map>' > /data/data/$q/shared_prefs/nexa.xml; chown -R $u:$u /data/data/$q/shared_prefs; chmod 771 /data/data/$q/shared_prefs; chmod 660 /data/data/$q/shared_prefs/nexa.xml; restorecon -R /data/data/$q/shared_prefs"
+  $ADB shell "mkdir -p /data/data/$q/shared_prefs; echo '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"escucha\" value=\"$ESCUCHA\" /><boolean name=\"llamadas\" value=\"true\" /></map>' > /data/data/$q/shared_prefs/nexa.xml; echo '<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><boolean name=\"apagado\" value=\"true\" /></map>' > /data/data/$q/shared_prefs/nexa_mensaje_dia.xml; chown -R $u:$u /data/data/$q/shared_prefs; chmod 771 /data/data/$q/shared_prefs; chmod 660 /data/data/$q/shared_prefs/*.xml; restorecon -R /data/data/$q/shared_prefs"
 }
 manos() { $ADB shell settings put secure enabled_accessibility_services "$1"; $ADB shell settings put secure accessibility_enabled 1; }
 sin_manos() { $ADB shell settings delete secure enabled_accessibility_services > /dev/null; $ADB shell settings put secure accessibility_enabled 0; }
@@ -50,54 +53,59 @@ case "$CASO" in
 reabre)
   poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; sleep 25
   dice "al encender: $(aperturas) aperturas, abierto ahora: $(abierto)"
-  n=$(en 30); v $([ "$n" -le 1 ] && [ "$(abierto)" -ge 1 ] && echo 1) "oye con el micrófono quieto: $n aperturas en 30 s"
+  n=$(en 30); v "$([ "$n" -le 1 ] && [ "$(abierto)" -ge 1 ] && echo 1)" "oye con el micrófono quieto: $n aperturas en 30 s"
   P="$($ADB shell pidof $Q | tr -d '\r')"
-  sin_manos; sleep 6; a=$(abierto); v $([ "$a" = 0 ] && echo 1) "con la accesibilidad apagada suelta el micrófono (abierto: $a)"; foto sin-accesibilidad
-  n=$(en 20); v $([ "$n" = 0 ] && echo 1) "y no lo vuelve a abrir: $n aperturas en 20 s"
+  sin_manos; sleep 6; a=$(abierto); v "$([ "$a" = 0 ] && echo 1)" "con la accesibilidad apagada suelta el micrófono (abierto: $a)"; foto sin-accesibilidad
+  n=$(en 20); v "$([ "$n" = 0 ] && echo 1)" "y no lo vuelve a abrir: $n aperturas en 20 s"
   for k in 1 2 3; do manos "$Q/$M"; sleep 9; [ $k = 3 ] || { sin_manos; sleep 4; }; done
   dice "misma app viva todo el rato: $([ "$P" = "$($ADB shell pidof $Q | tr -d '\r')" ] && echo sí || echo no)"
-  sleep 8; n=$(en 60); foto despues; v $([ "$n" -le 2 ] && echo 1) "tras cerrar y abrir tres veces el servicio, el micrófono no parpadea: $n aperturas en 60 s"
-  a=$(abierto); v $([ "$a" -ge 1 ] && echo 1) "y sigue oyendo (abierto: $a)" ;;
+  sleep 8; n=$(en 60); foto despues; v "$([ "$n" -le 2 ] && echo 1)" "tras cerrar y abrir tres veces el servicio, el micrófono no parpadea: $n aperturas en 60 s"
+  a=$(abierto); v "$([ "$a" -ge 1 ] && echo 1)" "y sigue oyendo (abierto: $a)"
+  # Una llamada hace que todos suelten el micrófono a la vez: ahí es donde dos oídos vivos se lo empiezan a pelear
+  max=0; for k in 1 2 3 4 5 6; do
+    $ADB emu gsm call 300555020$k > /dev/null; sleep 4; $ADB emu gsm cancel 300555020$k > /dev/null; n=$(en 15); dice "  llamada perdida $k: $n aperturas en los 15 s siguientes"; [ "$n" -gt "$max" ] && max=$n
+  done; n=$(en 30); v "$([ "$max" -le 2 ] && [ "$n" -le 1 ] && echo 1)" "tras seis llamadas perdidas, el micrófono vuelve una vez y se queda (lo más: $max en 15 s; después, $n en 30 s)"
+  a=$(abierto); v "$([ "$a" = 1 ] && echo 1)" "un solo oído con el micrófono (abiertos: $a)" ;;
 dos)
   poner com.lurveta.nexa "$RUNNER_TEMP/apk/Nexa.apk"; poner com.lurveta.nexa.app "$RUNNER_TEMP/apk/Nexa-publica.apk"
   for q in com.lurveta.nexa com.lurveta.nexa.app; do $ADB shell monkey -p $q -c android.intent.category.LAUNCHER 1 > /dev/null 2>&1; sleep 7; done
   manos "com.lurveta.nexa/$M:com.lurveta.nexa.app/$M"; sleep 30
-  n=$(en 120); a=$(abierto); foto dos; v $([ "$n" -le 6 ] && echo 1) "con las dos Nexa instaladas y oyendo, el micrófono no parpadea: $n aperturas en 2 minutos"
-  v $([ "$a" -ge 1 ] && echo 1) "una de las dos sí oye (abierto: $a)"
+  n=$(en 120); a=$(abierto); foto dos; v "$([ "$n" -le 6 ] && echo 1)" "con las dos Nexa instaladas y oyendo, el micrófono no parpadea: $n aperturas en 2 minutos"
+  v "$([ "$a" -ge 1 ] && echo 1)" "una de las dos sí oye (abierto: $a)"
   for q in com.lurveta.nexa com.lurveta.nexa.app; do dice "  $q: $(recs | grep -c "pack:$q\$") aperturas en total"; done ;;
 sinmanos)
   poner "$Q" "$APK"; abrir_app; sleep 15; foto app
-  n=$(en 60); t=$(recs | wc -l); foto despues; v $([ "$n" = 0 ] && echo 1) "sin la accesibilidad, el micrófono ni se abre: $n aperturas en 60 s (de cualquier app: $t en total)"
-  a=$($ADB shell dumpsys notification --noredact | grep -c 'Nexa te escucha'); v $([ "$a" = 0 ] && echo 1) "y no queda el aviso «Nexa te escucha» (avisos: $a)"
-  manos "$Q/$M"; sleep 25; a=$(abierto); v $([ "$a" -ge 1 ] && echo 1) "al encenderla, oye sin tocar nada más (abierto: $a)" ;;
+  n=$(en 60); t=$(recs | wc -l); foto despues; v "$([ "$n" = 0 ] && echo 1)" "sin la accesibilidad, el micrófono ni se abre: $n aperturas en 60 s (de cualquier app: $t en total)"
+  a=$($ADB shell dumpsys notification --noredact | grep -c 'android.title=.*Nexa te escucha'); v "$([ "$a" = 0 ] && echo 1)" "y no queda el aviso «Nexa te escucha» (avisos: $a)"
+  manos "$Q/$M"; sleep 25; a=$(abierto); v "$([ "$a" -ge 1 ] && echo 1)" "al encenderla, oye sin tocar nada más (abierto: $a)" ;;
 llamada)
   ESCUCHA=false; poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; sleep 15; $ADB shell input keyevent 3; sleep 2
-  for k in 1 2; do
-    $ADB shell input keyevent 26; sleep 3; $ADB shell input keyevent 224; sleep 2
-    [ $k = 2 ] && { $ADB shell wm dismiss-keyguard; $ADB shell input swipe 540 1900 540 400; sleep 2; }
-    L=$([ $k = 1 ] && echo bloqueado || echo desbloqueado)
-    antes=$($ADB shell dumpsys window windows | grep -c "Window{.* $Q}")
-    $ADB emu gsm call 300555010$k > /dev/null; sleep 7; foto "$L-1-suena"
-    $ADB shell input tap 786 2226; sleep 2; foto "$L-2-rechazada"
-    e=$($ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'); sleep 24; $ADB shell input keyevent 224; foto "$L-3-despues"
-    $ADB shell wm dismiss-keyguard; sleep 2; $ADB shell input keyevent 3; sleep 2; foto "$L-4-inicio"
-    d=$($ADB shell dumpsys window windows | grep -c "Window{.* $Q}"); $ADB shell dumpsys window windows | grep "Window{.* $Q}" | tee -a "$S/ventanas-$APP.txt"
-    v $([ "$e" = mCallState=0 ] && echo 1) "$L: la llamada quedó rechazada ($e)"
-    v $([ "$d" -le "$antes" ] && echo 1) "$L: a los 26 s no queda nada de Nexa pegado en la pantalla (ventanas antes $antes, después $d)"
-    $ADB emu gsm cancel 300555010$k > /dev/null 2>&1; sleep 3
+  despierta() { $ADB shell input keyevent 224; sleep 1; }
+  libre() { despierta; $ADB shell wm dismiss-keyguard; sleep 1; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 2; $ADB shell input keyevent 3; sleep 2; }
+  ventanas() { $ADB shell dumpsys window windows | tr -d '\r' | grep -c "Window{.* $Q}"; }
+  antes=$(ventanas); $ADB shell locksettings set-pin 1234 > /dev/null
+  for L in bloqueado desbloqueado; do
+    [ $L = bloqueado ] && { $ADB shell input keyevent 223; sleep 2; despierta; }
+    dice "$L: el celular está $($ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true\|mInputRestricted=true' && echo 'con la pantalla de bloqueo' || echo 'abierto')"
+    $ADB emu gsm call 3005550101 > /dev/null; sleep 6; foto "$L-1-suena"
+    $ADB shell input tap 786 2226; for k in 1 2 3 4; do sleep .7; foto "$L-2-rechazada-$k"; done
+    e=$($ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'); [ "$e" = mCallState=0 ] || $ADB emu gsm cancel 3005550101 > /dev/null
+    sleep 14; despierta; foto "$L-3-a-los-18-s"; libre; foto "$L-4-inicio"; d=$(ventanas)
+    v "$([ "$e" = mCallState=0 ] && echo 1)" "$L: con «Rechazar», la llamada quedó rechazada ($e)"
+    v "$([ "$d" -le "$antes" ] && echo 1)" "$L: después no queda nada de Nexa pegado en la pantalla (ventanas antes $antes, después $d)"
   done ;;
 oye)
   A="$RUNNER_TEMP/voces"; mkdir -p "$A"; n=0
   dile() { espeak-ng -v "$1" -s 155 -w "$A/t.wav" "$2" && paplay -d cuarto "$A/t.wav"; }
   poner "$Q" "$APK"; abrir_app; manos "$Q/$M"; $ADB shell input keyevent 3; sleep 45
-  dice "abierto: $(abierto) · procesador: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
+  dice "Android ve: $($ADB shell cat /proc/cpuinfo | grep -m1 flags | tr " " "\n" | grep -xE "avx2|fma|f16c|bmi2" | tr "\n" " ")"; dice "abierto: $(abierto) · procesador: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"
   paradas() { tr -d '\r' < "$S/rec.txt" | grep -a "rec stop.*pack:$Q" | sort -u | wc -l; }
   # Sonido de una casa sin llamarla: charla y música hecha con números
   ffmpeg -v error -y -f lavfi -i "sine=f=262:d=60" -f lavfi -i "sine=f=330:d=60" -f lavfi -i "sine=f=392:d=60" -filter_complex "[0][1][2]amix=3,tremolo=f=4:d=0.8,volume=1.2" "$A/musica.wav"
   p0=$(paradas)
   for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "la mesa nueva quedó en la cocina"; do for w in es-419 es+f2 es-419+m7; do dile $w "$t"; sleep .6; done; done
   paplay -d cuarto "$A/musica.wav"; sleep 4
-  p1=$(paradas); v $([ $((p1 - p0)) = 0 ] && echo 1) "24 frases de charla y un minuto de música: se despertó sola $((p1 - p0)) veces"
+  p1=$(paradas); v "$([ $((p1 - p0)) = 0 ] && echo 1)" "24 frases de charla y un minuto de música: se despertó sola $((p1 - p0)) veces"
   bien=0; tot=0; : > "$S/esperas.txt"
   for t in "nexa" "oye nexa" "hola nexa" "nexa" "hey nexa" "oye, nexa"; do for w in es-419 es+f2; do
     tot=$((tot+1)); a=$(paradas); dile $w "$t"; t0=$(date +%s%N); ok=0
@@ -106,11 +114,11 @@ oye)
     echo "$w «$t»: $([ $ok = 1 ] && echo "despertó, antes de $ms ms" || echo no)" | tee -a "$S/esperas.txt"; sleep 16; $ADB shell input keyevent 3; sleep 3
     for i in $(seq 1 20); do [ "$(abierto)" -ge 1 ] && break; sleep 1; done
   done; done
-  cat "$S/esperas.txt" >> "$R"; v $([ $bien -ge $((tot * 8 / 10)) ] && echo 1) "la llaman $tot veces, con dos voces: despierta $bien" ;;
+  cat "$S/esperas.txt" >> "$R"; v "$([ $bien -ge $((tot * 8 / 10)) ] && echo 1)" "la llaman $tot veces, con dos voces: despierta $bien" ;;
 esac
 kill $VIGIA 2>/dev/null
 recs > "$S/aperturas-$CASO-$APP.txt"; $ADB logcat -d -b crash > "$S/caidas-$CASO-$APP.txt" 2>/dev/null; rm -f "$S/rec.txt"
 # El registro corto de la escucha que la propia app guarda (sin nada de lo que oye), para entender una falla
 $ADB shell "ls /data/data/$Q/files /data/data/$Q/shared_prefs" > "$S/archivos-$CASO-$APP.txt" 2>/dev/null; for f in $(grep -i 'diario\|oido' "$S/archivos-$CASO-$APP.txt" | tr -d '\r'); do $ADB shell "cat /data/data/$Q/files/$f /data/data/$Q/shared_prefs/$f 2>/dev/null" > "$S/registro-$CASO-$APP-$f.txt"; done
-v $(grep -q "$Q" "$S/caidas-$CASO-$APP.txt" && echo 0 || echo 1) "sin caídas"
+v "$(grep -q "$Q" "$S/caidas-$CASO-$APP.txt" && echo 0 || echo 1)" "sin caídas"
 $ADB emu kill > /dev/null 2>&1; exit 0
