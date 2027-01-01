@@ -141,6 +141,7 @@ oye)
 esac
 kill $VIGIA $CUARTO 2>/dev/null
 recs > "$S/aperturas-$CASO-$APP.txt"; $ADB logcat -d -b crash > "$S/caidas-$CASO-$APP.txt" 2>/dev/null; rm -f "$S/rec.txt"
+mkdir -p "$S/diag-$APP"; $ADB pull /data/data/$Q/files/. "$S/diag-$APP/" > /dev/null 2>&1; rm -f "$S/diag-$APP"/profile*; ls "$S/diag-$APP" | wc -l
 # El registro corto de la escucha que la propia app guarda (sin nada de lo que oye), para entender una falla
 $ADB shell "ls /data/data/$Q/files /data/data/$Q/shared_prefs" > "$S/archivos-$CASO-$APP.txt" 2>/dev/null; for f in $(grep -i 'diario\|oido' "$S/archivos-$CASO-$APP.txt" | tr -d '\r'); do $ADB shell "cat /data/data/$Q/files/$f /data/data/$Q/shared_prefs/$f 2>/dev/null" > "$S/registro-$CASO-$APP-$f.txt"; done
 v "$(grep -q "$Q" "$S/caidas-$CASO-$APP.txt" && echo 0 || echo 1)" "sin caídas"
