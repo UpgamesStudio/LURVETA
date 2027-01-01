@@ -30,7 +30,7 @@ def arranca():
     adb("wait-for-device", t=150); fin = time.time() + 420
     while time.time() < fin and sh("getprop sys.boot_completed").strip() != "1": time.sleep(4)
     if sh("getprop sys.boot_completed").strip() != "1": di("MAL  (prueba) Android no arrancó"); di(open(f"{RT}/emulador.log").read()[-1500:]); sys.exit(0)
-    sh("settings put global hide_error_dialogs 1"); adb("root"); time.sleep(5); adb("wait-for-device", t=60); adb("logcat", "-G", "8M"); sh("settings put global nexa_prueba_microfono 1"); sh("settings put system screen_off_timeout 1800000")
+    sh("settings put global hide_error_dialogs 1"); adb("root"); time.sleep(5); adb("wait-for-device", t=60); adb("logcat", "-G", "8M"); sh(f"settings put global nexa_prueba_microfono {0 if CASO == 'mic0' else 1}"); sh("settings put system screen_off_timeout 1800000")
     di(f"Android {sh('getprop ro.build.version.release').strip()} · página {sh('getconf PAGE_SIZE').strip()} · procesador {' '.join(x for x in ('avx2','fma','f16c','bmi2') if x in sh('cat /proc/cpuinfo'))}")
 def huella(f): return subprocess.run(["sha256sum", f], capture_output=True, text=True).stdout.split()[0]
 PERM = "POST_NOTIFICATIONS READ_CONTACTS RECORD_AUDIO CALL_PHONE READ_PHONE_STATE ANSWER_PHONE_CALLS READ_CALL_LOG CAMERA READ_CALENDAR SEND_SMS".split()
@@ -73,7 +73,7 @@ def por_registro():
 def lista_ya(t=25):
     fin = time.time() + t
     while time.time() < fin:
-        if grabando(Q) or API in ("26", "28", "29") and por_registro(): return True
+        if grabando(Q) or API in ("26", "27", "28", "29") and por_registro(): return True
         time.sleep(0.4)
     return False
 def cuenta(seg, que):
@@ -98,6 +98,11 @@ def caso_mic():
     di("== sin la accesibilidad"); a, g = cuenta(60, "con la app a la vista"); casa(); b, h = cuenta(120, "con la app detrás"); di("aviso «te escucha»:", sh("dumpsys notification --noredact | grep -c 'android.title=.*Nexa te escucha'").strip()); foto("mic-2-detras")
     v(a + b + g + h <= 1, f"sin la accesibilidad el micrófono no se abre solo: {a + b} de Nexa y {g + h} de cualquiera en 3 minutos")
     sh(f"am force-stop {Q}"); abre(); time.sleep(3); casa(); a, g = cuenta(45, "cerrada a la fuerza y abierta otra vez"); v(a + g <= 1, "al volver a abrirla, tampoco")
+    if CASO == "mic0":
+        di("registro:", sh(f"cat /data/data/{Q}/shared_prefs/nexa_oido.xml | tail -12"))
+        from collections import Counter; di("quién lo abre:", Counter(x[1] for (r, k), x in list(REC.items()) if k == "start")); di("servicio de escucha:", sh(f"dumpsys activity services {Q} | grep -c 'ServiceRecord.*EscuchaNexa'").strip())
+        for k in range(6): adb("emu", "gsm", "call", f"300555020{k}"); time.sleep(4); adb("emu", "gsm", "cancel", f"300555020{k}"); time.sleep(4)
+        a, g = cuenta(60, "sin accesibilidad, después de seis perdidas"); v(a + g <= 1, f"sin la accesibilidad, tras seis perdidas, quieta: {a} de Nexa y {g} de cualquiera en un minuto"); return
     di("== con la accesibilidad"); manos(); v(lista_ya(50), "al encenderla, oye"); a, g = cuenta(120, "quieta"); v(a <= 1, f"oyendo, el micrófono no parpadea: {a} aperturas en 2 minutos")
     di("== seis llamadas perdidas"); peor = 0
     for k in range(6):
@@ -238,7 +243,7 @@ def caso_basico():
     x = adb("logcat", "-d", t=60); [di("  ", l[19:240]) for l in x.split("\n") if re.search(r"dlopen failed|UnsatisfiedLink|16 ?KB|page size", l)][:12]
 
 try:
-    arranca(); {"basico": caso_basico, "mic": caso_mic, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
+    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
 except SystemExit: raise
 except BaseException as e:
     import traceback; di("MAL  (prueba) se cortó:", traceback.format_exc()[-1500:])
