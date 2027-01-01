@@ -162,6 +162,16 @@ def cpu():
     if not p: return 0
     x = sh(f"cat /proc/{p[0]}/stat").rsplit(")", 1)[-1].split(); return (int(x[11]) + int(x[12])) / 100 if len(x) > 13 else 0
 
+def textos():
+    sh("rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml"); x = sh("cat /sdcard/u.xml"); return [t for t in re.findall(r'(?:text|content-desc)="([^"]+)"', x)]
+def caso_pinta():
+    """La pantalla principal sale negra en las capturas: ¿es la app o cómo pinta este Android? Se mira el contenido y se pinta sin la tarjeta gráfica."""
+    pon(ARCH); primera = True
+    for n, f in (("normal", ""), ("sin-gpu", "--disable-gpu"), ("sin-gpu-2", "--disable-gpu --disable-gpu-compositing --disable-gpu-rasterization"), ("gl", "--use-gl=angle --use-angle=swiftshader")):
+        sh(f"am force-stop {Q}"); sh(f"echo '_ {f}' > /data/local/tmp/webview-command-line; chmod 644 /data/local/tmp/webview-command-line") if f else None
+        adb("logcat", "-c"); di(f"== {n}:", abre()); time.sleep(25); foto(f"pinta-{n}"); t = textos(); di("  dice:", t[:40]); v(len(t) > 2, f"{n}: la pantalla principal tiene contenido"); di("  ", "\n   ".join(l[:260] for l in adb("logcat", "-d").split("\n") if re.search(r"chromium.*(ERROR|CONSOLE)|Capacitor.*(Error|error)", l))[:1500])
+    for k in range(6): sh("input swipe 540 1700 540 700 300"); time.sleep(1.5); foto(f"pinta-baja-{k}"); di("  ", textos()[:25])
+
 def caso_llamada():
     """Rechazar, contestar y perder llamadas del teléfono y de otra app, con Nexa oyendo. Después: nada pegado en la pantalla y Nexa sigue oyendo."""
     threading.Thread(target=mira_mic, daemon=True).start(); cuarto(); adb("push", f"{RT}/voces/.", f"{K}/v/", t=300); pon(ARCH, ajustes(True, True)); subprocess.run(["bash", f"{AQUI}/wa.sh", RT]); di("app que llama:", adb("install", "-r", "-g", f"{RT}/wa.apk").strip().split("\n")[-1])
@@ -243,7 +253,7 @@ def caso_basico():
     x = adb("logcat", "-d", t=60); [di("  ", l[19:240]) for l in x.split("\n") if re.search(r"dlopen failed|UnsatisfiedLink|16 ?KB|page size", l)][:12]
 
 try:
-    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
+    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
 except SystemExit: raise
 except BaseException as e:
     import traceback; di("MAL  (prueba) se cortó:", traceback.format_exc()[-1500:])
