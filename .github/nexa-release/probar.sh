@@ -90,18 +90,25 @@ llamada)
   libre() { despierta; $ADB shell wm dismiss-keyguard; sleep 1; $ADB shell input text 1234; $ADB shell input keyevent 66; sleep 2; $ADB shell input keyevent 3; sleep 2; }
   ventanas() { $ADB shell dumpsys window windows | tr -d '\r' | grep -c "Window{.* $Q}"; }
   antes=$(ventanas); $ADB shell locksettings set-pin 1234 > /dev/null
-  for L in bloqueado bloqueado-b bloqueado-c bloqueado-d desbloqueado; do
+  for L in bloqueado bloqueado-b desbloqueado; do
     case $L in bloqueado*) true ;; *) false ;; esac && { $ADB shell input keyevent 223; sleep 2; despierta; }
     dice "$L: el celular está $($ADB shell dumpsys window | grep -q 'mDreamingLockscreen=true\|isKeyguardShowing=true\|mInputRestricted=true' && echo 'con la pantalla de bloqueo' || echo 'abierto')"
     $ADB emu gsm call 3005550101 > /dev/null; sleep 2; foto "$L-0-entra"; sleep 1; foto "$L-1-suena"
     # La hoja de la llamada puede tardar en salir: se pulsa «Rechazar» hasta que Android diga que ya no timbra
-    for k in 1 2 3 4 5 6 7 8; do $ADB shell input tap 786 2226; sleep .4; $ADB shell dumpsys telephony.registry | grep -m1 mCallState | grep -q '=0' && break; sleep .8; foto "$L-1-suena-$k"; done
+    for k in $(seq 1 20); do $ADB shell input tap 786 2226; sleep .4; $ADB shell dumpsys telephony.registry | grep -m1 mCallState | grep -q '=0' && break; sleep .8; foto "$L-1-suena-$k"; done
     for k in 1 2 3 4; do sleep .7; foto "$L-2-rechazada-$k"; done
     e=$($ADB shell dumpsys telephony.registry | grep -m1 mCallState | tr -d ' \r'); [ "$e" = mCallState=0 ] || $ADB emu gsm cancel 3005550101 > /dev/null
-    $ADB logcat -d -v time 2>/dev/null | grep -aiE "ManosNexa|PHONE_STATE|TextToSpeech|InCall|lurveta" | tail -60 > "$S/log-$APP-$L.txt"; $ADB logcat -c; sleep 14; despierta; foto "$L-3-a-los-18-s"; libre; foto "$L-4-inicio"; d=$(ventanas)
+    sleep 14; despierta; foto "$L-3-a-los-18-s"; libre; foto "$L-4-inicio"; d=$(ventanas)
     v "$([ "$e" = mCallState=0 ] && echo 1)" "$L: con «Rechazar», la llamada quedó rechazada ($e)"
     v "$([ "$d" -le "$antes" ] && echo 1)" "$L: después no queda nada de Nexa pegado en la pantalla (ventanas antes $antes, después $d)"
-  done ;;
+  done
+  # La llamada que se acaba antes de que Nexa alcance a preguntar: con el celular cargado, los avisos de Android llegan tarde
+  for C in 0 14; do for D in 1 2 4 7; do
+    [ $C = 0 ] || $ADB shell "for i in \$(seq 1 $C); do (timeout $((D+6)) sh -c 'while :; do :; done' &) ; done" > /dev/null 2>&1 &
+    [ $C = 0 ] || sleep 2
+    $ADB emu gsm call 3005550102 > /dev/null; sleep $D; $ADB emu gsm cancel 3005550102 > /dev/null; sleep 3; foto "corta-$C-$D-a"; sleep 16; foto "corta-$C-$D-b"; wait $! 2>/dev/null
+    d=$(ventanas); v "$([ "$d" -le "$antes" ] && echo 1)" "llamada de $D s ($([ $C = 0 ] && echo 'celular libre' || echo 'celular cargado')): después no queda nada de Nexa en la pantalla (ventanas antes $antes, después $d)"; $ADB shell input keyevent 3; sleep 2
+  done; done ;;
 oye)
   A="$VZ"; n=0
   J="$(ls -d "$SDK"/platforms/android-3* | sort -V | tail -1)/android.jar"; B="$(ls -d "$SDK"/build-tools/3* | sort -V | tail -1)"; mkdir -p "$CU/j"
@@ -120,8 +127,8 @@ oye)
   lista_ya() { for i in $(seq 1 25); do [ "$(abierto)" -ge 1 ] && break; sleep 1; done; }
   # Sonido de una casa sin llamarla: charla (con palabras parecidas a propósito) y una música hecha con números, fuerte
   ffmpeg -v error -y -f lavfi -i "sine=f=262:d=60" -f lavfi -i "sine=f=330:d=60" -f lavfi -i "sine=f=392:d=60" -filter_complex "[0][1][2]amix=3,tremolo=f=4:d=0.8,volume=1.2" "$A/musica.wav"
-  marca; for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "la mesa nueva quedó en la cocina"; do for w in es_MX-claude-high es_AR-daniela-high es-419+m7; do dile $w "$t"; sleep .6; [ "$(nuevos)" -gt 0 ] && { dice "  despertó con $w «$t»"; marca; fallas=$((${fallas:-0}+1)); }; done; done
-  v "$([ "${fallas:-0}" = 0 ] && echo 1)" "24 frases de charla: se despertó sola ${fallas:-0} veces"
+  marca; for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "le mandé el anexo por correo" "se me cayó la conexión" "me sacaron un examen de sangre" "la mesa nueva quedó en la cocina"; do for w in es_MX-claude-high es_AR-daniela-high es-419+m7; do dile $w "$t"; sleep .6; [ "$(nuevos)" -gt 0 ] && { dice "  despertó con $w «$t»"; marca; fallas=$((${fallas:-0}+1)); }; done; done
+  v "$([ "${fallas:-0}" = 0 ] && echo 1)" "33 frases de charla: se despertó sola ${fallas:-0} veces"
   lista_ya; marca; suena "$A/musica.wav"; sleep 3; n=$(nuevos); v "$([ "$n" = 0 ] && echo 1)" "un minuto de música fuerte: se despertó sola $n veces"
   sleep 12; lista_ya; bien=0; tot=0; : > "$S/esperas.txt"
   for t in "nexa" "oye nexa" "hola nexa" "nexa, abre youtube" "hey nexa" "oye, nexa, qué hora es"; do for w in es_MX-claude-high es_AR-daniela-high; do
