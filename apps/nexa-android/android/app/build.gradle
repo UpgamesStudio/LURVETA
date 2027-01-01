@@ -14,6 +14,9 @@ android {
         buildConfigField "boolean", "ACTUALIZA_SOLA", "true"
         // El lector de letras (cámara) trae código nativo por arquitectura: van las de los teléfonos de hoy y la del emulador
         ndk { abiFilters 'arm64-v8a', 'armeabi-v7a', 'x86_64' }
+        // Rama de medición del segundo paso de «nexa»: el puente a whisper.cpp llega ya compilado a jniLibs (se compila antes
+        // de que exista la llave, para que ningún código de terceros corra con ella). Sin él, la app es la de siempre
+        buildConfigField "boolean", "OIDO_TEXTO", file("src/main/jniLibs/arm64-v8a/liboido_texto.so").exists() ? "true" : "false"
         aaptOptions {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
             // El oído propio abre sus modelos sin copiarlos: tienen que ir sin comprimir dentro de la APK

@@ -30,6 +30,8 @@ final class DetectorNexa implements OidoPropio.Detector {
     static float UMBRAL_VERIFICADOR = 0.5f;
     /** El último puntaje del detector (0 a 1), para el registro y las pruebas. Nunca el audio. */
     volatile float ultimo;
+    /** El último del verificador, para el segundo paso por texto (rama de medición). Los dos valen 0 si este trozo no se calculó. */
+    volatile float ultimoV;
     private int seguidos;
     /** 0.6.11: la segunda comprobación callada (y con música, más exigente). */
     private final Confirmar confirma = new Confirmar();
@@ -83,6 +85,7 @@ final class DetectorNexa implements OidoPropio.Detector {
 
     @Override
     public float oir(short[] trozo, int n) {
+        ultimo = 0; ultimoV = 0;
         if (n != TROZO) return 0;
         double e2 = 0;
         for (int i = 0; i < n; i++) { double x = trozo[i] / 32768.0; e2 += x * x; }
@@ -115,6 +118,7 @@ final class DetectorNexa implements OidoPropio.Detector {
         float pd = c.puntaje(feats);
         ultimo = pd;
         float pv = verificador == null ? 1f : verificador.puntaje(feats);
+        ultimoV = pv;
         // 0.6.11: un trozo que pasa es solo un candidato; despierta si la comprobación callada lo confirma (sin tono ni voz antes)
         if (!confirma.paso(pd, pv, nivel, musica)) return 0;
         // 0.6.10: el mismo «nexa» sigue pasando el umbral unos 8 trozos más: se olvida aquí, para que no vuelva a despertarla
