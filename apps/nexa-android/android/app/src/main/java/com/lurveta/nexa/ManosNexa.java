@@ -3340,14 +3340,15 @@ public class ManosNexa extends AccessibilityService {
                     // Ya cargada apenas sale el navegador: puede ser la pestaña de antes, con la misma dirección. No cuenta hasta verla cambiar, o cinco segundos
                     if (primera) { primera = false; vieja = c == LISTA || c == SIN_TITULO; } else if (c != LISTA && c != SIN_TITULO) vieja = false;
                     if (vieja && ya - desde < 5000) c = VACIA;
-                    if (c == SIN_TITULO) { if (sinTitulo == 0) sinTitulo = ya; if (ya - sinTitulo > 4000) return 4; } else sinTitulo = 0;
+                    // La lista sale antes que la publicación: en un celular lento pasan ocho segundos. Cuando ya dijo que está cargando, espera más antes de decir que no está
+                    if (c == SIN_TITULO) { if (sinTitulo == 0) sinTitulo = ya; if (ya - sinTitulo > (orden >= 0 ? 15000 : 6000)) return 4; } else sinTitulo = 0;
                     bien = c == LISTA ? bien + 1 : 0;
                     if (bien >= 2) { Registro.i(TAG, "abrir: la página se ve, a los " + (ya - desde) + " ms" + (portada > 0 ? "; la portada duró " + (finPortada - portada) + " ms" : "; sin portada")); return 2; }
                 } else bien = 0;
             } else if (orden >= 0 && ++fuera >= 4) return -1;      // se fue a otra cosa: ya no se le cuenta
             dormir(bien > 0 ? 700 : 400);
         }
-        if (vista) { Registro.i(TAG, "abrir: la página sigue cargando"); return sinTitulo > 0 ? 4 : 3; }
+        if (vista) { Registro.i(TAG, "abrir: la página sigue cargando"); return sinTitulo > 0 && orden >= 0 ? 4 : 3; }
         Registro.i(TAG, "abrir: la página no se ve (" + (delante ? "el navegador sí" : "ni el navegador") + ")"); return delante ? 1 : 0;
     }
     private static final int VACIA = 0, PORTADA = 1, SIN_TITULO = 2, LISTA = 3;
