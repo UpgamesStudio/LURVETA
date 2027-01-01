@@ -25,7 +25,7 @@ let AVISOS_LURVETA = [], DESDE_LURVETA = 0;      // como en Lurveta: siguen ahí
 let APAGADAS = [], PLAN = process.env.NEXA_PLAN || '', SIN_PLAN = false, LENTO = 0;
 const DE_PLAN = { recordatorios: 'gratis', rutinas_solas: 'premium', resumen_dia: 'premium', comparar: 'premium', estilos: 'premium', contesto: 'premium', rutinas_libres: 'avanzado', encargos: 'avanzado', dia_armado: 'avanzado', contesto_fino: 'avanzado', publicar_luego: 'avanzado', alertas: 'avanzado', informe: 'avanzado', varios_equipos: 'avanzado' };
 let CREADOR = { quieto: false, van: 62, plan: PLAN !== 'gratis' };      // 0.7: lo del plan para quien publica (rutas/nexaCreador.js)
-// 0.6.7, actualizaciones: «nada» = servidor de hoy (404), «igual», «nueva», «obligatoria» (mínima 21), «caido» (500),
+// 0.6.7, actualizaciones: «nada» = servidor de hoy (404), «igual», «nueva», «obligatoria» (la mínima es la siguiente), «caido» (500),
 // «danada» (el archivo no es el del SHA-256 anunciado) u «otra» (una APK de verdad, pero no la versión anunciada).
 let VERSION = 'nada';
 // 0.7, lámina 14: la casa de Nexa (rutas/casa.js). «no» = servidor sin la casa (404), «gratis» = plan sin encargos, «si» = Avanzado
@@ -40,8 +40,10 @@ const deCrea = (c, entera) => { const d = DATOS_CREA[c.cual], lista = c.estado =
 const APK_FALSA = require('crypto').randomBytes(300 * 1024);
 const shaDe = b => require('crypto').createHash('sha256').update(b).digest('hex');
 const apkDe = () => { if (VERSION === 'otra' && process.env.NEXA_APK) { try { return require('fs').readFileSync(process.env.NEXA_APK); } catch (_) {} } return APK_FALSA; };
-const infoVersion = () => { const b = apkDe(), codigo = VERSION === 'igual' ? 21 : 22;
-  return { codigo, nombre: codigo === 21 ? '0.7.1' : '0.7.2', sha256: VERSION === 'danada' ? shaDe(Buffer.from('otra cosa')) : shaDe(b), bytes: b.length, cambios: 'Programar acciones y avisos de batería.', minimo: VERSION === 'obligatoria' ? 21 : 0 }; };
+// La versión que se está probando sale de build.gradle: así «igual» y «nueva» no se quedan atrás con cada versión
+const HOY = Number(require('fs').readFileSync(require('path').join(__dirname, '../android/app/build.gradle'), 'utf8').match(/versionCode\s+(\d+)/)[1]);
+const infoVersion = () => { const b = apkDe(), codigo = VERSION === 'igual' ? HOY : HOY + 1;
+  return { codigo, nombre: '0.7.' + (codigo - 21), sha256: VERSION === 'danada' ? shaDe(Buffer.from('otra cosa')) : shaDe(b), bytes: b.length, cambios: 'Programar acciones y avisos de batería.', minimo: VERSION === 'obligatoria' ? HOY + 1 : 0 }; };
 
 http.createServer((req, res) => {
   const trozos = [];
@@ -327,7 +329,7 @@ http.createServer((req, res) => {
     }
     // 0.6.7: la versión publicada, su descarga y el bloqueo del servidor a las viejas
     const vApp = String(req.headers['x-nexa-version'] ?? new URL(req.url, 'http://x').searchParams.get('nexa_v') ?? '');
-    if (ruta.startsWith('/nexus/') && !ruta.startsWith('/nexus/app/') && VERSION === 'obligatoria' && !(Number(vApp) >= 21)) {
+    if (ruta.startsWith('/nexus/') && !ruta.startsWith('/nexus/app/') && VERSION === 'obligatoria' && !(Number(vApp) > HOY)) {
       console.log(`${req.method} ${ruta} versión=${JSON.stringify(vApp)} → 426 (actualización requerida)`);
       return json(426, { ok: false, code: 'ACTUALIZACION_REQUERIDA', error: 'Esta versión de Nexa ya no se puede usar: hay que instalar la versión nueva.', version: infoVersion() });
     }

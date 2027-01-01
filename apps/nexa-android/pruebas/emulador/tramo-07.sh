@@ -255,7 +255,8 @@ sleep 4
 marca 'CONTESTO URGENTE' "$FC3" 30
 # 5b. Con el celular en silencio: sale la pantalla, sin voz y sin abrir el micrófono
 $ADB shell cmd notification set_dnd priority > /dev/null 2>&1 || true; sleep 1
-gancho "--es wa_aviso 'id=48;app=business;chat=Nati;textos=Es urgente, necesito que me llames ya'" 1
+# (otra persona: lo urgente de Nati ya salió hace un momento, y Nexa no lo repite)
+gancho "--es wa_aviso 'id=48;app=business;chat=Laura Gil;textos=Es urgente, necesito que me llames ya'" 1
 espera_n 'panel: página «es urgente»' 1 25; sleep 2; foto e07-41-urgente-en-silencio; sleep 32
 $ADB shell cmd notification set_dnd off > /dev/null 2>&1 || true
 marca 'CONTESTO SILENCIO' "$FC3" 30

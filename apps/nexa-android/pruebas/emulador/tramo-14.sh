@@ -6,9 +6,14 @@ hz() { gancho "--es horizonte '$1'" "${2:-1}"; }
 # En reposo se mira como siempre, con dos fotos seguidas: más fotos y más tiempo dejan entrar cambios ajenos a la burbuja
 # (el reloj de arriba, el lanzador), y en reposo lo que importa es que la burbuja no dibuje nada
 quieta_en() {
-  timeout 15 $ADB exec-out screencap -p > "$S/.m1.png" || true; sleep 0.25
-  timeout 15 $ADB exec-out screencap -p > "$S/.m2.png" || true
-  if cmp -s "$S/.m1.png" "$S/.m2.png"; then echo "MOVIMIENTO $1: quieta"; else echo "MOVIMIENTO $1: se mueve"; fi
+  # Tres parejas: un cambio del reloj o del sistema puede caer en una, pero lo que se está moviendo cambia en todas
+  local p r="se mueve"
+  for p in 0.25 0.4 0.7; do
+    timeout 15 $ADB exec-out screencap -p > "$S/.m1.png" || true; sleep $p
+    timeout 15 $ADB exec-out screencap -p > "$S/.m2.png" || true
+    [ -s "$S/.m1.png" ] && cmp -s "$S/.m1.png" "$S/.m2.png" && { r=quieta; break; }
+  done
+  echo "MOVIMIENTO $1: $r"
   rm -f "$S/.m1.png" "$S/.m2.png"
 }
 # Tres fotos con pausas distintas: un giro regular puede verse igual si dos fotos caen justo a una vuelta de distancia
