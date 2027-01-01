@@ -17,7 +17,7 @@ if [ "$CASO" = oye ]; then
   "$PY" - "$VZ" <<'P'
 import shutil, sys
 from huggingface_hub import hf_hub_download
-for r in ("es/es_MX/claude/high/es_MX-claude-high", "es/es_AR/daniela/high/es_AR-daniela-high"):
+for r in ("es/es_MX/claude/high/es_MX-claude-high", "es/es_AR/daniela/high/es_AR-daniela-high", "es/es_MX/ald/medium/es_MX-ald-medium", "es/es_ES/davefx/medium/es_ES-davefx-medium"):
     for x in (".onnx", ".onnx.json"):
         shutil.copy(hf_hub_download("rhasspy/piper-voices", r + x), sys.argv[1] + "/" + r.split("/")[-1] + x)
 P
@@ -131,13 +131,13 @@ oye)
   v "$([ "${fallas:-0}" = 0 ] && echo 1)" "33 frases de charla: se despertó sola ${fallas:-0} veces"
   lista_ya; marca; suena "$A/musica.wav"; sleep 3; n=$(nuevos); v "$([ "$n" = 0 ] && echo 1)" "un minuto de música fuerte: se despertó sola $n veces"
   sleep 12; lista_ya; bien=0; tot=0; : > "$S/esperas.txt"
-  for t in "nexa" "oye nexa" "hola nexa" "nexa, abre youtube" "hey nexa" "oye, nexa, qué hora es"; do for w in es_MX-claude-high es_AR-daniela-high; do
+  for t in "nexa" "oye nexa" "hola nexa" "nexa, abre youtube" "hey nexa" "oye, nexa, qué hora es"; do for w in es_MX-claude-high es_AR-daniela-high es_MX-ald-medium es_ES-davefx-medium; do
     tot=$((tot+1)); marca; dile $w "$t"; ok=0; t0=$(date +%s%3N)
     for i in $(seq 1 16); do [ "$(nuevos)" -gt 0 ] && { ok=1; break; }; sleep .1; done; ms=$(( $(date +%s%3N) - t0 ))
     [ $ok = 1 ] && { bien=$((bien+1)); [ $bien -le 2 ] && { sleep .5; foto "despierta-$bien"; }; }
     echo "$w «$t»: $([ $ok = 1 ] && echo "despertó, menos de $ms ms después de terminar" || echo no)" | tee -a "$S/esperas.txt"; sleep 14; $ADB shell input keyevent 3; sleep 2; lista_ya; sleep 2
   done; done
-  cat "$S/esperas.txt" >> "$R"; v "$([ $bien -ge $((tot * 7 / 10)) ] && echo 1)" "la llaman $tot veces, con dos voces: despierta $bien" ;;
+  cat "$S/esperas.txt" >> "$R"; v "$([ $bien -ge $((tot * 7 / 10)) ] && echo 1)" "la llaman $tot veces, con cuatro voces: despierta $bien" ;;
 esac
 kill $VIGIA $CUARTO 2>/dev/null
 recs > "$S/aperturas-$CASO-$APP.txt"; $ADB logcat -d -b crash > "$S/caidas-$CASO-$APP.txt" 2>/dev/null; rm -f "$S/rec.txt"
