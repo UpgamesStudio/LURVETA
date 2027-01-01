@@ -1,0 +1,10 @@
+servidor de prueba en :8787
+interruptor: casa=si
+interruptor: foto=no
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/version versión="23" (nada)
+GET /nexus/app/plan → 401
+GET /nexus/app/plan → 401
+GET /nexus/app/plan
+GET /nexus/app/plan → 401
+GET /nexus/app/plan
