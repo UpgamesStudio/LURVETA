@@ -23,12 +23,12 @@ marca 'IGUAL' 'paso:|fin ok|actualizar:|panel: dice' 30
 
 # 3. Archivo dañado: no coincide con su SHA-256 → se borra y no se instala
 v danada
-decir 'nexa actualízate' 12
+decir 'nexa actualízate' 2; espera_n 'actualizar: archivo rechazado' 1 120; sleep 3
 marca 'DANADA' 'paso:|fin ok|actualizar:|panel: dice|descarga' 40
 
 # 4. Una APK de verdad que no es la versión anunciada (esta misma, anunciada como la siguiente) → no se instala
 v otra
-decir 'nexa hay una versión nueva' 25
+decir 'nexa hay una versión nueva' 2; espera_n 'actualizar: archivo rechazado\|instalador' 1 120; sleep 3      # baja 130 MB: se espera a que acabe, no un tiempo fijo
 marca 'OTRA APK' 'paso:|fin ok|actualizar:|panel: dice' 60
 
 # 5. Servidor caído: no bloquea
