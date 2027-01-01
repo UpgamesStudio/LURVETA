@@ -1,17 +1,22 @@
-# Solo pruebas: arma los grupos de audio para medir el oído de Nexa. No compila, no publica y no se une a nada.
-name: Nexa · pruebas, los audios
+# Solo pruebas: qué trae cada APK por dentro (bibliotecas, alineación, permisos). No compila ni publica.
+name: Nexa · pruebas, por dentro
 on: { push: { branches: ['claude/nexa-pruebas-v3'] } }
-permissions: { contents: read }
+permissions: { contents: read, actions: read }
 jobs:
-  voces:
+  mira:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; python3 -m venv "$RUNNER_TEMP/py"; "$RUNNER_TEMP/py/bin/pip" install -q sherpa-onnx numpy faster-whisper
-      - run: '"$RUNNER_TEMP/py/bin/python" .github/nexa-pruebas/voces.py "$RUNNER_TEMP/voces" "$RUNNER_TEMP/t"'
-      - if: always()
-        run: cat "$RUNNER_TEMP/voces/lista.tsv"; echo ======; cat "$RUNNER_TEMP/voces/revisado.tsv"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        if: always()
-        with: { name: voces, path: "${{ runner.temp }}/voces", retention-days: 20 }
+      - env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}" }
+        run: |
+          cd "$RUNNER_TEMP"; for x in "53124380854 Nexa-apk np" "53124380854 Nexa-publica-apk nu" "52035943103 Nexa-apk vp" "52035943197 Nexa-publica-apk vu" "53126277268 Nexa-apk mp" "53126277268 Nexa-publica-apk mu"; do set -- $x; gh run download $1 -R $R -n $2 -D $3; mv $3/*.apk $3.apk; echo "@ $3 $(sha256sum $3.apk | cut -d' ' -f1) $(stat -c %s $3.apk)"; done
+          T="$(ls -d "$ANDROID_HOME"/build-tools/3* | sort -V | tail -1)"
+          for a in np nu vu; do mkdir u-$a; unzip -q -o $a.apk 'lib/*' -d u-$a; for f in $(cd u-$a; find lib -name '*.so' | sort); do echo "@ $a $f $(readelf -lW u-$a/$f | awk '$1=="LOAD"{print $NF}' | sort -u | tr '\n' ' ')"; done; done
+          for a in np nu; do "$T/zipalign" -c -P 16 -v 4 $a.apk | grep -E "\.so|Verif" | head -40 | sed "s/^/@ $a /"; done
+          for a in np nu vp vu; do "$T/aapt2" dump permissions $a.apk | sort > $a.perm; done; echo "@ permisos nuevos (la de él):"; diff vp.perm np.perm | sed 's/^/@ /' || true; echo "@ permisos nuevos (pública):"; diff vu.perm nu.perm | sed 's/^/@ /' || true
+          python3 - <<'P'
+          import zipfile
+          for a, b in (("np","vp"),("nu","vu"),("np","mp"),("nu","mu")):
+              A, B = [{i.filename: i.CRC for i in zipfile.ZipFile(x + ".apk").infolist()} for x in (a, b)]; print("@", a, "contra", b, "distintos:", [k for k in sorted(set(A) | set(B)) if A.get(k) != B.get(k)][:60])
+          P
+          for a in np nu; do "$T/apksigner" verify --print-certs $a.apk | grep -m1 "SHA-256 digest" | sed "s/^/@ $a /"; done
