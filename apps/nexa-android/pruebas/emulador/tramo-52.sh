@@ -12,7 +12,9 @@ bt() { gancho "--es auto_audio 'bluetooth|$1|$2'" 1; }
 # oye_tras 'pregunta': la dice, y al terminar abre el micrófono ella sola; deja escrito cuántas veces pasó en ese orden
 oye_tras() { espera_n "panel: dice «$1" 1 30; for i in $(seq 1 15); do [ "$(tras "$1")" -ge 1 ] && break; sleep 1; done; echo "oye tras preguntar: $(tras "$1")"; }
 tras() { $ADB logcat -d -s ManosNexa | awk -v q="$1" 'index($0,"panel: dice «" q){v=1} v&&index($0,"panel: escuchando"){n++; v=0} END{print n+0}'; }
-rutina_carro() { gancho "--es auto_borrar 1" 1; decir 'nexa cuando me suba al carro sube el brillo' 1; espera_n '¿La guardo' 1 25; gancho "--es oido 'sí'" 1; espera_n 'panel: dice «Listo, la guardé' 1 25; calla; $ADB logcat -c || true; }
+rutina_carro() { gancho "--es auto_borrar 1" 1; decir 'nexa cuando me suba al carro sube el brillo' 1; espera_n '¿La guardo' 1 25; espera_n 'panel: escuchando' 1 20; gancho "--es oido 'sí'" 1; espera_n 'panel: dice «Listo, la guardé' 1 25
+  veces 'panel: dice «Listo, la guardé' | grep -qx 0 && { echo "la rutina del carro no quedó guardada:"; $ADB logcat -d -s ManosNexa | tail -n 25 | cut -c1-200; }
+  calla; $ADB logcat -c || true; }
 gancho "--es oido_prueba 1" 1; gancho "--es alma no" 1; $ADB shell settings put system screen_brightness_mode 0; $ADB shell settings put system screen_brightness 60
 $ADB shell input keyevent 3; sleep 2; rutina_carro
 echo "=== PREGUNTA SOLA ==="

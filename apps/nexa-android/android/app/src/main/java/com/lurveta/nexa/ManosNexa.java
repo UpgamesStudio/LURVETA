@@ -371,7 +371,7 @@ public class ManosNexa extends AccessibilityService {
     // 0.7.2: entre que termina una orden y empieza a decir cómo quedó pasa un instante en que parece libre. Lo que ella dice o pregunta sola no se
     // mete ahí: le cortaba su propia respuesta, y el «gracias» de la persona cerraba la pregunta nueva en vez de la anterior
     private volatile long terminoEn = -60_000;
-    private boolean vaAContestar() { return paraPanel && SystemClock.uptimeMillis() - terminoEn < 1500; }
+    private boolean vaAContestar() { return SystemClock.uptimeMillis() - terminoEn < 1500; }
 
     // ── El vigilante del oído ──────────────────────────────────────────────
     // Este servicio es el único que el sistema mantiene vivo y revive solo (tras cerrar la app, quitarla de recientes o
@@ -2006,7 +2006,7 @@ public class ManosNexa extends AccessibilityService {
             hiloDesde = 0;
         } catch (Exception ignorada) { /* el hilo es una ayuda */ }
         ultimo = r.toString();
-        terminoEn = SystemClock.uptimeMillis();
+        if (paraPanel) terminoEn = SystemClock.uptimeMillis();
         ocupado = false;
         ui.post(this::quitarBurbuja);
         Oyente o = oyente;
