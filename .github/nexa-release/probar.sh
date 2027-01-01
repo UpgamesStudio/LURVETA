@@ -11,7 +11,7 @@ foto() { $ADB exec-out screencap -p > "$S/$CASO-$APP-$1.png" 2>/dev/null; }
 
 # ── Un cuarto con sonido de mentira: lo que se ponga en «cuarto» es lo que oye el micrófono del celular ──
 CU="$RUNNER_TEMP/cuarto"; VZ="$RUNNER_TEMP/voces"; mkdir -p "$CU" "$VZ"
-if [ "$CASO" = oye ]; then
+if [ "$CASO" = oye ] || [ "$CASO" = charla ]; then
   sudo apt-get update -qq > /dev/null 2>&1; sudo apt-get install -y -qq espeak-ng ffmpeg > /dev/null 2>&1
   python3 -m venv "$RUNNER_TEMP/py"; PY="$RUNNER_TEMP/py/bin/python"; "$PY" -m pip install -q piper-tts huggingface_hub 2>&1 | tail -2
   "$PY" - "$VZ" <<'P'
@@ -27,7 +27,7 @@ fi
 export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"
 for k in 1 2 3; do yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" --install emulator platform-tools "$IMG" "build-tools;36.0.0" > /dev/null 2>&1 || true; [ -x "$SDK/emulator/emulator" ] && [ -d "$SDK/system-images" ] && break; sleep 15; done
 echo no | "$SDK/cmdline-tools/latest/bin/avdmanager" create avd --force -n nexa --abi google_apis/x86_64 --package "$IMG" --device pixel_6 > /dev/null 2>&1
-nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back none -accel on $([ "$CASO" = oye ] && echo "-qemu -cpu host") > "$S/emulador-$CASO-$APP.log" 2>&1 &
+nohup "$SDK/emulator/emulator" -port 5554 -avd nexa -no-window -gpu swiftshader_indirect -no-boot-anim -no-snapshot -no-metrics -memory 4096 -cores 4 -camera-back none -accel on $(grep -qxE "oye|charla" <<< "$CASO" && echo "-qemu -cpu host") > "$S/emulador-$CASO-$APP.log" 2>&1 &
 timeout 120 $ADB wait-for-device; timeout 420 bash -c 'until [ "$("$0" shell getprop sys.boot_completed 2>/dev/null | tr -d "\r")" = 1 ]; do sleep 4; done' "$ADB" || { dice "✗ Android no arrancó"; exit 0; }
 $ADB shell settings put global hide_error_dialogs 1; $ADB root > /dev/null; sleep 5; timeout 60 $ADB wait-for-device
 
@@ -109,7 +109,7 @@ llamada)
     $ADB emu gsm call 3005550102 > /dev/null; sleep $D; $ADB emu gsm cancel 3005550102 > /dev/null; sleep 3; foto "corta-$C-$D-a"; sleep 16; foto "corta-$C-$D-b"; wait $! 2>/dev/null
     d=$(ventanas); v "$([ "$d" -le "$antes" ] && echo 1)" "llamada de $D s ($([ $C = 0 ] && echo 'celular libre' || echo 'celular cargado')): después no queda nada de Nexa en la pantalla (ventanas antes $antes, después $d)"; $ADB shell input keyevent 3; sleep 2
   done; done ;;
-oye)
+oye|charla)
   A="$VZ"; n=0
   J="$(ls -d "$SDK"/platforms/android-3* | sort -V | tail -1)/android.jar"; B="$(ls -d "$SDK"/build-tools/3* | sort -V | tail -1)"; mkdir -p "$CU/j"
   javac -nowarn -source 8 -target 8 -cp "$J" -d "$CU/j" .github/nexa-release/Cuarto.java 2>&1 | grep -v warning; "$B/d8" --lib "$J" --min-api 30 --output "$CU/cuarto.jar" "$CU"/j/*.class && $ADB push "$CU/cuarto.jar" /data/local/tmp/ > /dev/null
@@ -127,24 +127,28 @@ oye)
   lista_ya() { for i in $(seq 1 25); do [ "$(abierto)" -ge 1 ] && break; sleep 1; done; }
   # Sonido de una casa sin llamarla: charla (con palabras parecidas a propósito) y una música hecha con números, fuerte
   ffmpeg -v error -y -f lavfi -i "sine=f=262:d=60" -f lavfi -i "sine=f=330:d=60" -f lavfi -i "sine=f=392:d=60" -filter_complex "[0][1][2]amix=3,tremolo=f=4:d=0.8,volume=1.2" "$A/musica.wav"
+  if [ $CASO = charla ]; then
   charla() { dile $1 "$2"; sleep .6; n=$((${n:-0}+1)); echo "## $(date +%s%3N) $1 «$2»"; [ "$(nuevos)" -gt 0 ] && { dice "  despertó con $1 «$2»"; marca; fallas=$((${fallas:-0}+1)); }; return 0; }
   n=0; marca; for t in "ayer fuimos al mercado y compramos frutas" "el partido de esta noche va a estar muy bueno" "la conexión del anexo quedó lista" "mañana tengo que madrugar para el trabajo" "dicen que va a llover toda la semana" "en las noticias hablaron del tráfico de la ciudad" "el examen es la próxima semana" "le mandé el anexo por correo" "se me cayó la conexión" "me sacaron un examen de sangre" "la mesa nueva quedó en la cocina"; do for w in es_MX-claude-high es_AR-daniela-high es_MX-ald-medium es_ES-davefx-medium es-419+m7; do charla $w "$t"; done; done
   # Las que empiezan igual que su nombre, varias veces: lo que oye cambia según el instante en que cae cada trozo
   for i in 1 2 3; do for t in "el examen es la próxima semana" "me sacaron un examen de sangre" "el anexo" "un examen"; do for w in es_MX-claude-high es_AR-daniela-high es_MX-ald-medium es_ES-davefx-medium; do sleep .$((i * 3)); charla $w "$t"; done; done; done
   v "$([ "${fallas:-0}" = 0 ] && echo 1)" "$n frases de charla: se despertó sola ${fallas:-0} veces"
   lista_ya; marca; suena "$A/musica.wav"; sleep 3; n=$(nuevos); v "$([ "$n" = 0 ] && echo 1)" "un minuto de música fuerte: se despertó sola $n veces"
-  sleep 12; lista_ya; bien=0; tot=0; : > "$S/esperas.txt"
-  for t in "nexa" "oye nexa" "hola nexa" "nexa, abre youtube" "hey nexa" "oye, nexa, qué hora es"; do for w in es_MX-claude-high es_AR-daniela-high es_MX-ald-medium es_ES-davefx-medium; do
+  else
+  # Dos vueltas: la misma voz puede caer distinto en los trozos que oye el detector
+  lista_ya; bien=0; tot=0; : > "$S/esperas.txt"
+  for vuelta in 1 2; do for t in "nexa" "oye nexa" "hola nexa" "nexa, abre youtube" "hey nexa" "oye, nexa, qué hora es"; do for w in es_MX-claude-high es_AR-daniela-high es_MX-ald-medium es_ES-davefx-medium; do
     tot=$((tot+1)); marca; dile $w "$t"; echo "## $(date +%s%3N) $w «$t»"; ok=0; t0=$(date +%s%3N)
     for i in $(seq 1 16); do [ "$(nuevos)" -gt 0 ] && { ok=1; break; }; sleep .1; done; ms=$(( $(date +%s%3N) - t0 ))
     [ $ok = 1 ] && { bien=$((bien+1)); [ $bien -le 2 ] && { sleep .5; foto "despierta-$bien"; }; }
-    echo "$w «$t»: $([ $ok = 1 ] && echo "despertó, menos de $ms ms después de terminar" || echo no)" | tee -a "$S/esperas.txt"; sleep 14; $ADB shell input keyevent 3; sleep 2; lista_ya; sleep 2
-  done; done
-  cat "$S/esperas.txt" >> "$R"; v "$([ $bien -ge $((tot * 7 / 10)) ] && echo 1)" "la llaman $tot veces, con cuatro voces: despierta $bien" ;;
+    echo "$w «$t»: $([ $ok = 1 ] && echo "despertó, menos de $ms ms después de terminar" || echo no)" | tee -a "$S/esperas.txt"; sleep 14; $ADB shell input keyevent 3; sleep 2; lista_ya; sleep 2.$((vuelta * 3))
+  done; done; done
+  cat "$S/esperas.txt" >> "$R"; v "$([ $bien -ge $((tot * 7 / 10)) ] && echo 1)" "la llaman $tot veces, con cuatro voces: despierta $bien"
+  fi ;;
 esac
 kill $VIGIA $CUARTO 2>/dev/null
 recs > "$S/aperturas-$CASO-$APP.txt"; $ADB logcat -d -b crash > "$S/caidas-$CASO-$APP.txt" 2>/dev/null; rm -f "$S/rec.txt"
-mkdir -p "$S/diag-$APP"; $ADB pull /data/data/$Q/files/. "$S/diag-$APP/" > /dev/null 2>&1; rm -f "$S/diag-$APP"/profile*; ls "$S/diag-$APP" | wc -l
+mkdir -p "$S/diag-$CASO-$APP"; $ADB pull /data/data/$Q/files/. "$S/diag-$CASO-$APP/" > /dev/null 2>&1; rm -f "$S/diag-$CASO-$APP"/profile*; ls "$S/diag-$CASO-$APP" | wc -l
 # El registro corto de la escucha que la propia app guarda (sin nada de lo que oye), para entender una falla
 $ADB shell "ls /data/data/$Q/files /data/data/$Q/shared_prefs" > "$S/archivos-$CASO-$APP.txt" 2>/dev/null; for f in $(grep -i 'diario\|oido' "$S/archivos-$CASO-$APP.txt" | tr -d '\r'); do $ADB shell "cat /data/data/$Q/files/$f /data/data/$Q/shared_prefs/$f 2>/dev/null" > "$S/registro-$CASO-$APP-$f.txt"; done
 v "$(grep -q "$Q" "$S/caidas-$CASO-$APP.txt" && echo 0 || echo 1)" "sin caídas"
