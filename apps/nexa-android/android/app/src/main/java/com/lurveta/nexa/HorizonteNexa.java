@@ -174,6 +174,19 @@ final class HorizonteNexa implements Horizonte.Oyente {
         });
     }
 
+    /**
+     * 0.7.2: una pantalla entera de Nexa («¿Contestas?») la tapa por completo. Debajo seguía pintando un lienzo del tamaño de la pantalla en cada
+     * cuadro: en un teléfono lento eso ocupaba el hilo que también atiende los dedos, y «Contestar» tardaba o Android daba la app por colgada.
+     * Mientras esté tapada no pinta; lleva la cuenta de en qué va y, al destaparse, sigue desde ahí.
+     */
+    private View tapa;
+    void tapar(final View v) {
+        v.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View x) { tapa = x; visible(); }
+            @Override public void onViewDetachedFromWindow(View x) { if (tapa != x) return; tapa = null; visible(); if (!quitada && lienzo != null) { medirLienzo(!m.quieta()); arrancar(); } }
+        });
+    }
+
     /** Con el inicio de Lurveta OS al frente, todo se dibuja allá: la burbuja se guarda y vuelve al abrir otra app. */
     private boolean enInicio;
     void enInicio(boolean si) { ui.post(() -> { enInicio = si; visible(); if (si) cuenta(); Registro.i(TAG, "horizonte: " + (si ? "guardada, el inicio dibuja" : "de vuelta en la burbuja")); }); }
@@ -185,7 +198,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
     String aLaVista() { return m.est + (enInicio ? " · allá" : escondida ? " · escondida" : " · burbuja"); }
     private void visible() {
         int v = escondida || enInicio ? View.INVISIBLE : View.VISIBLE;
-        if (lienzo != null) lienzo.setVisibility(v);
+        if (lienzo != null) lienzo.setVisibility(tapa != null ? View.INVISIBLE : v);
         if (toque != null) toque.setVisibility(v);
         for (View z : zonas) z.setVisibility(v);
     }
@@ -289,8 +302,7 @@ final class HorizonteNexa implements Horizonte.Oyente {
             m.tick(dt);
             boolean quieta = m.quieta();
             medirToque();
-            if (quieta != !grande) medirLienzo(!quieta);
-            lienzo.invalidate();
+            if (tapa == null) { if (quieta != !grande) medirLienzo(!quieta); lienzo.invalidate(); }
             zonasAlDia();
             if (!m.est.equals(visto)) { visto = m.est; if (pruebaDibujo) Registro.i(TAG, "horizonte: " + visto); if (toque != null) toque.describir(); }
             if (quieta) { corriendo = false; antes = 0; return; }

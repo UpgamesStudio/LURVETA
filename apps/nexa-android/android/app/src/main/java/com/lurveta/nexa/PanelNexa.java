@@ -1293,6 +1293,7 @@ final class PanelNexa {
         try {
             android.widget.FrameLayout caja = new android.widget.FrameLayout(s);
             caja.setBackgroundColor(FONDO_LLAMADA);
+            if (hz != null) hz.tapar(caja);
             // el aro grande con quién llama y por dónde, centrado a 300 del borde de arriba
             AroLlamada aro = new AroLlamada(s, t.titulo, t.sub);
             android.widget.FrameLayout.LayoutParams la = new android.widget.FrameLayout.LayoutParams(px(240), px(240), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
