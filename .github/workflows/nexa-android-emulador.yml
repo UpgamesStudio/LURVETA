@@ -57,7 +57,7 @@ jobs:
           set -o pipefail
           J=apps/nexa-android/android/app/src/main/java/com/lurveta/nexa
           O="$RUNNER_TEMP/salida/ordenes.txt"
-          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Apoyo.java $J/ApoyoRaices.java $J/AyudaPatrones.java $J/AyudaLee.java $J/AyudaCaso.java $J/LineasPais.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/Creaciones.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Confirmar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/PlanNo.java $J/Socorro.java $J/EcoAyuda.java $J/VozPropia.java $J/Cupo.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/AvisosLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/TurnoMicro.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java $J/Negacion.java $J/Varias.java $J/Oferta.java
+          javac -d "$RUNNER_TEMP/ordenes" $J/Horizonte.java $J/Apoyo.java $J/ApoyoRaices.java $J/AyudaPatrones.java $J/AyudaLee.java $J/AyudaCaso.java $J/LineasPais.java $J/Ordenes.java $J/OrdenGafas.java $J/OrdenInicio.java $J/Encargos.java $J/Creaciones.java $J/DeUsted.java $J/Charla.java $J/Callar.java $J/Confirmar.java $J/Parecido.java $J/Cuidado.java $J/Capacidades.java $J/Plan.java $J/PlanNo.java $J/Socorro.java $J/EcoAyuda.java $J/VozPropia.java $J/Cupo.java $J/Mensajes.java $J/Billetes.java $J/Recordatorios.java $J/Repite.java $J/Pagos.java $J/Codigos.java $J/Estafas.java $J/NoResponde.java $J/EnLurveta.java $J/AvisosLurveta.java $J/Creador.java $J/Luego.java $J/Dia.java $J/Pase.java $J/Estilo.java $J/Guia.java $J/Trato.java $J/Automaticas.java $J/Lugares.java $J/Rutinas.java $J/Vetadas.java $J/Limites.java $J/Compra.java $J/Redaccion.java $J/Recados.java $J/Clave.java $J/Avisos.java $J/LeerPantalla.java $J/Hilo.java $J/Programadas.java $J/Version.java $J/MensajeDia.java $J/AlmaFrases.java $J/Costumbres.java $J/Ausencia.java $J/Tono.java $J/Ruido.java $J/TurnoMicro.java $J/NombreOido.java $J/Tema.java $J/Lectura.java apps/nexa-android/pruebas/*.java $J/Negacion.java $J/Varias.java $J/Oferta.java
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.OrdenesPrueba 2>&1 | tee "$O" || echo "ORDENES: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.NegacionPrueba 2>&1 | tee -a "$O" || echo "NEGACIÓN: FALLÓ" >> "$O"
           java -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ParecidoPrueba 2>&1 | tee -a "$O" || echo "PARECIDO: FALLÓ" >> "$O"
@@ -106,6 +106,7 @@ jobs:
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CallarPrueba 2>&1 | tee -a "$O" || echo "CALLAR: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.ConfirmarPrueba 2>&1 | tee -a "$O" || echo "CONFIRMAR: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.TurnoMicroPrueba 2>&1 | tee -a "$O" || echo "TURNO DEL MICRÓFONO: FALLÓ" >> "$O"
+          java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.NombreOidoPrueba 2>&1 | tee -a "$O" || echo "SEGUNDA REVISIÓN DEL NOMBRE: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.LecturaPrueba 2>&1 | tee -a "$O" || echo "RUIDO: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.AlmaPrueba 2>&1 | tee -a "$O" || echo "ALMA: FALLÓ" >> "$O"
           java -Dfile.encoding=UTF-8 -cp "$RUNNER_TEMP/ordenes" com.lurveta.nexa.CostumbresPrueba 2>&1 | tee -a "$O" || echo "COSTUMBRES: FALLÓ" >> "$O"
@@ -134,26 +135,10 @@ jobs:
             git worktree add "$RUNNER_TEMP/anterior" FETCH_HEAD
             ( cd "$RUNNER_TEMP/anterior/apps/nexa-android" && npm install --no-audit --no-fund && npm run sync && chmod +x android/gradlew )
           } 2>&1 | tail -n 60 | tee "$RUNNER_TEMP/salida/dependencias.txt" || true
-      # Segundo paso de «nexa»: whisper.cpp (MIT, versión fija) y el modelo base de Whisper (MIT) se traen
-      # y el puente se compila con el NDK aquí, ANTES de que exista la llave: así ningún código de terceros corre con ella.
-      - name: Segundo paso por texto
-        run: |
-          set -e
-          git clone -q --depth 1 --branch v1.9.6 https://github.com/ggml-org/whisper.cpp "$RUNNER_TEMP/whisper.cpp"
-          [ "$(git -C "$RUNNER_TEMP/whisper.cpp" rev-parse HEAD)" = "96ec4d9823e9d0211944172da35f9f29134af990" ] || { echo "whisper.cpp no es la versión fija"; exit 1; }
-          NDK="${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}"
-          A=apps/nexa-android/android/app/src/main
-          cmake -S "$A/cpp" -B "$RUNNER_TEMP/oido-texto" -DWHISPER_DIR="$RUNNER_TEMP/whisper.cpp" -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
-            -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-26 -DCMAKE_BUILD_TYPE=Release > "$RUNNER_TEMP/salida/oido-texto-cmake.txt" 2>&1 || { tail -40 "$RUNNER_TEMP/salida/oido-texto-cmake.txt"; exit 1; }
-          cmake --build "$RUNNER_TEMP/oido-texto" -j 4 > "$RUNNER_TEMP/salida/oido-texto-compila.txt" 2>&1 || { tail -60 "$RUNNER_TEMP/salida/oido-texto-compila.txt"; exit 1; }
-          mkdir -p "$A/jniLibs/arm64-v8a" "$A/assets/oido-texto"
-          cp "$RUNNER_TEMP/oido-texto/liboido_texto.so" "$A/jniLibs/arm64-v8a/"
-          # Todo dentro de una sola biblioteca: si quedó pidiendo otra .so de whisper o ggml, no abriría en el teléfono
-          R="$(find "$NDK" -name llvm-readelf | head -1)"; "$R" -d "$A/jniLibs/arm64-v8a/liboido_texto.so" | grep NEEDED | tee -a "$RUNNER_TEMP/salida/oido-texto-cmake.txt"
-          if "$R" -d "$A/jniLibs/arm64-v8a/liboido_texto.so" | grep NEEDED | grep -qiE 'whisper|ggml|omp'; then echo "liboido_texto.so depende de otra biblioteca"; exit 1; fi
-          curl -fsSL --retry 3 -o "$A/assets/oido-texto/ggml-base-q5_1.bin" https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
-          ls -la "$A/jniLibs/arm64-v8a/" "$A/assets/oido-texto/" | tee -a "$RUNNER_TEMP/salida/oido-texto-cmake.txt"
-          sha256sum "$A/assets/oido-texto/ggml-base-q5_1.bin" "$A/jniLibs/arm64-v8a/liboido_texto.so" | tee -a "$RUNNER_TEMP/salida/oido-texto-cmake.txt"
+      # La segunda revisión de «nexa»: whisper.cpp y el modelo de Whisper se traen y se compilan ANTES de que exista la llave
+      - name: Segunda revisión del nombre (Whisper)
+        run: bash apps/nexa-android/herramientas/oido-texto.sh "$RUNNER_TEMP/oido-texto" 2>&1 | tee "$RUNNER_TEMP/salida/oido-texto.txt"
+        shell: bash
       # La misma frase da siempre la misma llave. Sin el secreto, la firma es la de prueba de esta máquina y cambia cada vez.
       # Un PR que venga de otro repositorio (fork) no recibe el secreto: GitHub no se lo pasa, y aquí sale «fija=no».
       # La clave derivada se enmascara en los registros; la frase ya la enmascara GitHub por ser un secreto.

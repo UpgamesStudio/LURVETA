@@ -1,18 +1,33 @@
-// 0.7, segundo paso de «nexa» (solo en la rama de medición): Whisper (whisper.cpp, MIT) dentro del teléfono escucha el
+// 0.7.2, segunda revisión de «nexa»: Whisper (whisper.cpp, MIT) dentro del teléfono escucha el
 // trozo corto alrededor del nombre y devuelve el texto. Nada sale del teléfono; el texto no se guarda ni va al registro.
+#define _LARGEFILE64_SOURCE
 #include <jni.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 #include "whisper.h"
 
+// El modelo se lee directo de dentro de la APK (va sin comprimir): no se copia al teléfono, que serían otros 57 MB
+struct trozo { int fd; off64_t en, fin, pos; };
+static size_t leer(void *c, void *a, size_t n) {
+    struct trozo *t = c; size_t ya = 0;
+    if (t->pos + (off64_t) n > t->fin) n = (size_t) (t->fin - t->pos);
+    while (ya < n) { ssize_t k = pread64(t->fd, (char *) a + ya, n - ya, t->pos); if (k <= 0) break; ya += (size_t) k; t->pos += k; }
+    return ya;
+}
+static bool acabo(void *c) { struct trozo *t = c; return t->pos >= t->fin; }
+static void nada(void *c) { (void) c; }
+static void callado(enum ggml_log_level l, const char *t, void *u) { (void) l; (void) t; (void) u; }
+
 JNIEXPORT jlong JNICALL
-Java_com_lurveta_nexa_OidoTexto_abrir(JNIEnv *env, jclass c, jstring ruta) {
-    const char *r = (*env)->GetStringUTFChars(env, ruta, NULL);
+Java_com_lurveta_nexa_OidoTexto_abrir(JNIEnv *env, jclass c, jint fd, jlong en, jlong largo) {
+    whisper_log_set(callado, NULL);
     struct whisper_context_params p = whisper_context_default_params();
     p.use_gpu = false;
-    struct whisper_context *ctx = whisper_init_from_file_with_params(r, p);
-    (*env)->ReleaseStringUTFChars(env, ruta, r);
-    return (jlong) ctx;
+    struct trozo t = { fd, en, en + largo, en };
+    struct whisper_model_loader l = { &t, leer, acabo, nada };
+    return (jlong) whisper_init_with_params(&l, p);
 }
 
 JNIEXPORT void JNICALL
@@ -21,7 +36,7 @@ Java_com_lurveta_nexa_OidoTexto_cerrar(JNIEnv *env, jclass c, jlong ctx) {
 }
 
 // audio a 16 kHz en float; hilos; tope de piezas de texto; audio_ctx (0 = los 30 s de siempre)
-JNIEXPORT jstring JNICALL
+JNIEXPORT jbyteArray JNICALL
 Java_com_lurveta_nexa_OidoTexto_texto(JNIEnv *env, jclass c, jlong ctx, jfloatArray audio, jint hilos, jint tope, jint actx) {
     struct whisper_context *w = (struct whisper_context *) ctx;
     if (!w) return NULL;
@@ -45,5 +60,8 @@ Java_com_lurveta_nexa_OidoTexto_texto(JNIEnv *env, jclass c, jlong ctx, jfloatAr
         memcpy(buf + usado, t, l); usado += l; buf[usado] = 0;
         if (usado + 1 >= sizeof buf) break;
     }
-    return (*env)->NewStringUTF(env, buf);
+    // Los bytes tal cual y Java los lee: un texto cortado a mitad de una tilde puede cerrar la app si se entrega como cadena
+    jbyteArray r = (*env)->NewByteArray(env, (jsize) usado);
+    if (r) (*env)->SetByteArrayRegion(env, r, 0, (jsize) usado, (const jbyte *) buf);
+    return r;
 }

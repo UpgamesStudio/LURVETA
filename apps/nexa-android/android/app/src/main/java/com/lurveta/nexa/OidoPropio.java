@@ -65,12 +65,12 @@ final class OidoPropio implements Runnable {
     /** Ahora no oye porque otra app lleva un rato con el micrófono, o porque le tocó esperar su turno tras varias aperturas cortas. */
     boolean cede() { return !conMicrofono && !OidoClave.enPausa() && (ocupadoDesde > 0 && SystemClock.uptimeMillis() - ocupadoDesde > 5000 || turno.cortas() > 2); }
 
-    /** Rama de medición: el segundo paso por texto (null si la APK no lo trae o la persona lo apagó). */
+    /** 0.7.2: la segunda revisión del nombre, por texto (null si la APK no la trae o este celular no puede con ella). */
     private final OidoTexto texto;
 
     OidoPropio(ManosNexa m) {
         this.m = m;
-        texto = OidoTexto.hay() && !m.getSharedPreferences("nexa", Context.MODE_PRIVATE).getBoolean("oido_texto_apagado", false) ? new OidoTexto(m) : null;
+        texto = OidoTexto.hay(m) && !m.getSharedPreferences("nexa", Context.MODE_PRIVATE).getBoolean("oido_texto_apagado", false) ? new OidoTexto(m) : null;
     }
 
     /** ¿Hay oído propio en esta APK? (un detector que pasó la medición) En las pruebas corre sin detector. */
@@ -239,9 +239,9 @@ final class OidoPropio implements Runnable {
                 // 0.6.11: con música sonando, la comprobación del nombre es más exigente
                 if (SystemClock.uptimeMillis() - cadaMusica > 1000) { cadaMusica = SystemClock.uptimeMillis(); try { DetectorNexa.musica = Sonido.suenaOtraApp(m); } catch (Exception ignorada) { /* sin servicio de audio */ } }
                 float oido = d.oir(b, n);
-                // Rama de medición: con el segundo paso por texto, despierta Whisper (si abrió); si no, el detector como siempre
+                // Con la segunda revisión por texto, despierta Whisper (si abrió y este celular va a tiempo); si no, el detector como siempre
                 // Con el ahorro de batería o la batería baja, Whisper descansa y despierta el detector solo, con su regla exigente
-                if (texto != null && OidoTexto.hay() && !texto.ahorro() && d instanceof DetectorNexa) {
+                if (texto != null && texto.sirve() && !texto.ahorro() && d instanceof DetectorNexa) {
                     DetectorNexa dn = (DetectorNexa) d;
                     if (!texto.paso(b, n, dn.ultimo, dn.ultimoV, oido >= UMBRAL)) continue;
                 } else if (oido < UMBRAL) continue;

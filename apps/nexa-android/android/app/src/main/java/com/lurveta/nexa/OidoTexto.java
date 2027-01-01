@@ -4,15 +4,12 @@ import android.content.Context;
 import android.os.BatteryManager;
 import android.os.SystemClock;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 /**
- * 0.7, rama de medición (no se une sin el sí de la persona): el segundo paso de «nexa». Cuando el detector apenas sospecha
+ * 0.7.2 (el dueño dijo que sí el 28 dic): la segunda revisión de «nexa». Cuando el detector apenas sospecha
  * el nombre, Whisper (whisper.cpp, MIT) escucha dentro del teléfono el trozo corto alrededor y solo despierta si el texto
  * trae uno de los nombres una sola vez (dos nombres, o el mismo repetido, es letra de canción o el eco del aviso).
  * Medido el 26 dic con 14,5 h de música, tele y charla: de 33,8 despertares falsos por hora a 1 en las 14,5 h.
@@ -29,7 +26,7 @@ final class OidoTexto {
     /** Hilos, tope de piezas de texto y contexto de audio de Whisper (0 = los 30 s de siempre). */
     // Medición de espera del 26 dic (máquina de 4 núcleos): base con este trozo y tope de 8 piezas tarda 0,86 s de media y 1,73 s
     // el 10 % más lento (antes, con 3 s y sin tope, 2,05 y 6,29), y oye más llamadas (91 de 108 contra 86). Con 2 hilos, casi igual.
-    static int HILOS = 2, TOPE = 8, CONTEXTO = 0;
+    static int HILOS = 2, TOPE = 8, CONTEXTO = 384;
     /**
      * Si a los ESPERA ms el texto no llegó: despierta solo si el detector, con su regla exigente de siempre, ya confirmó el
      * nombre; si no, sigue esperando el texto hasta ESPERA_MAX y, si tampoco llega, se olvida en silencio.
@@ -40,14 +37,36 @@ final class OidoTexto {
     private static volatile boolean cargada, malo;
     private static long ctx;
 
-    static native long abrir(String ruta);
+    static native long abrir(int fd, long en, long largo);
     static native void cerrar(long ctx);
-    static native String texto(long ctx, float[] audio, int hilos, int tope, int contexto);
+    static native byte[] texto(long ctx, float[] audio, int hilos, int tope, int contexto);
 
-    /** ¿Esta APK trae el segundo paso? Solo en teléfonos de 64 bits (ARM): en los demás sigue el detector de siempre. */
-    static boolean hay() {
-        return BuildConfig.OIDO_TEXTO && !malo && android.os.Build.SUPPORTED_64_BIT_ABIS.length > 0
-                && java.util.Arrays.asList(android.os.Build.SUPPORTED_64_BIT_ABIS).contains("arm64-v8a");
+    /** ¿Este teléfono puede con la segunda revisión? Con un procesador de 64 bits y memoria suficiente; en los demás sigue el detector solo. */
+    static boolean hay(Context c) {
+        if (!BuildConfig.OIDO_TEXTO || malo) return false;
+        if (puede == null) {
+            String b = biblioteca(); boolean si = b != null;
+            try { android.app.ActivityManager.MemoryInfo m = new android.app.ActivityManager.MemoryInfo(); ((android.app.ActivityManager) c.getSystemService(Context.ACTIVITY_SERVICE)).getMemoryInfo(m); si &= m.totalMem > 2_700_000_000L; } catch (Exception ignorada) { /* sin el dato: se intenta */ }
+            puede = si; DiarioOido.anotar(c, si ? "oído por texto: este celular puede (" + b + ")" : "oído por texto: este celular no puede; sigo con el detector solo");
+        }
+        return puede;
+    }
+    private static volatile Boolean puede;
+
+    /** La biblioteca que le sirve a este procesador: la rápida usa instrucciones que los ARM traen desde 2018; sin ellas, la de siempre. null: ninguna. */
+    static String biblioteca() {
+        if (!android.os.Process.is64Bit()) return null;
+        String abi = android.os.Build.SUPPORTED_ABIS.length == 0 ? "" : android.os.Build.SUPPORTED_ABIS[0];
+        try (java.io.BufferedReader b = new java.io.BufferedReader(new java.io.FileReader("/proc/cpuinfo"))) {
+            // El celular mezcla núcleos grandes y pequeños: solo cuenta lo que tienen todos
+            java.util.Set<String> todos = null; String l;
+            while ((l = b.readLine()) != null) {
+                if (!l.startsWith("Features") && !l.startsWith("flags")) continue;
+                java.util.Set<String> e = new java.util.HashSet<>(java.util.Arrays.asList(l.substring(l.indexOf(':') + 1).trim().split("\\s+")));
+                if (todos == null) todos = e; else todos.retainAll(e);
+            }
+            return NombreOido.elige(abi, todos == null ? new java.util.HashSet<>() : todos);
+        } catch (Exception e) { return NombreOido.elige(abi, new java.util.HashSet<>()); }
     }
 
     /** Batería baja: por debajo de esto (y sin cargar), o con el ahorro de batería puesto, Whisper descansa. */
@@ -72,7 +91,8 @@ final class OidoTexto {
     private final short[] anillo = new short[HZ * 4];      // los últimos 4 s del micrófono, solo en memoria
     private int fin;                                       // por dónde va escribiendo
     private long escritas;
-    private final ExecutorService hilo = Executors.newSingleThreadExecutor(r -> new Thread(r, "nexa-oido-texto"));
+    // Uno solo para toda la app: el oído se crea otra vez cada vez que Android reabre el servicio, y Whisper no puede correr dos veces a la vez
+    private static final ExecutorService hilo = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "nexa-oido-texto"); t.setDaemon(true); return t; });
     private volatile boolean ocupado;
     private volatile boolean despierta;
     private long sospechaEn = -1, descansoHasta;
@@ -84,6 +104,12 @@ final class OidoTexto {
     private int bateriaAlEmpezar = -1;
 
     OidoTexto(Context c) { this.c = c.getApplicationContext(); hilo.execute(this::cargar); }   // Whisper se carga al empezar, no en la primera llamada
+
+    /** Seguidas que tardaron más que ESPERA: este celular va lento para esto, y esperarlo solo demoraría a la persona. */
+    private static volatile int lentas; private static volatile long lentoHasta;
+    static final int MUY_LENTO = 4;
+    /** ¿Ahora mismo revisa? No, si el celular va lento (se vuelve a intentar en media hora) o si Whisper no abrió. */
+    boolean sirve() { return ctx != 0 && SystemClock.elapsedRealtime() >= lentoHasta; }
 
     /** Cada trozo de 80 ms que llega del micrófono, con los puntajes del detector y si su regla exigente confirmó. true: despertar ya. */
     boolean paso(short[] b, int n, float pd, float pv, boolean exigente) {
@@ -120,11 +146,14 @@ final class OidoTexto {
         try {
             if (!cargar()) return;
             long cpu0 = android.os.Debug.threadCpuTimeNanos();
-            String t = texto(ctx, w, HILOS, TOPE, CONTEXTO);
+            byte[] dijo = texto(ctx, w, HILOS, TOPE, CONTEXTO);
+            String t = dijo == null ? null : new String(dijo, StandardCharsets.UTF_8);
             long ms = SystemClock.elapsedRealtime() - t0, cpu = (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000000;
-            boolean si = t != null && ms <= ESPERA_MAX && llama(t);
+            boolean si = t != null && ms <= ESPERA_MAX && NombreOido.llama(t);
             java.util.Arrays.fill(w, 0f);          // el audio se borra al terminar
             anotar(si, ms, cpu);
+            if (ms <= ESPERA) lentas = 0;
+            else if (++lentas >= MUY_LENTO) { lentas = 0; lentoHasta = SystemClock.elapsedRealtime() + 30 * 60000L; DiarioOido.anotar(c, "oído por texto: el celular va lento; media hora con el detector solo"); }
             if (si && !yaDesperto) despierta = true;
         } catch (Throwable e) {
             Registro.w(TAG, "oído por texto: tropezó (" + e.getClass().getSimpleName() + ")");
@@ -135,18 +164,12 @@ final class OidoTexto {
         if (cargada) return ctx != 0;
         cargada = true;
         try {
-            System.loadLibrary("oido_texto");
-            File f = new File(c.getFilesDir(), "ggml-base-q5_1.bin");
-            if (!f.exists() || f.length() < 1000000) {
-                File tmp = new File(c.getFilesDir(), "ggml-base-q5_1.bin.tmp");
-                try (InputStream in = c.getAssets().open(MODELO); OutputStream o = new FileOutputStream(tmp)) {
-                    byte[] b = new byte[1 << 16]; int k;
-                    while ((k = in.read(b)) > 0) o.write(b, 0, k);
-                }
-                if (!tmp.renameTo(f)) throw new java.io.IOException("no se pudo dejar el modelo");
-            }
+            String b = biblioteca(); if (b == null) throw new IllegalStateException("sin biblioteca");
+            System.loadLibrary(b);
             long t0 = SystemClock.elapsedRealtime();
-            ctx = abrir(f.getAbsolutePath());
+            // Directo de dentro de la APK, sin copiarlo: el archivo va sin comprimir
+            try (android.content.res.AssetFileDescriptor d = c.getAssets().openFd(MODELO)) { ctx = abrir(d.getParcelFileDescriptor().getFd(), d.getStartOffset(), d.getLength()); }
+            if (ctx == 0) throw new IllegalStateException("el modelo no abrió");
             Registro.i(TAG, "oído por texto: Whisper listo en " + (SystemClock.elapsedRealtime() - t0) + " ms");
             DiarioOido.anotar(c, "oído por texto: Whisper listo");
         } catch (Throwable e) {
@@ -178,31 +201,4 @@ final class OidoTexto {
     }
 
     void reiniciar() { sospechaEn = -1; despierta = false; fuerte = false; descansoHasta = escritas + 2 * HZ; }
-
-    // ── La regla del texto, la misma que se midió (opción 1: el nombre en cualquier parte, una sola vez) ──
-    static boolean llama(String texto) {
-        int n = 0;
-        for (String w : Codigos.llano(texto).split(" ")) if (!w.isEmpty() && esNombre(w)) n++;
-        return n == 1;
-    }
-
-    static boolean esNombre(String w) {
-        if (w.contains("nexa") || w.contains("lexa") || w.contains("nexs") || w.contains("itza")) return true;
-        for (String b : new String[] { "nexa", "alexa", "nitza" }) if (lev(w, b) <= 1) return true;
-        return false;
-    }
-
-    static int lev(String a, String b) {
-        int[] r = new int[b.length() + 1];
-        for (int j = 0; j <= b.length(); j++) r[j] = j;
-        for (int i = 1; i <= a.length(); i++) {
-            int prev = r[0]; r[0] = i;
-            for (int j = 1; j <= b.length(); j++) {
-                int t = r[j];
-                r[j] = Math.min(Math.min(r[j] + 1, r[j - 1] + 1), prev + (a.charAt(i - 1) == b.charAt(j - 1) ? 0 : 1));
-                prev = t;
-            }
-        }
-        return r[b.length()];
-    }
 }

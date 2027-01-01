@@ -31,3 +31,25 @@ Para medir (no se usaron al entrenar): Piper es_AR-daniela-high (CC BY-SA 4.0), 
 (Apache 2.0), la voz em_santa de Kokoro y el conjunto de prueba del Multilingual LibriSpeech.
 
 Biblioteca para correr los modelos: TensorFlow Lite (Google), licencia Apache 2.0.
+
+La segunda revisión del nombre (carpeta oido-texto y liboido_texto*.so)
+------------------------------------------------------------------------
+
+Cuando el detector sospecha que la llamaron, Whisper escucha ahí mismo, dentro del teléfono, el trozo corto alrededor del nombre
+y solo la despierta si de verdad lo dijeron. Tampoco usa internet ni guarda el audio.
+
+- whisper.cpp y ggml, versión 1.9.6 (Copyright (c) 2023-2026 The ggml authors). Licencia MIT.
+  https://github.com/ggml-org/whisper.cpp
+- ggml-base-q5_1.bin: el modelo «base» de Whisper (Copyright (c) 2022 OpenAI), pasado al formato de ggml. Licencia MIT.
+  https://github.com/openai/whisper
+
+Licencia MIT, para las dos piezas:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+(the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
