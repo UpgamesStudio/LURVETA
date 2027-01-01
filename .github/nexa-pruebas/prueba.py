@@ -162,21 +162,56 @@ def cpu():
     if not p: return 0
     x = sh(f"cat /proc/{p[0]}/stat").rsplit(")", 1)[-1].split(); return (int(x[11]) + int(x[12])) / 100 if len(x) > 13 else 0
 
+def razones():
+    """Por qué se cerró Nexa cada vez, según Android (11 o más nuevo): bloqueo, falta de memoria, caída… No cuenta lo que pide la prueba misma."""
+    R = []
+    for b in re.split(r"ApplicationExitInfo #\d+:", sh(f"dumpsys activity exit-info {Q}"))[1:]:
+        g = lambda k: (re.search(k + r"=(.*?)(?= \w+=|$)", b, re.M) or [0, "?"])[1].strip()
+        if re.search(r"process=" + re.escape(Q) + r"\b", b) and "USER REQUESTED" not in g("reason") and "PACKAGE" not in g("reason"): R.append(f"{g('timestamp')} {g('reason')} {g('subreason')} · {g('description')[:160]}")
+    return R
+def contacto(n, tel):
+    sh("content insert --uri content://com.android.contacts/raw_contacts --bind account_type:n: --bind account_name:n:"); i = re.findall(r"_id=(\d+)", sh("content query --uri content://com.android.contacts/raw_contacts --projection _id"))[-1]
+    sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:'{n}'"); sh(f"content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:{i} --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:{tel}")
 def caso_contesta():
-    """Contestar con el botón de Nexa, apenas sale o a mitad de la pregunta: ¿sigue hablando o con su burbuja puesta encima de la llamada?"""
-    pon(ARCH, ajustes(True, True)); di("abre:", abre()); manos(); casa(); time.sleep(45); di("oyendo:", lista_ya(40)); base = ventanas(); di("ventanas antes:", base)
-    def suenan(): x = audio(); i = x.find("players:"); return [" ".join(re.findall(r"(?:usage|u/pid|pack|package|content)[=:]\S+", l)) for l in x.split("\n") if "state:started" in l]
-    malas = 0
-    for k, (como, espera) in enumerate([("boton", 0.3), ("boton", 1.5), ("boton", 3), ("boton", 0.3), ("tecla", 1.5), ("tecla", 3), ("boton", 1), ("boton", 2)]):
-        casa(); time.sleep(4); n = f"30055502{k:02d}"; adb("emu", "gsm", "call", n); fin = time.time() + 12
-        while time.time() < fin and len(ventanas()) <= len(base): time.sleep(.15)
-        vio = len(ventanas()) > len(base); time.sleep(espera); ini = time.time()
-        while time.time() - ini < 8 and "=1" in sh("dumpsys telephony.registry | grep -m1 mCallState"): sh("input tap 294 2226" if como == "boton" else "input keyevent 5"); time.sleep(.4)
-        t0 = time.time(); st = sh("dumpsys telephony.registry | grep -m1 mCallState").strip(); r = []
-        for s in (.6, 1.5, 3, 5, 8):
-            time.sleep(max(0, s - (time.time() - t0))); w = ventanas(); foto(f"contesta-{k}-{s}s"); r.append((round(time.time() - t0, 1), len(w) - len(base), suenan()))
-        adb("emu", "gsm", "cancel", n); di(f"== {k} {como} a los {espera} s (hoja {'vista' if vio else 'no vista'}), {st}"); [di("   ", x) for x in r]; m = [x for x in r if x[0] >= 2.5 and x[2]]; malas += bool(m); v(not m, f"{k}: contestada, a los 3 s ya no suena nada de Nexa"); time.sleep(6)
-    di(f"siguió hablando en {malas} de 8")
+    """Muchas llamadas seguidas, guardadas y sin guardar: contestar con el botón de Nexa o con la tecla, rechazar, o que cuelgue quien llama. ¿Contesta, rechaza, deja algo pegado o se reinicia?"""
+    pon(ARCH, ajustes(True, True)); di("abre:", abre()); manos(); casa()
+    for n, t in (("Camila Duarte", "3005551001"), ("Tía Rosa", "3005551002"), ("Julián Peña", "3005551003")): contacto(n.replace(" ", "\\ "), t)
+    time.sleep(40); di("oyendo:", lista_ya(40)); base = ventanas(); di("ventanas antes:", base); guardados = ["3005551001", "3005551002", "3005551003"]; cuenta = {}
+    def est(): return (re.search(r"mCallState=(\d)", sh("dumpsys telephony.registry | grep -m1 mCallState")) or [0, "?"])[1]
+    def suenan(): x = audio(); u = sh(f"stat -c %u /data/data/{Q}").strip(); i = x.find("players:"); return sum("state:started" in l and f"u/pid:{u}/" in l for l in x[i:].split("\n"))
+    plan = [("boton", .2), ("boton", 1.5), ("rechazo", 1), ("boton", 3), ("tecla", 1.5), ("boton", .2), ("rechazo", 3), ("boton", 5), ("cuelga", 1.5), ("boton", .8), ("boton", 2), ("rechazo", .2)]
+    total = 12 if API in ("26", "28", "29", "ps16k") else 26; des = int(PARTE.split("/")[0]) if "/" in PARTE else 0
+    for k in range(total):
+        como, espera = plan[(k + des * 5) % len(plan)]; guardado = (k + des) % 2 == 0; n = guardados[k // 2 % 3] if guardado else f"30055502{k + 10 * des:02d}"
+        casa(); time.sleep(3.5); p0 = pid(); adb("emu", "gsm", "call", n); fin = time.time() + 12
+        while time.time() < fin and est() != "1": time.sleep(.1)
+        while time.time() < fin and len(ventanas()) <= len(base): time.sleep(.1)
+        vio = len(ventanas()) > len(base); time.sleep(espera); foto(f"c{k:02d}-{como}-0-suena"); ini = time.time(); toques = 0
+        while como != "cuelga" and time.time() - ini < 15 and est() == "1": sh({"boton": "input tap 294 2226", "rechazo": "input tap 786 2226", "tecla": "input keyevent 5"}[como]); toques += 1; time.sleep(.25)
+        if como == "cuelga": adb("emu", "gsm", "cancel", n); time.sleep(.5)
+        demora = time.time() - ini; e = est(); t0 = time.time(); r = []
+        for seg in (1.5, 3.5, 7): time.sleep(max(0, seg - (time.time() - t0))); foto(f"c{k:02d}-{como}-{seg}s"); w = ventanas(); r.append((seg, [x.split("/")[-1] for x in w if w.count(x) > base.count(x)], suenan()))
+        if e == "2" or est() == "1": adb("emu", "gsm", "cancel", n)
+        time.sleep(3.5); w = ventanas(); sobra = [x for x in w if w.count(x) > base.count(x)]; p1 = pid(); bien = e == ("2" if como in ("boton", "tecla") else "0") and p0 == p1 and p0 and not sobra and not r[1][2]; c = cuenta.setdefault(como, [0, 0]); c[0] += bool(bien); c[1] += 1
+        v(bien, f"{k:02d} {como} a los {espera} s, {'guardado' if guardado else 'sin guardar'}: estado {e} en {demora:.1f} s con {toques} toques · hoja {'vista' if vio else 'NO vista'} · proceso {'igual' if p0 == p1 else f'CAMBIÓ {p0} a {p1}'} · sobra {sobra} · sonando {[(a, c_) for a, _, c_ in r]}")
+        if p0 != p1: [di("     razón:", x) for x in razones()[:3]]; manos(); time.sleep(5); lista_ya(40)
+    di("RESULTADO de llamadas:", {a: f"{b[0]} de {b[1]}" for a, b in cuenta.items()}); v(lista_ya(40), "después de todas, Nexa oye")
+def caso_acceso():
+    """Encender y apagar la accesibilidad varias veces, con la app abierta y sin abrirla: ¿se cae al encenderla?"""
+    pon(ARCH, ajustes(True, True)); adb("logcat", "-c")
+    for k in range(6):
+        if k == 2: di("abre:", abre()); time.sleep(14); foto("acceso-app")
+        if k == 4: sh(f"am force-stop {Q}"); time.sleep(2); casa()
+        manos(); time.sleep(12); p0 = pid(); b = re.search(r"label=Nexa", sh("dumpsys accessibility")); foto(f"acceso-{k}"); sh("input tap 1050 1100"); time.sleep(8); v(bool(b) and p0 and p0 == pid() and not caidas()[0], f"vez {k + 1}: queda encendida y el proceso sigue ({p0} a {pid()}, caídas {caidas()[0]})")
+        if k == 5: v(lista_ya(60), "oye")
+        manos(False); time.sleep(4)
+def caso_kb16():
+    """Android 15 con páginas de 16 KB: ¿quién se cae? Primero solo la accesibilidad y el oído, sin la página web; después la página, varias veces; y cuántas apps del propio Android se caen."""
+    di("página de memoria:", sh("getconf PAGE_SIZE").strip()); pon(ARCH, ajustes(True, True)); adb("logcat", "-b", "crash", "-c"); manos(); casa(); v(lista_ya(90), "oye sin abrir su página (carga la librería que oye el nombre)"); time.sleep(50); a = caidas()[0]; v(a == 0, f"con la accesibilidad y el oído, sin la página: caídas {a}"); foto("kb-oye")
+    for k in range(6): n0 = caidas()[0]; di(f"  página, vez {k + 1}:", abre()); time.sleep(14); foto(f"kb-pagina-{k}"); di(f"    caídas nuevas {caidas()[0] - n0}, proceso {pid() or 'muerto'}"); sh(f"am force-stop {Q}"); time.sleep(2)
+    x = caidas()[1]; from collections import Counter; di("  quién se cayó en total:", dict(Counter(re.findall(r">>> (\S+) <<<", x))))
+    for b in re.split(r"(?=\*\*\* \*\*\* \*\*\*)", x):
+        if f">>> {Q} <<<" in b: [di("    ", l[40:230]) for l in b.split("\n") if re.search(r"name:|signal|#0[0-5] ", l)]; di("    —")
 
 def caso_reabre():
     """Abrir, cerrar y volver a abrir: ¿la app se queda a la vista? Sin tocar nada más, mirando quién está delante cada 2 s y qué dice Android."""
@@ -295,10 +330,13 @@ def caso_basico():
     x = adb("logcat", "-d", t=60); [di("  ", l[19:240]) for l in x.split("\n") if re.search(r"dlopen failed|UnsatisfiedLink|16 ?KB|page size", l)][:12]
 
 try:
-    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "camara": caso_camara, "reabre": caso_reabre, "contesta": caso_contesta, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
+    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "camara": caso_camara, "reabre": caso_reabre, "contesta": caso_contesta, "acceso": caso_acceso, "kb16": caso_kb16, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
 except SystemExit: raise
 except BaseException as e:
     import traceback; di("MAL  (prueba) se cortó:", traceback.format_exc()[-1500:])
 finally:
     VIVO[0] = False; n, x = caidas(); di(f"{'BIEN' if not n else 'MAL '} caídas de Nexa: {n}"); x = "\n\n".join(TODAS) + x; [di("  caída: " + l[:230]) for l in [q for q in x.split("\n") if re.search(r"Process:|Exception|Error|signal|Abort|#0[0-9] |at com\.lurveta|Cause", q)][:40]]; open(f"{S}/caidas.txt", "w").write(x)
+    # Un cierre sin excepción (bloqueo, memoria, otra app que la arrastra) no sale en «crash»: Android anota la razón aquí
+    open(f"{S}/salidas.txt", "w").write(sh(f"dumpsys activity exit-info {Q}")); raz = razones(); di(f"{'BIEN' if not raz else 'MAL '} Nexa no se cierra sola: {len(raz)}"); [di("  cierre:", x) for x in raz[:12]]
+    open(f"{S}/android.txt", "w").write("\n".join(l for l in adb("logcat", "-d", "-v", "time", t=60).split("\n") if re.search(r"ActivityManager|ActivityTaskManager|WindowManager|lowmemorykiller|lmkd|InputDispatcher|Choreographer|" + re.escape(Q), l))[-3000000:])
     open(f"{S}/micro.txt", "w").write("\n".join(f"{v[0]} {k[1]} {k[0]} {v[1]}" for k, v in sorted(REC.items(), key=lambda z: z[1][0]))); open(f"{S}/diario.txt", "w", encoding="utf-8").write("\n".join(diario())); subprocess.run([ADB, "emu", "kill"], capture_output=True)
