@@ -1,0 +1,186 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  1 17:34 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.debug.hwui.renderer=skiagl
+INFO         |   androidboot.debug.sf.nobootanimation=1
+INFO         |   androidboot.hardware=ranchu
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAA+GrgoRV4ZB+br4CBRvXEbju75gVwo8VL1PG7ofiYFymvOFbPVtOh0NvwhfipoMMfS2bvj+vhXClQSL4NMAHmIJQNh50qnrSsm5P/X8XFT3OEKnXpQ3Og1aptRx8gTTh1AIAZd/qjjfENNfE1l+FF0Pman8950jYRh4buPF5+UOO4RGx55aOm67OJZlQespN25rVwawwZROzGKgzSySOxYTLAJo7hN9YDN/9rKwyVCAd2XsQDb9xPCxw+VuL7i0TNqAXhPDsRRk8Ev8Gsj8A6CMIRbFwd1iVkrQacwaTtrvx0UVFfTwyU4ey7/LCDCBRiaOv9kpHpw3wltIvLsUoZJLex/Ma80KwiZsCWfqek9b35JgwGwiGDcAkEFh34dg5/2+lwUFvc8l+uHynDGBoD0UpjrJJ4OdGotbfifhfjyC+zTepF+vRRRwy6oBj0osThPJUXbXhs7Dyw8OhMEWsVeOsY0GoHkG/DWjO00w05aLLNheTVdZbqic5JIiADnJ0c5czgnXx1oAG/vq5KNXaYdtW2X6QyefL4jF4GFM1TAgKFq4U96myFXU7efEVcy29BJdXS9Flm/wuYHiLGKzdpio9qq4WgXcKYGdSVmin2/FhEtcY8kxR8UksOj2mUoKurQeLtgJqxzAT6xvuCPLn89IkYs55O9I5bWFKckD35ThMrQaoQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f1273c01000 as it is in the protected range from 0x7f11d3c00000 to 0x7f1273e00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33081 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.youtube][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.lurveta.nexa.app][com.google.android.apps.wellbeing][com.google.android.as][com.google.android.contacts][com.android.systemui][com.google.android.inputmethod.latin][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+t1 cuenta: guardado «sí» al terminar esperado 2 · estado 2 · ventanas durante 2, después 2 · proceso igual
+  01-01 17:37:05.125 panel: escuchando (una respuesta)
+  01-01 17:37:05.126 panel: tono de escucha
+  01-01 17:37:06.940 panel: tono de fin
+  01-01 17:37:06.941 llamadas: respuesta «si»
+  01-01 17:37:06.948 llamadas: contestar=true
+  01-01 17:37:09.303 llamadas: ya no timbra, y el aviso no ha llegado
+  01-01 17:37:09.304 llamadas: en curso
+  01-01 17:37:09.442 llamadas: en curso
+  01-01 17:37:09.442 llamadas: en curso
+  01-01 17:37:10.720 llamadas: altavoz=false intento 1
+  01-01 17:37:12.474 llamadas: altavoz=false intento 2
+  01-01 17:37:13.660 llamadas: terminó
+t2 cuenta: sin «sí» al terminar esperado 2 · estado 2 · ventanas durante 2, después 2 · proceso igual
+  01-01 17:37:29.543 panel: escuchando (una respuesta)
+  01-01 17:37:29.543 panel: tono de escucha
+  01-01 17:37:30.737 panel: tono de fin
+  01-01 17:37:30.738 llamadas: respuesta «si»
+  01-01 17:37:30.761 llamadas: contestar=true
+  01-01 17:37:31.626 llamadas: ya no timbra, y el aviso no ha llegado
+  01-01 17:37:31.627 llamadas: en curso
+  01-01 17:37:31.841 llamadas: en curso
+  01-01 17:37:31.841 llamadas: en curso
+  01-01 17:37:36.187 llamadas: altavoz=false intento 1
+  01-01 17:37:37.990 llamadas: altavoz=true (ya estaba) intento 2
+  01-01 17:37:37.991 llamadas: terminó
+t3 cuenta: guardado «no» al terminar esperado 0 · estado 0 · ventanas durante 3, después 2 · proceso igual
+  01-01 17:37:46.304 llamadas: entra una de Mamita
+  01-01 17:37:46.350 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-01 17:37:46.544 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-01 17:37:51.304 panel: escuchando (una respuesta)
+  01-01 17:37:51.305 panel: tono de escucha
+  01-01 17:37:52.905 panel: tono de fin
+  01-01 17:37:52.908 llamadas: respuesta «no»
+  01-01 17:37:52.919 llamadas: rechazar=true
+  01-01 17:37:53.870 panel: dice «Listo, no contesté.»
+t4 cuenta: sin «no gracias» al terminar esperado 0 · estado 1 · ventanas durante 3, después 2 · proceso igual
+  01-01 17:38:15.682 panel: tono de escucha
+  01-01 17:38:16.769 panel: callada por la persona
+  01-01 17:38:16.770 llamadas: respuesta «cancela»
+  01-01 17:38:16.779 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 0 4
+  01-01 17:38:16.780 panel: tono de fin
+  01-01 17:38:16.844 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 0 4» por «Llamada»
+  01-01 17:38:16.859 panel: dice «No te entendí. ¿Contesto la llamada de un número que no tienes guardado, terminado en 0 3 0 4? Di sí o no.»
+  01-01 17:38:23.210 panel: escuchando (una respuesta)
+  01-01 17:38:23.211 panel: tono de escucha
+  01-01 17:38:29.412 llamadas: ya no timbra, y el aviso no ha llegado
+  01-01 17:38:29.413 llamadas: terminó
+  01-01 17:38:29.451 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t5 cuenta: sin «contéstale» al terminar esperado 2 · estado 1 · ventanas durante 3, después 2 · proceso igual
+  01-01 17:38:44.354 panel: escuchando (una respuesta)
+  01-01 17:38:44.354 panel: tono de escucha
+  01-01 17:38:45.317 panel: tono de fin
+  01-01 17:38:45.318 llamadas: respuesta «contestale»
+  01-01 17:38:45.325 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 0 5
+  01-01 17:38:45.337 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 0 5» por «Llamada»
+  01-01 17:38:45.345 panel: dice «No te entendí. ¿Contesto la llamada de un número que no tienes guardado, terminado en 0 3 0 5? Di sí o no.»
+  01-01 17:38:51.697 panel: escuchando (una respuesta)
+  01-01 17:38:51.697 panel: tono de escucha
+  01-01 17:38:57.959 llamadas: ya no timbra, y el aviso no ha llegado
+  01-01 17:38:57.959 llamadas: terminó
+  01-01 17:38:58.050 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t6 cuenta: guardado «ahora no puedo» al terminar esperado 0 · estado 0 · ventanas durante 2, después 2 · proceso igual
+  01-01 17:39:06.364 llamadas: entra una de Mamita
+  01-01 17:39:06.376 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-01 17:39:06.551 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-01 17:39:11.301 panel: escuchando (una respuesta)
+  01-01 17:39:11.302 panel: tono de escucha
+  01-01 17:39:13.098 panel: tono de fin
+  01-01 17:39:13.099 llamadas: respuesta «ahora no puedo»
+  01-01 17:39:13.137 llamadas: rechazar=true
+  01-01 17:39:13.395 panel: dice «Listo, no contesté.»
+t7 cuenta: guardado «dale contesta» al terminar esperado 2 · estado 2 · ventanas durante 2, después 2 · proceso igual
+  01-01 17:39:33.893 panel: escuchando (una respuesta)
+  01-01 17:39:33.893 panel: tono de escucha
+  01-01 17:39:35.395 panel: tono de fin
+  01-01 17:39:35.397 llamadas: respuesta «dale contesta»
+  01-01 17:39:35.427 llamadas: contestar=true
+  01-01 17:39:36.618 llamadas: ya no timbra, y el aviso no ha llegado
+  01-01 17:39:36.618 llamadas: en curso
+  01-01 17:39:36.653 llamadas: en curso
+  01-01 17:39:36.662 llamadas: en curso
+  01-01 17:39:38.653 llamadas: altavoz=false intento 1
+  01-01 17:39:41.576 llamadas: altavoz=false intento 2
+  01-01 17:39:41.582 llamadas: terminó
+t8 cuenta: sin «rechácela» al terminar esperado 0 · estado 1 · ventanas durante 3, después 2 · proceso igual
+  01-01 17:39:56.524 panel: escuchando (una respuesta)
+  01-01 17:39:56.525 panel: tono de escucha
+  01-01 17:39:57.708 panel: tono de fin
+  01-01 17:39:57.709 llamadas: respuesta «rechacela»
+  01-01 17:39:57.716 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 0 8
+  01-01 17:39:57.726 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 0 8» por «Llamada»
+  01-01 17:39:57.732 panel: dice «No te entendí. ¿Contesto la llamada de un número que no tienes guardado, terminado en 0 3 0 8? Di sí o no.»
+  01-01 17:40:04.082 panel: escuchando (una respuesta)
+  01-01 17:40:04.083 panel: tono de escucha
+  01-01 17:40:10.346 llamadas: ya no timbra, y el aviso no ha llegado
+  01-01 17:40:10.346 llamadas: terminó
+  01-01 17:40:10.348 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t9 cuenta: guardado «sí» encima esperado 2 · estado 2 · ventanas durante 2, después 2 · proceso igual
+  01-01 17:40:18.787 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-01 17:40:18.933 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-01 17:40:20.814 panel: tono de fin
+  01-01 17:40:20.829 llamadas: respuesta «si»
+  01-01 17:40:20.951 llamadas: contestar=true
+  01-01 17:40:21.249 llamadas: ya no timbra, y el aviso no ha llegado
+  01-01 17:40:21.249 llamadas: en curso
+  01-01 17:40:21.249 panel: se cierra con algo pendiente (lo pidieron, iba a seguir tras hablar)
+  01-01 17:40:22.129 llamadas: en curso
+  01-01 17:40:22.129 llamadas: en curso
+  01-01 17:40:25.976 llamadas: altavoz=true (ya estaba) intento 1
+  01-01 17:40:26.882 llamadas: terminó
+t10 cuenta: sin «no» encima esperado 0 · estado 0 · ventanas durante 2, después 2 · proceso igual
+  01-01 17:40:35.171 llamadas: entra una de un número que no tienes guardado, terminado en 3 0 1 0
+  01-01 17:40:35.184 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 3 0 1 0» por «Llamada»
+  01-01 17:40:35.315 panel: dice «Te llama un número que no tienes guardado, terminado en 3 0 1 0. ¿Contestas?»
+  01-01 17:40:36.806 panel: tono de fin
+  01-01 17:40:36.807 llamadas: respuesta «no»
+  01-01 17:40:36.823 llamadas: rechazar=true
+  01-01 17:40:37.331 panel: dice «Listo, no contesté.»
+--- FIN DEL 209 ---
+CIERRES de más: 0
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===
