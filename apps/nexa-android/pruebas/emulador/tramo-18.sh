@@ -69,6 +69,7 @@ for v in 4 5; do
   echo "otra vez, va la $((v - 1))"; $ADB shell input keyevent 3; sleep 2; gancho "--es oido 'ábreme la segunda'" 1; espera_n 'fin ok' $v 30; espera_n 'Abrí «I.M Alive»' 1 30; sleep 2
 done
 foto e18-02-abrir
+$ADB logcat -d -v time -s ManosNexa | grep "abrir:" | tail -40
 echo "dirección a la vista: $($ADB shell dumpsys activity activities | grep -m1 -o 'lurveta.com/?id=[0-9a-f]*') en $($ADB shell dumpsys window | grep -m1 -o 'mCurrentFocus.*' | grep -o 'Chrome[A-Za-z]*Activity' | tail -n 1)"
 gancho "--es oido 'gracias'" 2; $ADB shell input keyevent 3; sleep 1
 decir 'nexa como me fue hoy en lurveta' 1
