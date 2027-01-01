@@ -409,6 +409,8 @@ if os.environ.get("NEG_LOCAL"):
                 yield decodificar(open(f, "rb").read())
         NEG[os.path.basename(d)] = juntar(gen(), 10, os.path.basename(d))
     FUENTES = {}
+if os.environ.get("SOLO_VOZ"):
+    FUENTES = {}; NEG = {}
 for nombre, cands in FUENTES.items():
     tira = np.zeros(0, np.float32)
     for repo, horas, dentro, fuera, cf, vals in cands:
@@ -468,6 +470,14 @@ NOMBRADA = ["ayer nexa me apagó la tele", "le dije a nexa que pusiera música",
             "estaba hablando con nexa hace rato", "eso lo hizo nexa sola", "la aplicación se llama nexa", "y entonces nexa no me hacía caso",
             "qué tal te parece nexa", "voy a probar a nexa mañana", "el otro día nexa se despertó sola", "le pregunté a nexa la hora"]
 PARECIDOS = ["nitza", "netza", "neksa", "oye nitza", "hola netza", "alexa", "oye alexa", "nitza, pon música", "alexa, qué hora es"]
+# Charla de todos los días con palabras que suenan a «nexa» o «alexa» al pegarse con la de al lado
+TRAMPAS = ["el examen es la próxima semana", "mañana tengo examen de inglés", "le fue bien en el examen", "me sacaron un examen de sangre", "los exámenes finales son en junio",
+           "mande el anexo por correo", "la conexión está muy lenta", "se me cayó la conexión", "el nexo entre los dos países", "eso no tiene nexo con lo otro", "revise el anexo del contrato",
+           "es una reflexión muy bonita", "fue una experiencia compleja", "la exageración no ayuda", "no exageres tanto", "ella exagera siempre", "Alejandra viene mañana", "Alexis ya llegó a la casa",
+           "el ex alcalde salió en las noticias", "la exalumna ganó el premio", "viven en Texas hace años", "me gusta el sexto piso", "la próxima exhibición es gratis", "con exactitud no lo sé",
+           "es exactamente lo que dije", "ya casi es la hora exacta", "me lo dijo en excelente forma", "la excusa no me convence", "pusieron un letrero en la mesa", "esa mesa está coja",
+           "la niña pesa veinte kilos", "no me besa nunca", "esa empresa quebró", "llegó la visita a la pieza", "me duele la cabeza", "qué tristeza lo que pasó", "la pizza estaba fría", "en esa esquina es",
+           "Nicolás se fue de viaje", "la necesita para el lunes"]
 LLAMADAS = {"«nexa» sola": ["nexa", "¡nexa!", "nexa?"],
             "«oye/hey/hola nexa»": ["oye nexa", "hey nexa", "hola nexa", "oye, nexa"],
             "«nexa» y una orden": ["nexa, abre youtube", "nexa, qué hora es", "nexa, llama a mamá", "nexa, cállate", "nexa, sube el volumen", "nexa, pon música"]}
@@ -511,9 +521,9 @@ for voz in VOCES:
                     POS.append((tipo, fnom, np.clip(clip, -1, 1).astype(np.float32), lead, voz[0]))
 p("  %d voces, %d llamadas en total" % (len(VOCES), len(POS)))
 # Frases donde se NOMBRA a Nexa sin llamarla, y nombres parecidos (solo para informar)
-EXTRA = []
+EXTRA = []; FRASE = []
 for voz in VOCES:
-    for grupo, frases in (("nombrada en una charla", NOMBRADA), ("nombres parecidos", PARECIDOS)):
+    for grupo, frases in (("nombrada en una charla", NOMBRADA), ("nombres parecidos", PARECIDOS), ("trampas", TRAMPAS)):
         for fr in frases:
             a = decir(voz, fr, 1.0)
             if a is None:
@@ -525,7 +535,7 @@ for voz in VOCES:
                 clip = np.concatenate([antes / (np.max(np.abs(antes)) + 1e-6) * 0.5, a, despues / (np.max(np.abs(despues)) + 1e-6) * 0.5])
             else:
                 clip = np.concatenate([np.zeros(int(1.6 * SR), np.float32), a, np.zeros(int(1.2 * SR), np.float32)])
-            EXTRA.append((grupo, np.clip(clip, -1, 1).astype(np.float32), voz[0]))
+            EXTRA.append((grupo, np.clip(clip, -1, 1).astype(np.float32), voz[0])); FRASE.append(fr)
 
 # ───────────────────────── Medición ─────────────────────────
 p("3. Puntajes")
@@ -598,8 +608,8 @@ def ventana(audio, j):
 
 
 import array
-ANTES, DESPUES = 1.4, 0.4
-L = int((ANTES + DESPUES) * SR)
+ANTES, DESPUES = 1.4, 0.9
+L = round((ANTES + DESPUES) * SR)
 
 
 def ventana_app(audio, j):
@@ -624,14 +634,14 @@ def nombre_app(t):
 VEN, DE = [], []
 for k, ((sd, sv), horas, E) in NEGP.items():
     for j in eventos(sd, sv):
-        VEN.append(ventana_app(NEG[k], j)); DE.append(("neg", k, 0))
+        VEN.append(ventana_app(NEG[k], j)); DE.append(("neg", k, 0, [round(float(x), 3) for x in sd[j:j + 12]], [round(float(x), 3) for x in sv[j:j + 12]], bool(hubo_pausa(E, j, .05))))
 for n, (tipo, fnom, clip, lead, vz) in enumerate(POS):
     for j in eventos(POSP[n][2], POSP[n][3]):
         if j >= POSP[n][4] - 2:
-            VEN.append(ventana_app(clip, j)); DE.append(("pos", n, j))
+            VEN.append(ventana_app(clip, j)); DE.append(("pos", n, j, [round(float(x), 3) for x in POSP[n][2][j:j + 12]], [round(float(x), 3) for x in POSP[n][3][j:j + 12]], bool(hubo_pausa(POSP[n][5], j, .05))))
 for n, (g, clip, vz) in enumerate(EXTRA):
     for j in eventos(EXTRAP[n][1], EXTRAP[n][2]):
-        VEN.append(ventana_app(clip, j)); DE.append(("ext", n, j))
+        VEN.append(ventana_app(clip, j)); DE.append(("ext", n, j, [round(float(x), 3) for x in EXTRAP[n][1][j:j + 12]], [round(float(x), 3) for x in EXTRAP[n][2][j:j + 12]], bool(hubo_pausa(EXTRAP[n][3], j, .05))))
 np.concatenate(VEN).astype("<f4").tofile("/tmp/ventanas.f32")
 horas = sum(v[1] for v in NEGP.values())
 p("\n3b. Ventanas de 1,8 s que miraría Whisper: %d (%d en %.1f h de casa sin llamarla, %d llamadas)" % (len(VEN), sum(d[0] == "neg" for d in DE), horas, sum(d[0] == "pos" for d in DE)))
@@ -657,8 +667,11 @@ def confirmar(sd, sv, E):
 
 fn = sum(len(confirmar(sd, sv, E)) for (sd, sv), h, E in NEGP.values())
 fp = sum(1 for n in range(len(POS)) if [x for x in confirmar(POSP[n][2], POSP[n][3], POSP[n][5]) if x >= POSP[n][4] - 2])
-p("  la 0.7.1 (detector solo): %d despertares en %.1f h (%.2f por hora) · oye %d de %d llamadas" % (fn, horas, fn / horas, fp, len(POS)))
+p("  la 0.7.1 (detector solo): %d despertares en %.1f h (%.2f por hora) · oye %d de %d llamadas" % (fn, horas, fn / max(horas, 1e-9), fp, len(POS)))
 
+for g in ("nombrada en una charla", "nombres parecidos", "trampas"):
+    de = [n for n in range(len(EXTRA)) if EXTRA[n][0] == g]; si = [n for n in de if confirmar(EXTRAP[n][1], EXTRAP[n][2], EXTRAP[n][3])]
+    p("  la 0.7.1 con %s: despierta %d de %d" % (g, len(si), len(de)))
 # Las ventanas pasan a los trabajos de al lado, que les corren Whisper; nunca a la rama de resultados
-json.dump({"de": DE, "horas": horas, "pos": [[t[0], t[1]] for t in POS], "ext": [x[0] for x in EXTRA]}, open("/tmp/ventanas.json", "w"), ensure_ascii=False)
+json.dump({"de": DE, "horas": horas, "pos": [[t[0], t[1]] for t in POS], "ext": [x[0] for x in EXTRA], "frase": FRASE}, open("/tmp/ventanas.json", "w"), ensure_ascii=False)
 p("listo en %.0f s" % (time.time() - T0))
