@@ -97,7 +97,7 @@ for f in T['frases']: habla[int((f['inicio'] - .25) * SR):int((f['fin'] + .3) * 
 habla = np.clip(filtro(habla, 1.3, o=1), 0, 1)                                                                                                            # se aparta y vuelve sin que se note
 sitio = np.zeros((2, N + 8 * SR), 'float32'); sitio += voz * .05
 musica = filtro(piano, 5500) * 1.0 + filtro(colchon, 140, 'high') * 1.15 + grave * .8
-mez = musica * (1 - .52 * habla) * .62 + efectos * (1 - .3 * habla) * .8 + reverb(sala) * .42 * (1 - .4 * habla) + reverb(sitio) * .5 + np.stack([voz, voz]) * 1.35
+mez = musica * (1 - .64 * habla) * .52 + efectos * (1 - .45 * habla) * .7 + reverb(sala) * .42 * (1 - .4 * habla) + reverb(sitio) * .5 + np.stack([voz, voz]) * 1.35
 mez = mez[:, :N]; u = np.arange(N) / SR; mez *= np.minimum(1, u / .4) * np.clip((DUR - .05 - u) / 2.2, 0, 1) ** 1.3
 mez = np.tanh(mez / max(1e-6, np.abs(mez).max()) * 1.15); wavfile.write(en('sonido.crudo.wav'), SR, (mez.T * .9).astype('float32'))
 def ff(*a): return subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-y', *a], check=True, capture_output=True, text=True).stderr

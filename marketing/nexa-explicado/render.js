@@ -40,7 +40,7 @@ async function trabajador(url, k, dir, total) {   // los cuadros se reparten sal
   if (!process.env.SOLO_AUDIO) {
     const total = Math.round(dur * FPS), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'nexa-')); console.log(`Grabando ${total} cuadros con ${N} procesos`);
     await Promise.all(Array.from({ length: N }, (_, k) => new Promise((ok, no) => spawn('node', [__filename, '--trabajador', url, k, dir, total], { stdio: 'inherit' }).on('close', c => c ? no(new Error('falló el proceso ' + k)) : ok()))));
-    ff('-framerate', FPS, '-i', path.join(dir, '%05d.jpg'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-tune', 'grain', '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', mudo); fs.rmSync(dir, { recursive: true });
+    ff('-framerate', FPS, '-i', path.join(dir, '%05d.jpg'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '9M', '-bufsize', '18M', '-x264-params', 'aq-mode=3', '-pix_fmt', 'yuv420p', '-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', mudo); fs.rmSync(dir, { recursive: true });
   }
   srv.close();
   execFileSync('python3', [en('sonido.py')], { stdio: 'inherit' });
