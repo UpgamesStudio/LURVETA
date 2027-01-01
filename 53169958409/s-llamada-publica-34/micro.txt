@@ -1,0 +1,125 @@
+01-01 17:13:07:361 update 103 com.lurveta.nexa.app
+01-01 17:13:07:938 release 103 com.lurveta.nexa.app
+01-01 17:13:12:793 start 111 com.lurveta.nexa.app
+01-01 17:13:23:167 stop 111 com.lurveta.nexa.app
+01-01 17:13:31:523 start 143 com.lurveta.nexa.app
+01-01 17:13:50:229 stop 143 com.lurveta.nexa.app
+01-01 17:13:56:853 update 175 com.lurveta.nexa.app
+01-01 17:14:16:689 stop 175 com.lurveta.nexa.app
+01-01 17:14:22:004 update 287 com.lurveta.nexa.app
+01-01 17:14:25:451 start 303 com.google.android.googlequicksearchbox
+01-01 17:14:25:658 stop 287 com.lurveta.nexa.app
+01-01 17:14:26:293 stop 303 com.google.android.googlequicksearchbox
+01-01 17:14:31:590 start 343 com.google.android.googlequicksearchbox
+01-01 17:14:36:734 stop 343 com.google.android.googlequicksearchbox
+01-01 17:14:42:789 start 391 com.lurveta.nexa.app
+01-01 17:15:00:718 stop 391 com.lurveta.nexa.app
+01-01 17:15:09:046 start 415 com.google.android.tts
+01-01 17:15:10:777 stop 415 com.google.android.tts
+01-01 17:15:14:163 start 455 com.lurveta.nexa.app
+01-01 17:15:34:399 stop 455 com.lurveta.nexa.app
+01-01 17:15:35:349 update 471 com.lurveta.nexa.app
+01-01 17:15:48:153 stop 471 com.lurveta.nexa.app
+01-01 17:15:49:585 update 487 com.lurveta.nexa.app
+01-01 17:16:02:434 stop 487 com.lurveta.nexa.app
+01-01 17:16:05:347 update 511 com.lurveta.nexa.app
+01-01 17:16:17:910 stop 511 com.lurveta.nexa.app
+01-01 17:16:21:726 start 535 com.lurveta.nexa.app
+01-01 17:16:34:537 stop 535 com.lurveta.nexa.app
+01-01 17:16:41:124 update 559 com.lurveta.nexa.app
+01-01 17:16:54:548 stop 559 com.lurveta.nexa.app
+01-01 17:17:02:596 update 583 com.google.android.tts
+01-01 17:17:06:339 stop 583 com.google.android.tts
+01-01 17:17:07:167 start 615 com.lurveta.nexa.app
+01-01 17:17:38:270 stop 615 com.lurveta.nexa.app
+01-01 17:17:46:347 start 639 com.lurveta.nexa.app
+01-01 17:18:03:834 stop 639 com.lurveta.nexa.app
+01-01 17:18:18:144 start 671 com.lurveta.nexa.app
+01-01 17:18:42:434 start 679 com.google.android.googlequicksearchbox
+01-01 17:18:42:678 stop 671 com.lurveta.nexa.app
+01-01 17:18:47:504 stop 679 com.google.android.googlequicksearchbox
+01-01 17:18:49:414 start 695 com.lurveta.nexa.app
+01-01 17:18:49:537 update 703 com.google.android.googlequicksearchbox
+01-01 17:18:49:797 stop 695 com.lurveta.nexa.app
+01-01 17:18:54:576 stop 703 com.google.android.googlequicksearchbox
+01-01 17:18:59:675 start 727 com.lurveta.nexa.app
+01-01 17:19:14:243 stop 727 com.lurveta.nexa.app
+01-01 17:19:18:111 start 751 com.lurveta.nexa.app
+01-01 17:19:18:142 stop 751 com.lurveta.nexa.app
+01-01 17:19:18:283 start 759 com.google.android.tts
+01-01 17:19:18:740 stop 759 com.google.android.tts
+01-01 17:19:19:502 update 791 com.lurveta.nexa.app
+01-01 17:19:44:592 stop 791 com.lurveta.nexa.app
+01-01 17:19:52:843 update 823 com.lurveta.nexa.app
+01-01 17:20:16:334 stop 823 com.lurveta.nexa.app
+01-01 17:20:23:612 update 855 com.lurveta.nexa.app
+01-01 17:20:46:138 stop 855 com.lurveta.nexa.app
+01-01 17:20:53:076 update 879 com.lurveta.nexa.app
+01-01 17:21:26:741 stop 879 com.lurveta.nexa.app
+01-01 17:21:26:947 start 887 com.google.android.tts
+01-01 17:21:31:979 stop 887 com.google.android.tts
+01-01 17:21:33:606 start 927 com.google.android.tts
+01-01 17:21:38:701 stop 927 com.google.android.tts
+01-01 17:21:40:534 start 959 com.lurveta.nexa.app
+01-01 17:21:44:379 stop 959 com.lurveta.nexa.app
+01-01 17:21:44:747 update 967 com.google.android.tts
+01-01 17:21:49:762 stop 967 com.google.android.tts
+01-01 17:21:51:360 update 1007 com.google.android.tts
+01-01 17:21:56:409 stop 1007 com.google.android.tts
+01-01 17:21:57:793 update 1039 com.lurveta.nexa.app
+01-01 17:22:01:349 stop 1039 com.lurveta.nexa.app
+01-01 17:22:01:559 start 1047 com.google.android.tts
+01-01 17:22:06:613 stop 1047 com.google.android.tts
+01-01 17:22:08:220 start 1087 com.google.android.tts
+01-01 17:22:13:251 stop 1087 com.google.android.tts
+01-01 17:22:14:659 start 1119 com.lurveta.nexa.app
+01-01 17:22:18:202 stop 1119 com.lurveta.nexa.app
+01-01 17:22:18:459 start 1127 com.google.android.tts
+01-01 17:22:23:544 stop 1127 com.google.android.tts
+01-01 17:22:25:270 update 1167 com.google.android.tts
+01-01 17:22:30:292 stop 1167 com.google.android.tts
+01-01 17:22:31:658 update 1199 com.lurveta.nexa.app
+01-01 17:22:35:338 stop 1199 com.lurveta.nexa.app
+01-01 17:22:35:675 start 1207 com.google.android.tts
+01-01 17:22:40:727 stop 1207 com.google.android.tts
+17:13:08 105 activo com.lurveta.nexa.app
+17:13:13 113 activo com.lurveta.nexa.app
+17:13:31 169 activo com.lurveta.nexa.app
+17:13:57 209 activo com.lurveta.nexa.app
+17:14:22 329 activo com.lurveta.nexa.app
+17:14:25 353 activo com.google.android.googlequicksearchbox
+17:14:32 393 activo com.google.android.googlequicksearchbox
+17:14:43 449 activo com.lurveta.nexa.app
+17:15:09 481 activo com.google.android.tts
+17:15:14 521 activo com.lurveta.nexa.app
+17:15:35 545 activo com.lurveta.nexa.app
+17:15:49 569 activo com.lurveta.nexa.app
+17:16:05 601 activo com.lurveta.nexa.app
+17:16:22 633 activo com.lurveta.nexa.app
+17:16:41 665 activo com.lurveta.nexa.app
+17:17:03 697 activo com.google.android.tts
+17:17:08 729 activo com.lurveta.nexa.app
+17:17:47 761 activo com.lurveta.nexa.app
+17:18:18 801 activo com.lurveta.nexa.app
+17:18:42 809 activo com.google.android.googlequicksearchbox
+17:18:50 833 activo com.google.android.googlequicksearchbox
+17:19:00 857 activo com.lurveta.nexa.app
+17:19:18 881 activo com.lurveta.nexa.app
+17:19:19 889 activo com.google.android.tts
+17:19:20 921 activo com.lurveta.nexa.app
+17:19:53 969 activo com.lurveta.nexa.app
+17:20:24 1009 activo com.lurveta.nexa.app
+17:20:53 1041 activo com.lurveta.nexa.app
+17:21:27 1065 activo com.google.android.tts
+17:21:34 1105 activo com.google.android.tts
+17:21:40 1137 activo com.lurveta.nexa.app
+17:21:45 1145 activo com.google.android.tts
+17:21:52 1185 activo com.google.android.tts
+17:21:58 1217 activo com.lurveta.nexa.app
+17:22:02 1225 activo com.google.android.tts
+17:22:08 1265 activo com.google.android.tts
+17:22:15 1297 activo com.lurveta.nexa.app
+17:22:18 1305 activo com.google.android.tts
+17:22:25 1345 activo com.google.android.tts
+17:22:32 1377 activo com.lurveta.nexa.app
+17:22:36 1385 activo com.google.android.tts

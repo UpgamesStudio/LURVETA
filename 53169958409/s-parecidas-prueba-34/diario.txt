@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 17:03:43 oído por texto: este celular puede (oido_texto_rapido)
+01/01 17:03:43 empieza el oído propio
+01/01 17:03:44 oído propio abre el micrófono
+01/01 17:03:44 oído por texto: Whisper listo
+01/01 17:04:44 oído propio oyendo · nivel medio 244 · abrió el micrófono 1 veces en la última hora
+01/01 17:05:44 oído propio oyendo · nivel medio 695 · abrió el micrófono 1 veces en la última hora
+01/01 17:06:44 oído propio oyendo · nivel medio 560 · abrió el micrófono 1 veces en la última hora
+01/01 17:07:44 oído propio oyendo · nivel medio 492 · abrió el micrófono 1 veces en la última hora
+01/01 17:08:44 oído propio oyendo · nivel medio 644 · abrió el micrófono 1 veces en la última hora
+01/01 17:09:45 oído propio oyendo · nivel medio 538 · abrió el micrófono 1 veces en la última hora
+01/01 17:10:45 oído propio oyendo · nivel medio 561 · abrió el micrófono 1 veces en la última hora
+01/01 17:11:45 oído propio oyendo · nivel medio 559 · abrió el micrófono 1 veces en la última hora
+01/01 17:12:45 oído propio oyendo · nivel medio 612 · abrió el micrófono 1 veces en la última hora
+01/01 17:13:45 oído propio oyendo · nivel medio 547 · abrió el micrófono 1 veces en la última hora</string>
+</map>

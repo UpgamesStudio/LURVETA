@@ -1,0 +1,42 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 f54851594c29ab89b1f63e240dcde8c0472b2b924b39e4021ba834979f6ad815
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2
+abre: Status: ok TotalTime: 3079
+   01-01 17:08:34.163  5175  5508 W LurvetaOS: mano: no arrancó con el procesador gráfico: com.google.mediapipe.framework.MediaPipeException: internal: CalculatorGraph::Run() failed: 
+   01-01 17:08:35.430  5175  5508 I LurvetaOS: mano: lista con el procesador normal
+   01-01 17:08:38.347  5175  5185 W eta.nexa:camara: Cleared Reference was only reachable from finalizer (only reported once)
+   01-01 17:08:38.452  5175  5185 I eta.nexa:camara: NativeAlloc concurrent copying GC freed 34031(1694KB) AllocSpace objects, 4(208KB) LOS objects, 49% free, 3157KB/6314KB, paused 27us,16us total 300.562ms
+   01-01 17:08:39.157  5175  5175 I LurvetaOS: ra: 2.2 miradas/s · 58 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 17:08:44.540  5175  5175 I LurvetaOS: ra: 2.9 miradas/s · 90 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 17:08:50.517  5175  5175 I LurvetaOS: ra: 3.0 miradas/s · 78 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 17:08:55.982  5175  5175 I LurvetaOS: ra: 3.1 miradas/s · 73 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+BIEN vuelta 1: el detector de la mano arranca
+BIEN vuelta 1: la cámara mira ([2.9, 3.0, 3.1] veces por segundo)
+BIEN vuelta 1: sin fallos de la cámara ni del detector
+BIEN vuelta 1: una ventana se agarra con el dedo
+   01-01 17:09:01.738  5175  5175 I LurvetaOS: mano: agarra hora
+   01-01 17:09:02.537  5175  5175 I LurvetaOS: mano: suelta hora
+   01-01 17:09:04.814  5175  5175 I LurvetaOS: mano: agarra hora
+   01-01 17:09:05.522  5175  5175 I LurvetaOS: mano: suelta hora
+   01-01 17:09:07.951  5175  5175 I LurvetaOS: mano: agarra nada
+BIEN vuelta 1: al salir se apaga
+   01-01 17:09:25.350  5175  6435 W LurvetaOS: mano: no arrancó con el procesador gráfico: com.google.mediapipe.framework.MediaPipeException: internal: CalculatorGraph::Run() failed: 
+   01-01 17:09:25.837  5175  6435 I LurvetaOS: mano: lista con el procesador normal
+   01-01 17:09:26.393  5175  5185 I eta.nexa:camara: NativeAlloc concurrent copying GC freed 66593(2720KB) AllocSpace objects, 5(240KB) LOS objects, 49% free, 3215KB/6431KB, paused 18us,12us total 142.095ms
+   01-01 17:09:28.255  5175  5175 I LurvetaOS: ra: 2.5 miradas/s · 53 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 17:09:33.905  5175  5175 I LurvetaOS: ra: 3.4 miradas/s · 46 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 17:09:39.768  5175  5175 I LurvetaOS: ra: 3.5 miradas/s · 50 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 17:09:45.327  5175  5175 I LurvetaOS: ra: 3.6 miradas/s · 47 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+   01-01 17:09:50.959  5175  5175 I LurvetaOS: ra: 3.6 miradas/s · 55 ms · normal · calor SIGUE · cámara 1280 × 720, 30 cuadros
+BIEN vuelta 2: el detector de la mano arranca
+BIEN vuelta 2: la cámara mira ([3.5, 3.6, 3.6] veces por segundo)
+BIEN vuelta 2: sin fallos de la cámara ni del detector
+BIEN vuelta 2: una ventana se agarra con el dedo
+   01-01 17:09:52.889  5175  5175 I LurvetaOS: mano: agarra hora
+   01-01 17:09:53.552  5175  5175 I LurvetaOS: mano: suelta hora
+   01-01 17:09:55.687  5175  5175 I LurvetaOS: mano: agarra hora
+   01-01 17:09:56.613  5175  5175 I LurvetaOS: mano: suelta hora
+   01-01 17:09:59.008  5175  5175 I LurvetaOS: mano: agarra nada
+BIEN vuelta 2: al salir se apaga
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

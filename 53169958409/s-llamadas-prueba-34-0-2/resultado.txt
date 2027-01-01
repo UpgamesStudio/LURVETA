@@ -1,0 +1,31 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-prueba.apk sha256 f54851594c29ab89b1f63e240dcde8c0472b2b924b39e4021ba834979f6ad815
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2832
+oyendo: True
+  NO DESPERTÓ n001 coqui-es-css10 llamadas-limpio «Nexa.» 
+  NO DESPERTÓ n007 supertonic#5 llamadas-tele «Nexa.» 
+  NO DESPERTÓ n011 supertonic#9-grave llamadas-tele «Nexa.» 
+  NO DESPERTÓ n027 supertonic#4-aguda llamadas-tele «Oye, Nexa.» 
+  NO DESPERTÓ n033 coqui-es-css10-aguda llamadas-lejos «Oye, Nexa.» 
+  NO DESPERTÓ n041 supertonic#8-grave llamadas-limpio «Hola, Nexa.» 
+  NO DESPERTÓ n043 coqui-es-css10 llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n045 supertonic#1-aguda llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n047 supertonic#3-grave llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n083 supertonic#8-grave llamadas-tele «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n089 supertonic#3-grave llamadas-lejos «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n095 coqui-es-css10-grave llamadas-limpio «Nexa, llama a mi mamá.» 
+  NO DESPERTÓ n125 supertonic#8-grave llamadas-lejos «Ey, Nexa.» 
+  NO DESPERTÓ n135 supertonic#8-aguda llamadas-tele «Nexa, por favor, sube el volumen.» 
+  NO DESPERTÓ n137 coqui-es-css10-grave llamadas-tele «Nexa, por favor, sube el volumen.» 
+llamadas: 72 audios, despertó 57
+espera desde que termina el audio, ms: mediana -415, el 90 % antes de 637, mínimo -1094, máximo 808 (29 medidas)
+procesador usado por Nexa: 327 s en 861 s
+memoria: TOTAL 228758 178344 24800 0 392008 758231 705051 49094 Failed to write while dumping service meminfo: Broken pipe
+  llamadas-limpio: 21 de 24
+  llamadas-tele: 15 de 24
+  llamadas-lejos: 21 de 24
+de su registro: ['01/01 17:20:13 oído por texto: 50 vistas en 0.2 h, 38 despertó · espera media 231 ms, el 10% más lento 514 ms · procesador 9 s · batería 100% → 100%']
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

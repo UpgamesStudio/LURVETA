@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 17:22:04 oído propio: oyó nexa
+01/01 17:22:05 oído propio suelta el micrófono: pausa
+01/01 17:22:11 oído propio suelta el micrófono: pausa
+01/01 17:22:17 oído propio abre el micrófono
+01/01 17:22:20 oído propio: oyó nexa
+01/01 17:22:22 oído propio suelta el micrófono: pausa
+01/01 17:22:27 oído propio suelta el micrófono: pausa
+01/01 17:22:34 oído propio abre el micrófono
+01/01 17:22:46 oído propio: oyó nexa
+01/01 17:22:48 oído propio suelta el micrófono: pausa
+01/01 17:22:53 oído propio suelta el micrófono: pausa
+01/01 17:22:59 oído propio abre el micrófono
+01/01 17:23:05 oído propio: oyó nexa
+01/01 17:23:07 oído propio suelta el micrófono: pausa
+01/01 17:23:12 oído propio suelta el micrófono: pausa
+01/01 17:23:19 oído propio abre el micrófono
+01/01 17:23:24 oído propio: oyó nexa
+01/01 17:23:25 oído propio suelta el micrófono: pausa
+01/01 17:23:31 oído propio abre el micrófono
+01/01 17:23:31 oído propio suelta el micrófono: pausa
+01/01 17:23:31 oído propio suelta el micrófono: pausa
+01/01 17:23:38 oído propio abre el micrófono
+01/01 17:23:42 oído propio: oyó nexa
+01/01 17:23:43 oído propio suelta el micrófono: pausa
+01/01 17:23:48 oído propio suelta el micrófono: pausa
+01/01 17:23:55 oído propio abre el micrófono
+01/01 17:23:59 oído propio: oyó nexa
+01/01 17:24:00 oído propio suelta el micrófono: pausa
+01/01 17:24:05 oído propio suelta el micrófono: pausa
+01/01 17:24:12 oído propio abre el micrófono
+01/01 17:24:16 oído propio: oyó nexa
+01/01 17:24:18 oído propio suelta el micrófono: pausa
+01/01 17:24:23 oído propio abre el micrófono
+01/01 17:24:23 oído propio suelta el micrófono: pausa
+01/01 17:24:23 oído propio suelta el micrófono: pausa
+01/01 17:24:30 oído propio abre el micrófono
+01/01 17:24:34 oído propio: oyó nexa
+01/01 17:24:36 oído propio suelta el micrófono: pausa
+01/01 17:24:41 oído propio suelta el micrófono: pausa
+01/01 17:24:47 oído propio abre el micrófono
+01/01 17:24:51 oído por texto: 50 vistas en 0.2 h, 42 despertó · espera media 264 ms, el 10% más lento 549 ms · procesador 10 s · batería 100% → 100%
+01/01 17:24:51 oído propio: oyó nexa
+01/01 17:24:52 oído propio suelta el micrófono: pausa
+01/01 17:24:56 oído propio abre el micrófono
+01/01 17:25:09 oído propio: oyó nexa
+01/01 17:25:10 oído propio suelta el micrófono: pausa
+01/01 17:25:15 oído propio suelta el micrófono: pausa
+01/01 17:25:22 oído propio abre el micrófono
+01/01 17:25:28 oído propio: oyó nexa
+01/01 17:25:29 oído propio suelta el micrófono: pausa
+01/01 17:25:33 oído propio abre el micrófono
+01/01 17:25:36 oído propio: oyó nexa
+01/01 17:25:38 oído propio suelta el micrófono: pausa
+01/01 17:25:43 oído propio suelta el micrófono: pausa
+01/01 17:25:49 oído propio abre el micrófono
+01/01 17:25:53 oído propio: oyó nexa
+01/01 17:25:55 oído propio suelta el micrófono: pausa
+01/01 17:26:02 oído propio abre el micrófono
+01/01 17:26:06 oído propio: oyó nexa
+01/01 17:26:08 oído propio suelta el micrófono: pausa
+01/01 17:26:13 oído propio suelta el micrófono: pausa
+01/01 17:26:20 oído propio abre el micrófono
+01/01 17:26:24 oído propio: oyó nexa
+01/01 17:26:25 oído propio suelta el micrófono: pausa
+01/01 17:26:26 oído propio abre el micrófono
+01/01 17:26:31 oído propio: oyó nexa
+01/01 17:26:33 oído propio suelta el micrófono: pausa
+01/01 17:26:34 oído propio suelta el micrófono: pausa
+01/01 17:26:41 oído propio abre el micrófono
+01/01 17:27:02 oído propio: oyó nexa
+01/01 17:27:04 oído propio suelta el micrófono: pausa
+01/01 17:27:06 oído propio abre el micrófono
+01/01 17:27:10 oído propio: oyó nexa
+01/01 17:27:11 oído propio suelta el micrófono: pausa
+01/01 17:27:13 oído propio suelta el micrófono: pausa
+01/01 17:27:19 oído propio abre el micrófono
+01/01 17:27:23 oído propio: oyó nexa
+01/01 17:27:25 oído propio suelta el micrófono: pausa
+01/01 17:27:30 oído propio suelta el micrófono: pausa
+01/01 17:27:37 oído propio abre el micrófono</string>
+</map>

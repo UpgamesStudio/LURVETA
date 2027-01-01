@@ -1,0 +1,13 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.lurveta.nexa.app
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 17:13:07.818 pid=5577 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.lurveta.nexa.app reason=12 (DEPENDENCY DIED) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=0.00 rss=0.00 description=depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000) state=empty trace=null
+    Historical Process Exit for uid=99000
+        ApplicationExitInfo #0:
+          timestamp=2027-01-01 17:13:08.025 pid=5623 realUid=99000 packageUid=10192 definingUid=10133 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=0 (UNKNOWN) status=0
+          importance=125 pss=0.00 rss=0.00 description=null state=empty trace=null

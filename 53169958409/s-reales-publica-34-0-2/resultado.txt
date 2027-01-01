@@ -1,0 +1,12 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-publica.apk sha256 7cbe3737a87121a26d0c29a100c85e29d62525df566c7ab3c8487b9d2cf101cf
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3674
+oyendo: True
+reales: 160 audios, despertó 0
+procesador usado por Nexa: 57 s en 1363 s
+memoria: TOTAL 179711 132484 21888 0 340840 700157 684660 11337
+de su registro: ['    <string name="oido_diario">01/01 17:07:57 oído por texto: este celular puede (oido_texto_rapido)', '01/01 17:07:59 oído por texto: Whisper listo']
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0
