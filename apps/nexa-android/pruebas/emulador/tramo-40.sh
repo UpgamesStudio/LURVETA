@@ -20,6 +20,9 @@ espera_web() {
     gancho "--es web pantalla" 1; timeout 10 $ADB logcat -d -s ManosNexa | grep 'prueba: web dio' | tail -n 1 | grep -q "$1" && return 0; sleep 1
   done
   echo "NO LLEGÓ A TIEMPO: en la página, «$1»"
+  # Dos veces (26 dic y 1 ene) dijo «sin internet» con el servidor de la prueba andando: qué red tenía el celular y si el servidor contesta
+  echo "  servidor: $(curl -s -m 5 -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer prueba' http://localhost:8787/nexus/app/plan), desde el celular: $($ADB shell 'echo | nc -w 3 10.0.2.2 8787 > /dev/null 2>&1; echo $?' | tr -d '\r')"
+  $ADB shell dumpsys connectivity | tr -d '\r' | grep -i 'Active default\|NetworkAgentInfo{' | cut -c1-260 | head -n 4
 }
 # La tarjeta gráfica simulada del emulador se cae (falla de segmento de su proceso, no de Nexa) mientras pinta esta página: seis veces, siempre
 # aquí. Apenas hay página se le pide a Android que la pinte por programa: es la misma página, y no pasa por esa pieza

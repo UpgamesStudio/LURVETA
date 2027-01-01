@@ -91,7 +91,7 @@ reinicia() {
 # marca 'TITULO': vuelca lo que dijo e hizo Nexa desde la marca anterior y lo cierra con «--- TITULO ---». El resumen lee
 # cada prueba entre el título anterior y el suyo: tramo 'ANTERIOR ---' 'TITULO ---'
 # Además de lo pedido, siempre salen las señales de que el panel se quedó sin escuchar (para entender una espera que no llegó)
-marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}|panel: se cierra con algo pendiente|panel: no escucha|panel: escribiendo|conversación: no queda abierta" | tail -n "${3:-30}" || true; echo "--- $1 ---"; $ADB logcat -c || true; }
+marca() { timeout 20 $ADB logcat -d -s ManosNexa | grep -E "${2:-paso:|fin ok|prueba:}|panel: se cierra con algo pendiente|red: no hubo respuesta|panel: no escucha|panel: escribiendo|conversación: no queda abierta" | tail -n "${3:-30}" || true; echo "--- $1 ---"; $ADB logcat -c || true; }
 # Apaga la pantalla y se asegura: recién prendida, el Android de prueba a veces ignora el botón o se vuelve a prender
 apagada_ya() { $ADB shell dumpsys power | grep -m1 -oE 'mWakefulness=[A-Za-z]+' | tr -d '\r'; }
 apaga() { local i; for i in 1 2 3; do $ADB shell input keyevent 223; sleep 2; case "$(apagada_ya)" in *Asleep|*Dozing) return 0 ;; esac; done; echo "la pantalla no se apagó"; }
