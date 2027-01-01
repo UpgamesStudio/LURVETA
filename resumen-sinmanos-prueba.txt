@@ -1,0 +1,4 @@
+✓ sin la accesibilidad, el micrófono ni se abre: 0 aperturas en 60 s (de cualquier app: 0 en total)
+✓ y no queda el aviso «Nexa te escucha» (avisos: 0)
+✓ al encenderla, oye sin tocar nada más (abierto: 1)
+✓ sin caídas

@@ -1,0 +1,16 @@
+al encender: 1 aperturas, abierto ahora: 1
+✓ oye con el micrófono quieto: 0 aperturas en 30 s
+✓ con la accesibilidad apagada suelta el micrófono (abierto: 0)
+✓ y no lo vuelve a abrir: 0 aperturas en 20 s
+misma app viva todo el rato: sí
+✓ tras cerrar y abrir tres veces el servicio, el micrófono no parpadea: 0 aperturas en 60 s
+✓ y sigue oyendo (abierto: 1)
+  llamada perdida 1: 1 aperturas en los 15 s siguientes
+  llamada perdida 2: 1 aperturas en los 15 s siguientes
+  llamada perdida 3: 1 aperturas en los 15 s siguientes
+  llamada perdida 4: 1 aperturas en los 15 s siguientes
+  llamada perdida 5: 1 aperturas en los 15 s siguientes
+  llamada perdida 6: 1 aperturas en los 15 s siguientes
+✓ tras seis llamadas perdidas, el micrófono vuelve una vez y se queda (lo más: 1 en 15 s; después, 0 en 30 s)
+✓ un solo oído con el micrófono (abiertos: 1)
+✓ sin caídas

@@ -1,0 +1,18 @@
+bloqueado: el celular está con la pantalla de bloqueo
+✓ bloqueado: con «Rechazar», la llamada quedó rechazada (mCallState=0)
+✓ bloqueado: después no queda nada de Nexa pegado en la pantalla (ventanas antes 2, después 2)
+bloqueado-b: el celular está con la pantalla de bloqueo
+✓ bloqueado-b: con «Rechazar», la llamada quedó rechazada (mCallState=0)
+✓ bloqueado-b: después no queda nada de Nexa pegado en la pantalla (ventanas antes 2, después 2)
+desbloqueado: el celular está abierto
+✓ desbloqueado: con «Rechazar», la llamada quedó rechazada (mCallState=0)
+✓ desbloqueado: después no queda nada de Nexa pegado en la pantalla (ventanas antes 2, después 2)
+✓ llamada de 1 s (celular libre): después no queda nada de Nexa en la pantalla (ventanas antes 2, después 2)
+✓ llamada de 2 s (celular libre): después no queda nada de Nexa en la pantalla (ventanas antes 2, después 2)
+✓ llamada de 4 s (celular libre): después no queda nada de Nexa en la pantalla (ventanas antes 2, después 2)
+✓ llamada de 7 s (celular libre): después no queda nada de Nexa en la pantalla (ventanas antes 2, después 2)
+✓ llamada de 1 s (celular cargado): después no queda nada de Nexa en la pantalla (ventanas antes 2, después 2)
+✓ llamada de 2 s (celular cargado): después no queda nada de Nexa en la pantalla (ventanas antes 2, después 2)
+✓ llamada de 4 s (celular cargado): después no queda nada de Nexa en la pantalla (ventanas antes 2, después 2)
+✓ llamada de 7 s (celular cargado): después no queda nada de Nexa en la pantalla (ventanas antes 2, después 2)
+✓ sin caídas

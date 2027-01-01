@@ -1,0 +1,22 @@
+Android 16, páginas de memoria de 4096 bytes
+✓ abre y sigue abierta
+✓ al dar la accesibilidad (1 de 3) no se cierra (proceso 3279 → 3279)
+✓ el servicio queda unido (1)
+✓ al dar la accesibilidad (2 de 3) no se cierra (proceso 3279 → 3279)
+✓ el servicio queda unido (2)
+✓ al dar la accesibilidad (3 de 3) no se cierra (proceso 3279 → 3279)
+✓ el servicio queda unido (3)
+✓ y oye: el micrófono queda abierto
+  01/01 23:15:47 empieza el oído propio
+  01/01 23:15:47 oído propio abre el micrófono
+  01/01 23:16:23 empieza el oído propio
+  01/01 23:16:23 oído propio abre el micrófono
+  01/01 23:16:29 oído propio: solo llegan ceros (Android le da silencio)
+  01/01 23:16:38 oído propio suelta el micrófono: pausa
+  01/01 23:16:38 oído propio suelta el micrófono: pausa
+  01/01 23:16:46 oído propio abre el micrófono
+  01/01 23:16:46 oído propio: vuelve a llegar sonido
+  01/01 23:16:59 empieza el oído propio
+  01/01 23:17:00 oído propio abre el micrófono</string>
+  </map>
+✓ sin caídas

@@ -1,0 +1,5 @@
+Android ve: fma f16c avx2 bmi2 
+abierto: 1 · procesador:  INTEL(R) XEON(R) PLATINUM 8573C
+✓ 103 frases de charla: se despertó sola 0 veces
+✓ un minuto de música fuerte: se despertó sola 0 veces
+✓ sin caídas

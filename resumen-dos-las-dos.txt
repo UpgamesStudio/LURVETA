@@ -1,0 +1,5 @@
+✓ con las dos Nexa instaladas y oyendo, el micrófono no parpadea: 0 aperturas en 2 minutos
+✓ una de las dos sí oye (abierto: 1)
+  com.lurveta.nexa: 0 aperturas en total
+  com.lurveta.nexa.app: 1 aperturas en total
+✓ sin caídas

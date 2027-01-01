@@ -1,0 +1,20 @@
+Android 8.0.0, páginas de memoria de  bytes
+✓ abre y sigue abierta
+✓ al dar la accesibilidad (1 de 3) no se cierra (proceso 4699 → 4699)
+✓ el servicio queda unido (1)
+✓ al dar la accesibilidad (2 de 3) no se cierra (proceso 4699 → 4699)
+✓ el servicio queda unido (2)
+✓ al dar la accesibilidad (3 de 3) no se cierra (proceso 4699 → 4699)
+✓ el servicio queda unido (3)
+✓ y oye: el micrófono queda abierto
+  <?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+  <map>
+      <string name="oido_diario">01/01 23:16:09 oído por texto: este celular no puede; sigo con el detector solo
+  01/01 23:16:09 empieza el oído propio
+  01/01 23:16:10 oído propio abre el micrófono
+  01/01 23:16:45 empieza el oído propio
+  01/01 23:16:46 oído propio abre el micrófono
+  01/01 23:17:22 empieza el oído propio
+  01/01 23:17:22 oído propio abre el micrófono</string>
+  </map>
+✓ sin caídas

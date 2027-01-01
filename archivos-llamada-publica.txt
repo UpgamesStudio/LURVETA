@@ -1,0 +1,14 @@
+/data/data/com.lurveta.nexa.app/files:
+profileInstalled
+profileinstaller_profileWrittenFor_lastUpdateTime.dat
+
+/data/data/com.lurveta.nexa.app/shared_prefs:
+AwOriginVisitLoggerPrefs.xml
+CapWebViewSettings.xml
+WebViewChromiumPrefs.xml
+nexa.xml
+nexa_actualizar.xml
+nexa_alarmas.xml
+nexa_creador.xml
+nexa_lurveta.xml
+nexa_mensaje_dia.xml

@@ -1,0 +1,4 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">01/01 23:16:52 oído por texto: este celular no puede; sigo con el detector solo&#10;01/01 23:16:52 empieza el oído propio&#10;01/01 23:16:53 oído propio abre el micrófono</string>
+</map>

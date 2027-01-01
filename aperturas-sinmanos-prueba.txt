@@ -1,0 +1,1 @@
+01-01 23:16:53:303 rec start riid:119 uid:10192 session:121 src:VOICE_RECOGNITION not silenced pack:com.lurveta.nexa

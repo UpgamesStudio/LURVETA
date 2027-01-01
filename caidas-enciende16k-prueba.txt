@@ -1,0 +1,45 @@
+--------- beginning of crash
+01-01 23:15:10.794  1399  1399 F libc    : Fatal signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x8 in tid 1399 (gle.android.gms), pid 1399 (gle.android.gms)
+01-01 23:15:14.503  3185  3185 F DEBUG   : *** *** *** *** *** *** *** *** *** *** *** *** *** *** *** ***
+01-01 23:15:14.503  3185  3185 F DEBUG   : Build fingerprint: 'google/sdk_gphone16k_x86_64/emu64xa16k:15/AE3A.240806.043/12960925:userdebug/dev-keys'
+01-01 23:15:14.503  3185  3185 F DEBUG   : Revision: '0'
+01-01 23:15:14.503  3185  3185 F DEBUG   : ABI: 'x86_64'
+01-01 23:15:14.503  3185  3185 F DEBUG   : Timestamp: 2027-01-01 23:15:12.320798539+0000
+01-01 23:15:14.503  3185  3185 F DEBUG   : Process uptime: 20s
+01-01 23:15:14.503  3185  3185 F DEBUG   : Page size: 16384 bytes
+01-01 23:15:14.503  3185  3185 F DEBUG   : Cmdline: com.google.android.gms
+01-01 23:15:14.503  3185  3185 F DEBUG   : pid: 1399, tid: 1399, name: gle.android.gms  >>> com.google.android.gms <<<
+01-01 23:15:14.503  3185  3185 F DEBUG   : uid: 10143
+01-01 23:15:14.503  3185  3185 F DEBUG   : signal 11 (SIGSEGV), code 1 (SEGV_MAPERR), fault addr 0x0000000000000008
+01-01 23:15:14.503  3185  3185 F DEBUG   : Cause: null pointer dereference
+01-01 23:15:14.503  3185  3185 F DEBUG   :     rax 00000000143e2fe8  rbx 00007e76aa161dd8  rcx 0000000000000000  rdx 0000000000000000
+01-01 23:15:14.503  3185  3185 F DEBUG   :     r8  00000000000000b2  r9  0000000014964548  r10 0000000000000004  r11 00007e7668004390
+01-01 23:15:14.503  3185  3185 F DEBUG   :     r12 00000000000000b2  r13 000000001495c490  r14 00000000000000b2  r15 0000000014016c50
+01-01 23:15:14.503  3185  3185 F DEBUG   :     rdi 00000000709f8d70  rsi 000000001495c490
+01-01 23:15:14.503  3185  3185 F DEBUG   :     rbp 00000000140e5180  rsp 00007ff734b0a6f0  rip 0000000047e36319
+01-01 23:15:14.503  3185  3185 F DEBUG   : 24 total frames
+01-01 23:15:14.503  3185  3185 F DEBUG   : backtrace:
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #00 pc 0000000000006319  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (pkr.onStartCommand+185)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #01 pc 00000000000141e4  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (pii.onStartCommand+244)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #02 pc 0000000000010dbb  [anon_shmem:dalvik-jit-code-cache] (offset 0x2000000) (ajjc.onStartCommand+203)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #03 pc 0000000000305f98  /system/framework/x86_64/boot-framework.oat (android.app.ActivityThread.handleServiceArgs+616) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #04 pc 00000000002fbb2b  /system/framework/x86_64/boot-framework.oat (android.app.ActivityThread$H.handleMessage+5771) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #05 pc 000000000052bb9e  /system/framework/x86_64/boot-framework.oat (android.os.Handler.dispatchMessage+158) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #06 pc 000000000052ed9e  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loopOnce+942) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #07 pc 000000000052e93b  /system/framework/x86_64/boot-framework.oat (android.os.Looper.loop+235) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #08 pc 000000000030a33c  /system/framework/x86_64/boot-framework.oat (android.app.ActivityThread.main+1500) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #09 pc 00000000002124b6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #10 pc 0000000000564004  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+228) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #11 pc 0000000000963b6a  /apex/com.android.art/lib64/libart.so (_jobject* art::InvokeMethod<(art::PointerSize)8>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jobject*, _jobject*, unsigned long)+2218) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #12 pc 00000000008bf637  /apex/com.android.art/lib64/libart.so (art::Method_invoke(_JNIEnv*, _jobject*, _jobject*, _jobjectArray*) (.__uniq.165753521025965369065708152063621506277)+39) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #13 pc 00000000000a672f  /system/framework/x86_64/boot.oat (art_jni_trampoline+127) (BuildId: 68b5d9df423be4ebd4a6c38087fc90e635afb135)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #14 pc 0000000000810405  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run+117) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #15 pc 00000000008196f0  /system/framework/x86_64/boot-framework.oat (com.android.internal.os.ZygoteInit.main+2704) (BuildId: bc047a67a4076b80992fbdfabdfba12acbd1924a)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #16 pc 00000000002124b6  /apex/com.android.art/lib64/libart.so (art_quick_invoke_static_stub+806) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #17 pc 0000000000564004  /apex/com.android.art/lib64/libart.so (art::ArtMethod::Invoke(art::Thread*, unsigned int*, unsigned int, art::JValue*, char const*)+228) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #18 pc 00000000009646a6  /apex/com.android.art/lib64/libart.so (art::JValue art::InvokeWithVarArgs<_jmethodID*>(art::ScopedObjectAccessAlreadyRunnable const&, _jobject*, _jmethodID*, __va_list_tag*)+518) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #19 pc 000000000081641a  /apex/com.android.art/lib64/libart.so (art::JNI<true>::CallStaticVoidMethodV(_JNIEnv*, _jclass*, _jmethodID*, __va_list_tag*)+586) (BuildId: e4a3c6c284a8b17d09fd84d661cf181b)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #20 pc 00000000000dcf68  /system/lib64/libandroid_runtime.so (_JNIEnv::CallStaticVoidMethod(_jclass*, _jmethodID*, ...)+136) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #21 pc 00000000000f2fb0  /system/lib64/libandroid_runtime.so (android::AndroidRuntime::start(char const*, android::Vector<android::String8> const&, bool)+928) (BuildId: 74e467b22a4c3107eac51948743c9977)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #22 pc 0000000000004706  /system/bin/app_process64 (main+1638) (BuildId: 2919fb70658f9ff2e805cbbbdd33a33b)
+01-01 23:15:14.503  3185  3185 F DEBUG   :       #23 pc 0000000000057c82  /apex/com.android.runtime/lib64/bionic/libc.so (__libc_init+114) (BuildId: eb58b4d427279994f00c0e1818477e4f)
