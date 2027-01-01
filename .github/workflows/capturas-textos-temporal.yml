@@ -24,7 +24,7 @@ jobs:
         env:
           PW: ${{ github.workspace }}/yo/test/real/node_modules/playwright
           SALE: ${{ github.workspace }}/fotos
-          LADOS: '{"antes":"${{ github.workspace }}/antes","despues":"${{ github.workspace }}/despues"}'
+          LADOS: '{"antes":"${{ github.workspace }}/antes","despues":"${{ github.workspace }}/despues","propuesta":"${{ github.workspace }}/despues"}'
       - name: Guardar en la rama de capturas
         working-directory: fotos
         run: |
