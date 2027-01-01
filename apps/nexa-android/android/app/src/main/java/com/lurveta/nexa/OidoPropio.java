@@ -198,7 +198,7 @@ final class OidoPropio implements Runnable {
             if (g.getState() != AudioRecord.STATE_INITIALIZED) { porQue = "el micrófono no se pudo abrir"; DiarioOido.anotar(m, "oído propio: " + porQue); return; }
             g.startRecording();
             if (g.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) { porQue = "Android no dejó grabar"; DiarioOido.anotar(m, "oído propio: " + porQue); return; }
-            turno.abrio(desde);
+            turno.abrio(desde); if (texto != null) texto.olvidar();
             aperturas++;
             conMicrofono = true;
             DiarioOido.anotar(m, "oído propio abre el micrófono");

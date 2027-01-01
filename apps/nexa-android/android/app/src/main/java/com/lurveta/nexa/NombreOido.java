@@ -8,7 +8,7 @@ final class NombreOido {
     // la frase es corta: seguida y repetida cuenta como una. Dicha dos veces con algo en medio ya es una charla sobre ella ──
     static boolean llama(String texto) {
         int n = 0; boolean antes = false;
-        for (String w : Codigos.llano(texto).split(" ")) {
+        for (String w : Codigos.llano(texto).split("[^a-z0-9]+")) {
             if (w.isEmpty()) continue;
             boolean es = esNombre(w);
             if (es && !antes) n++;
@@ -18,11 +18,35 @@ final class NombreOido {
     }
 
     /**
-     * Las dos tienen que coincidir. Whisper pone por escrito lo que más se parece, y «el examen es» le suena a «Alexa, menes»: el texto solo
-     * no basta. Por eso el detector, que oye el sonido y no las palabras, tiene que haber estado firme varios trozos de 80 ms del mismo rato.
+     * Qué tan firme estuvo el detector desde que sospechó. Whisper pone por escrito lo que más se parece, y «el examen es» le suena a «Alexa,
+     * menes»: el texto solo no basta, y el detector solo tampoco. Tienen que coincidir. Se mira dos veces: a los 0,4 s, para contestar
+     * rápido, y a los 0,8 s si hace falta, con más audio. Medido el 1 de enero de 2027: con dos miradas oye más llamadas que con una.
      */
-    static boolean suena(int firmes, float tope) { return firmes >= FIRMES && tope >= TOPE; }
-    static final int FIRMES = 3; static final float FIRME = 0.9f, FIRME_V = 0.3f, TOPE = 0.94f;
+    static final class Firmeza {
+        private int firmes1, claros1, firmes2, claros2;
+        /** Un trozo de 80 ms: el puntaje del detector y el del verificador. */
+        void paso(float d, float v) {
+            if (d >= 0.7f && v >= 0.1f) firmes1++;
+            if (d >= 0.85f && v >= 0.3f) claros1++;
+            if (d >= 0.5f && v >= 0.1f) firmes2++;
+            if (d >= 0.9f && v >= 0.3f) claros2++;
+        }
+        /** ¿Vale la pena que Whisper escuche el trozo? Si el detector apenas dudó, no: así gasta menos batería. */
+        boolean vale(int mirada) { return (mirada == 1 ? firmes1 : firmes2) >= 3; }
+        /** ¿Estuvo clarísimo? Hace falta cuando el nombre no va al empezar: «le dije a Nexa que…» es hablar de ella, no llamarla. */
+        boolean clara(int mirada) { return (mirada == 1 ? claros1 : claros2) >= 5; }
+        void reiniciar() { firmes1 = claros1 = firmes2 = claros2 = 0; }
+    }
+
+    static boolean despierta(String texto, boolean clara) { return llama(texto) && (clara || empieza(texto)); }
+
+    /** ¿La frase empieza por ella? «Nexa…», «oye, Nexa…», «bueno, Nexa…»: antes del nombre solo va un saludo o una muletilla. */
+    static boolean empieza(String texto) {
+        for (String w : Codigos.llano(texto).split("[^a-z0-9]+")) { if (w.isEmpty() || ANTES.contains(w)) continue; return esNombre(w); }
+        return false;
+    }
+    private static final java.util.Set<String> ANTES = new java.util.HashSet<>(java.util.Arrays.asList(("oye oiga oigan hey ey ei hola ok okay okey bueno ay uy eh mira buenos dias buenas "
+        + "tardes noches a ver y pues ya este ah o e i hi jola ola hoy oi").split(" ")));
 
     static boolean esNombre(String w) {
         if (w.contains("nexa") || w.contains("lexa") || w.contains("nexs") || w.contains("itza")) return true;

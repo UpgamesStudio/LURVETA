@@ -12,7 +12,7 @@ import java.util.concurrent.Executors;
  * 0.7.2 (el dueño dijo que sí el 28 dic): la segunda revisión de «nexa». Cuando el detector apenas sospecha
  * el nombre, Whisper (whisper.cpp, MIT) escucha dentro del teléfono el trozo corto alrededor y solo despierta si el texto
  * trae uno de los nombres una sola vez (dos nombres, o el mismo repetido, es letra de canción o el eco del aviso).
- * Medido el 26 dic con 14,5 h de música, tele y charla: de 33,8 despertares falsos por hora a 1 en las 14,5 h.
+ * Las medidas están abajo, en CONTEXTO.
  *
  * Lo que oye no sale del teléfono, no se guarda y no va al registro: solo se anota si despertó y cuánto tardó, para medir
  * la espera y la batería en el teléfono de verdad.
@@ -21,13 +21,14 @@ final class OidoTexto {
     private static final String TAG = "ManosNexa", MODELO = "oido-texto/ggml-base-q4_0.bin";
     /** Desde dónde el detector «sospecha» (lo mismo que se midió: detector ≥ 0,3 y verificador ≥ 0,1). */
     static float SOSPECHA = 0.3f, SOSPECHA_V = 0.1f;
-    /** El trozo que se escucha: tanto antes del final del nombre y tanto después (segundos). */
-    static float ANTES = 1.4f, DESPUES = 0.6f;
+    /** El trozo que se escucha: tanto antes del final del nombre y tanto después (segundos), en la primera mirada y en la segunda. */
+    static float ANTES = 1.4f, PRIMERA = 0.4f, SEGUNDA = 0.8f;
     /** Hilos, tope de piezas de texto y cuánto audio mira Whisper (lo pone el procesador: NombreOido.contexto). */
-    // Medido el 1 de enero de 2027 con 14,5 horas de música, tele, charla y ruidos de una casa, y 1170 llamadas con 9 voces, en silencio y
-    // con ruido: el detector solo (0.7.1) se despierta 18 veces sin que la llamen y oye 818 llamadas; con esta revisión, 4 veces y 887
-    // (con 256 de contexto, 7 veces y 853). En un ARM de servidor con dos hilos tarda 0,20 s, y 0,46 s sin las instrucciones nuevas; un celular sencillo,
-    // tres o cuatro veces más. Tal como venía (modelo q5_1 y los 30 s completos) eran 3,4 s: en un celular sencillo no alcanzaba a contestar.
+    // Medido el 1 de enero de 2027 con 14,5 horas de música, tele, charla y ruidos de una casa; 1404 llamadas con 9 voces, en silencio y con
+    // ruido; y 720 frases con palabras parecidas («el examen», «la conexión»). El detector solo (0.7.1): 18 despertares en la casa, 47 con
+    // las parecidas, y oye 1045 llamadas. Así: 0 en la casa, 8 con las parecidas, y oye 1080. Con 256 de contexto oye un poco menos.
+    // En un ARM de servidor con dos hilos tarda 0,20 s, y 0,46 s sin las instrucciones nuevas; un celular sencillo, tres o cuatro veces más.
+    // Tal como venía (modelo q5_1 y los 30 s completos) eran 3,4 s: en un celular sencillo no alcanzaba a contestar.
     static int HILOS = 2, TOPE = 8, CONTEXTO = 384;
     /**
      * Si a los ESPERA ms el texto no llegó: despierta solo si el detector, con su regla exigente de siempre, ya confirmó el
@@ -95,11 +96,15 @@ final class OidoTexto {
     private long escritas;
     // Uno solo para toda la app: el oído se crea otra vez cada vez que Android reabre el servicio, y Whisper no puede correr dos veces a la vez
     private static final ExecutorService hilo = Executors.newSingleThreadExecutor(r -> { Thread t = new Thread(r, "nexa-oido-texto"); t.setDaemon(true); return t; });
-    private volatile boolean ocupado;
+    private boolean ocupado() { return faltan.get() > 0; }
     private volatile boolean despierta;
     private long sospechaEn = -1, descansoHasta;
-    private int firmes; private float tope;                // qué tan firme estuvo el detector desde que sospechó (NombreOido.suena)
-    private volatile long mirandoDesde;                    // cuándo empezó Whisper con el trozo actual (0: no mira)
+    private final NombreOido.Firmeza firme = new NombreOido.Firmeza();   // qué tan firme estuvo el detector desde que sospechó
+    private boolean primera, hubo;                         // ya pasó la hora de la primera mirada, y si de verdad se hizo
+    private final java.util.concurrent.atomic.AtomicInteger faltan = new java.util.concurrent.atomic.AtomicInteger();   // miradas sin terminar
+    private volatile boolean visto;                        // Whisper ya dijo algo de esta sospecha: el detector solo ya no decide
+    private volatile long tardo;                           // lo que tardó la última mirada
+    private volatile long mirandoDesde;                    // cuándo se le pidió a Whisper la primera mirada de esta sospecha
     private boolean fuerte;                                // el detector solo ya confirmó con su regla exigente mientras tanto
     private volatile boolean yaDesperto;                   // despertó por la regla de los 2 s: el texto que llegue se ignora
     // Para medir: cuántas veces miró, cuántas despertó, cuánto tardó y cuánto procesador usó (nunca el texto)
@@ -119,31 +124,39 @@ final class OidoTexto {
         for (int i = 0; i < n; i++) { anillo[fin] = b[i]; fin = (fin + 1) % anillo.length; }
         escritas += n;
         if (despierta) { despierta = false; return true; }
-        if (exigente && (sospechaEn >= 0 || ocupado)) fuerte = true;
-        if (ocupado && fuerte && !yaDesperto && mirandoDesde > 0 && SystemClock.elapsedRealtime() - mirandoDesde >= ESPERA) {
-            yaDesperto = true; fuerte = false;
+        if (exigente && (sospechaEn >= 0 || ocupado())) fuerte = true;
+        if (fuerte && !visto && !yaDesperto && ocupado() && SystemClock.elapsedRealtime() - mirandoDesde >= ESPERA) {
+            yaDesperto = true; fuerte = false; sospechaEn = -1;
             Registro.i(TAG, "oído por texto: a los " + ESPERA + " ms sin texto, el detector ya lo había confirmado: despierto");
             return true;
         }
         long ahora = escritas;
         if (sospechaEn < 0) {
-            if (ocupado || ahora < descansoHasta || pd < SOSPECHA || pv < SOSPECHA_V) return false;
-            sospechaEn = ahora;      // el nombre termina más o menos aquí: se espera DESPUES y se escucha el trozo
-            firmes = 0; tope = 0; firme(pd, pv);
+            if (ocupado() || ahora < descansoHasta || pd < SOSPECHA || pv < SOSPECHA_V) return false;
+            sospechaEn = ahora;      // el nombre termina más o menos aquí: se espera un poco y se escucha el trozo
+            descansoHasta = ahora + 2 * HZ; primera = false; hubo = false; yaDesperto = false; visto = false; fuerte = exigente;
+            firme.reiniciar(); firme.paso(pd, pv);
             return false;
         }
-        firme(pd, pv);
-        if (ahora - sospechaEn < (long) (DESPUES * HZ)) return false;
-        // Si el detector apenas dudó, no es su nombre: ni se pone a Whisper a trabajar, y así gasta menos batería
-        if (!NombreOido.suena(firmes, tope)) { descansoHasta = sospechaEn + 2 * HZ; sospechaEn = -1; fuerte = false; return false; }
-        final float[] w = trozo((int) ((ANTES + DESPUES) * HZ));
-        sospechaEn = -1; descansoHasta = ahora + 2 * HZ; ocupado = true; yaDesperto = false;
-        final long t0 = SystemClock.elapsedRealtime(); mirandoDesde = t0;
-        hilo.execute(() -> mirar(w, t0));
+        firme.paso(pd, pv);
+        if (!primera && ahora - sospechaEn >= (long) (PRIMERA * HZ)) { primera = true; hubo = mirar(1); }
+        if (ahora - sospechaEn < (long) (SEGUNDA * HZ)) return false;
+        // Si la primera tardó mucho, este celular no alcanza a hacer dos sin demorar a la persona
+        if (!hubo || tardo <= 1500) mirar(2);
+        sospechaEn = -1;
+        if (!ocupado()) fuerte = false;
         return false;
     }
 
-    private void firme(float pd, float pv) { if (pd >= NombreOido.FIRME && pv >= NombreOido.FIRME_V) firmes++; tope = Math.max(tope, pd); }
+    /** Pone a Whisper a escuchar el trozo, si el detector estuvo firme. Van en fila: la segunda espera a que acabe la primera. */
+    private boolean mirar(final int mirada) {
+        if (yaDesperto || !firme.vale(mirada)) return false;
+        final float[] w = trozo((int) ((ANTES + (mirada == 1 ? PRIMERA : SEGUNDA)) * HZ));
+        final boolean clara = firme.clara(mirada); final long t0 = SystemClock.elapsedRealtime();
+        if (faltan.getAndIncrement() == 0) mirandoDesde = t0;
+        hilo.execute(() -> escuchar(w, t0, clara));
+        return true;
+    }
 
     private float[] trozo(int m) {
         float[] w = new float[m];
@@ -151,22 +164,26 @@ final class OidoTexto {
         return w;
     }
 
-    private void mirar(float[] w, long t0) {
+    private void escuchar(float[] w, long t0, boolean clara) {
         try {
-            if (!cargar()) return;
-            long cpu0 = android.os.Debug.threadCpuTimeNanos();
+            if (yaDesperto || !cargar()) return;
+            long ini = SystemClock.elapsedRealtime(), cpu0 = android.os.Debug.threadCpuTimeNanos();
             byte[] dijo = texto(ctx, w, HILOS, TOPE, CONTEXTO);
             String t = dijo == null ? null : new String(dijo, StandardCharsets.UTF_8);
-            long ms = SystemClock.elapsedRealtime() - t0, cpu = (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000000;
-            boolean si = t != null && ms <= ESPERA_MAX && NombreOido.llama(t);
-            java.util.Arrays.fill(w, 0f);          // el audio se borra al terminar
+            long fin = SystemClock.elapsedRealtime(), ms = fin - ini, cpu = (android.os.Debug.threadCpuTimeNanos() - cpu0) / 1000000;
+            tardo = ms;
+            boolean si = t != null && fin - t0 <= ESPERA_MAX && NombreOido.despierta(t, clara);
             anotar(si, ms, cpu);
             if (ms <= ESPERA) lentas = 0;
             else if (++lentas >= MUY_LENTO) { lentas = 0; lentoHasta = SystemClock.elapsedRealtime() + 30 * 60000L; DiarioOido.anotar(c, "oído por texto: el celular va lento; media hora con el detector solo"); }
-            if (si && !yaDesperto) despierta = true;
+            visto = true;
+            synchronized (faltan) { if (si && !yaDesperto) { yaDesperto = true; despierta = true; } }      // el micrófono lo ve en el trozo siguiente
         } catch (Throwable e) {
             Registro.w(TAG, "oído por texto: tropezó (" + e.getClass().getSimpleName() + ")");
-        } finally { ocupado = false; mirandoDesde = 0; fuerte = false; }
+        } finally {
+            java.util.Arrays.fill(w, 0f);          // el audio se borra al terminar
+            faltan.decrementAndGet();
+        }
     }
 
     private synchronized boolean cargar() {
@@ -209,5 +226,8 @@ final class OidoTexto {
         catch (Exception e) { return -1; }
     }
 
-    void reiniciar() { sospechaEn = -1; despierta = false; fuerte = false; descansoHasta = escritas + 2 * HZ; }
+    /** Ya despertó: lo que falte por mirar de ese mismo «nexa» no cuenta. */
+    void reiniciar() { olvidar(); descansoHasta = escritas + 2 * HZ; }
+    /** Se acaba de abrir el micrófono: lo que se oyó antes de soltarlo ya no la despierta. */
+    void olvidar() { sospechaEn = -1; fuerte = false; synchronized (faltan) { yaDesperto = true; despierta = false; } java.util.Arrays.fill(anillo, (short) 0); }
 }

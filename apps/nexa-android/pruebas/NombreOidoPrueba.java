@@ -13,9 +13,20 @@ public class NombreOidoPrueba {
         for (String t : new String[] { "Nexa", " ¡Nexa!", "Oye, Nexa.", "Hola Nexa, abre YouTube", "Nexa, llama a mamá", "Nitza", "Oye Alexa", "nexá", "hey nexa qué hora es", "Nexa, nexa, nexa, nexa", "Oye Nexa, Nexa, pon música" }) v("llama: " + t, NombreOido.llama(t));
         for (String t : new String[] { "", " ", "Nexa dijo que Nexa no abre", "le dije a nexa y nexa me contestó", "Ayer fuimos al mercado.", "va a llover toda la semana", "conexión con el servidor", "Gracias por ver el video", "[Música]", "la mesa", "el examen" })
             v("no llama: " + t, !NombreOido.llama(t));
-        v("firme tres trozos y con un pico alto: es su nombre", NombreOido.suena(3, 0.95f));
-        v("dos trozos no alcanzan, aunque el texto diga «Alexa, menes»", !NombreOido.suena(2, 0.95f));
-        v("firme pero sin pico: no", !NombreOido.suena(8, 0.93f));
+        for (String t : new String[] { "Nexa", "Oye, Nexa.", "Bueno, Nexa, abre YouTube", "¡Ay! Alexa", "Buenas tardes, Nexa" }) v("empieza por ella: " + t, NombreOido.empieza(t));
+        for (String t : new String[] { "Le dije a Nexa que no", "El Nexa entre los dos", "No, Alexa", "¿Por qué Nexa?", "", "mañana madrugo" }) v("no empieza por ella: " + t, !NombreOido.empieza(t));
+        v("hablar de ella no la despierta si el detector no estuvo clarísimo", !NombreOido.despierta("Le dije a Nexa que no", false) && NombreOido.despierta("Mamá, Nexa", true) && NombreOido.despierta("Oye Nexa", false));
+        v("clarísimo, pero el texto no trae su nombre: no", !NombreOido.despierta("el examen es la próxima semana", true));
+        NombreOido.Firmeza f = new NombreOido.Firmeza();
+        v("sin trozos no vale la pena mirar", !f.vale(1) && !f.vale(2));
+        for (int i = 0; i < 2; i++) f.paso(0.95f, 0.9f);
+        v("dos trozos firmes no alcanzan", !f.vale(1) && !f.vale(2) && !f.clara(1));
+        f.paso(0.6f, 0.2f);
+        v("el tercero, más flojo, alcanza solo para la segunda mirada", !f.vale(1) && f.vale(2));
+        for (int i = 0; i < 3; i++) f.paso(0.88f, 0.4f);
+        v("cinco claros a los 0,4 s; para la segunda mirada tendrían que ser más claros", f.vale(1) && f.clara(1) && !f.clara(2));
+        f.reiniciar(); for (int i = 0; i < 9; i++) f.paso(0.99f, 0.05f);
+        v("si el verificador dice que no, no cuenta", !f.vale(1) && !f.vale(2));
         v("ARM nuevo (A75 y A55, como los Helio G85)", "oido_texto_rapido".equals(NombreOido.elige("arm64-v8a", de("fp asimd evtstrm aes pmull sha1 sha2 crc32 atomics fphp asimdhp cpuid asimdrdm lrcpc dcpop asimddp"))));
         v("ARM viejo (A53)", "oido_texto".equals(NombreOido.elige("arm64-v8a", de("fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid"))));
         v("ARM con producto punto y sin media precisión", "oido_texto".equals(NombreOido.elige("arm64-v8a", de("fp asimd asimddp"))));
