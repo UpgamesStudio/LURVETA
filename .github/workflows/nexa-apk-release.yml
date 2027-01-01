@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        caso: [enciende26, enciende16k, enciende36, reabre, sinmanos, llamada, charla, oye]
+        caso: [enciende26, enciende16k, enciende36, reabre, sinmanos, llamada, contesta, charla, oye]
         app: [prueba, publica]
         include: [{ caso: dos, app: las-dos }]
     steps:
