@@ -1,0 +1,20 @@
+✗ frenar 1: no sale, lo confirma y contesta lo siguiente
+✗ frenar 2: no sale, lo confirma y contesta lo siguiente
+✗ frenar 3: no sale, lo confirma y contesta lo siguiente
+✗ frenar 4: no sale, lo confirma y contesta lo siguiente
+✗ frenar 5: no sale, lo confirma y contesta lo siguiente
+✗ frenar 6: no sale, lo confirma y contesta lo siguiente
+✗ frenar 7: no sale, lo confirma y contesta lo siguiente
+✗ frenar 8: no sale, lo confirma y contesta lo siguiente
+✗ frenar 9: no sale, lo confirma y contesta lo siguiente
+✗ sin decir nada, se manda una vez
+✗ con «mándalo ya», se manda una vez
+✗ «cállate» en la cuenta: no sale y se calla
+✗ «gracias» en la cuenta no lo frena
+✗ gracias 1: el «no» siguiente se oye y no guarda nada
+✗ gracias 2: el «no» siguiente se oye y no guarda nada
+✗ gracias 3: el «no» siguiente se oye y no guarda nada
+✗ gracias 5: el «no» siguiente se oye y no guarda nada
+✗ gracias 6: el «no» siguiente se oye y no guarda nada
+✗ gracias 4: el «sí» siguiente se oye y la guarda
+TRAMO 203p: 0 bien · 19 mal
