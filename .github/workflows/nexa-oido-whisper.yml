@@ -21,7 +21,7 @@ jobs:
       H_TELE: '2'
       MUSAN_MITAD: '1'
     steps:
-      - uses: actions/checkoutvozfbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Herramientas
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng libsndfile1 ffmpeg > /dev/null
@@ -38,10 +38,10 @@ jobs:
         run: |
           BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
           python .github/nexa-oido/medir-whisper.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
-      - uses: actions/upload-artifactvozea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with: { name: r-voz, path: "${{ runner.temp }}/vista/informe.txt" }
-      - uses: actions/upload-artifactvozea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: ventanas-voz, path: "/tmp/ventanas.*", retention-days: 1 }
   texto-voz:
     name: Texto voz · ${{ matrix.k }} · después ${{ matrix.d }}
@@ -98,7 +98,7 @@ jobs:
       H_TELE: '2'
       MUSAN_MITAD: '1'
     steps:
-      - uses: actions/checkoutcasafbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Herramientas
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng libsndfile1 ffmpeg > /dev/null
@@ -114,10 +114,10 @@ jobs:
         run: |
           BASE=$(python -c "import openwakeword, os; print(os.path.join(os.path.dirname(openwakeword.__file__), 'resources', 'models'))")
           MUSAN="$RUNNER_TEMP/musan" python .github/nexa-oido/medir-whisper.py "$RUNNER_TEMP/vista" "$RUNNER_TEMP/app" "$BASE"
-      - uses: actions/upload-artifactcasaea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with: { name: r-casa, path: "${{ runner.temp }}/vista/informe.txt" }
-      - uses: actions/upload-artifactcasaea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with: { name: ventanas-casa, path: "/tmp/ventanas.*", retention-days: 1 }
   texto-casa:
     name: Texto casa · ${{ matrix.k }} · después ${{ matrix.d }}
