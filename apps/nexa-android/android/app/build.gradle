@@ -92,7 +92,8 @@ dependencies {
     // Leer letras en una foto dentro del teléfono (billetes, papeles): el modelo viaja en la app, no usa internet
     implementation 'com.google.mlkit:text-recognition:16.0.1'
     // El oído propio de «nexa»: corre sus dos modelos de openWakeWord dentro del teléfono (Apache 2.0)
-    implementation 'org.tensorflow:tensorflow-lite:2.16.1'
+    // LiteRT es TensorFlow Lite con su nombre nuevo; desde la 1.4 abre también en celulares con páginas de memoria de 16 KB
+    implementation 'com.google.ai.edge.litert:litert:1.4.0'
     implementation project(':capacitor-cordova-android-plugins')
 }
 

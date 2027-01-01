@@ -264,6 +264,13 @@ jobs:
             for f in lib/arm64-v8a/liboido_texto.so lib/arm64-v8a/liboido_texto_rapido.so assets/oido-texto/ggml-base-q4_0.bin; do unzip -Z1 "$RUNNER_TEMP/$a" | grep -qx "$f" || { echo "::error::$a salió sin $f"; exit 1; }; done
             unzip -Zv "$RUNNER_TEMP/$a" assets/oido-texto/ggml-base-q4_0.bin | grep -q 'compression method: *none' || { echo "::error::$a comprimió el modelo de Whisper"; exit 1; }
           done
+          # Los celulares con páginas de memoria de 16 KB (Android 15 en adelante) cierran la app si una biblioteca viene alineada a 4 KB
+          for a in Nexa.apk Nexa-publica.apk; do
+            D="$RUNNER_TEMP/bib-${a%.apk}"; rm -rf "$D"; mkdir -p "$D"; unzip -qo "$RUNNER_TEMP/$a" 'lib/arm64-v8a/*' 'lib/x86_64/*' -d "$D"; malas=""
+            for f in "$D"/lib/*/*.so; do k="$(readelf -lW "$f" | awk '$1=="LOAD"{print $NF}' | sort -u | tr '\n' ' ')"; echo "$a ${f#"$D"/lib/}: $k"; case " $k" in *" 0x1000 "*|*" 0x2000 "*) malas="$malas ${f#"$D"/lib/}" ;; esac; done
+            [ -z "$malas" ] || { echo "::error::$a no abre en celulares con páginas de 16 KB:$malas"; exit 1; }
+            "$T/zipalign" -c -P 16 4 "$RUNNER_TEMP/$a" || { echo "::error::$a no quedó alineada a 16 KB"; exit 1; }
+          done
           # El inicio de Lurveta OS y las piezas de prueba no van en la pública
           if "$T/aapt2" dump xmltree --file AndroidManifest.xml "$RUNNER_TEMP/Nexa-publica.apk" | grep -E "com\.lurveta\.os|PruebaOrden"; then echo "::error::La pública trae algo que es solo de la de prueba"; exit 1; fi
 

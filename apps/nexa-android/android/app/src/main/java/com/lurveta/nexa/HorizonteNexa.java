@@ -469,7 +469,8 @@ final class HorizonteNexa implements Horizonte.Oyente {
     }
 
     // ── La burbuja que se toca: un solo elemento para TalkBack, con sus acciones propias ──
-    private static final int A_REPETIR = 0x4e0001, A_LEER = 0x4e0002, A_ESCRIBIR = 0x4e0003, A_ARRIBA = 0x4e0004, A_ABAJO = 0x4e0005, A_LADO = 0x4e0006, A_ESCONDER = 0x4e0007;
+    // Android 8.0 exige que el número de una acción propia use el primer byte; si no, lanza un error y el servicio se cae al encenderse
+    private static final int A_REPETIR = 0x4e000001, A_LEER = 0x4e000002, A_ESCRIBIR = 0x4e000003, A_ARRIBA = 0x4e000004, A_ABAJO = 0x4e000005, A_LADO = 0x4e000006, A_ESCONDER = 0x4e000007;
     private final class Toque extends View {
         Toque(Context c) { super(c); setFocusable(true); setClickable(true); describir(); }
         void describir() {

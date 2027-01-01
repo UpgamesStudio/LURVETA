@@ -156,6 +156,8 @@ final class Parecido {
             if (p > mejor) mejor = p;
             primera = false;
         }
+        // «los ajustes», «mis notas»: si con el artículo no aparece, se busca sin él. «Los Simpson» se encontró antes, completa
+        if (mejor < MINIMO && pedido != null) { String sin = pedido.trim().replaceFirst("(?i)^(?:los|las|mis?) +(?=\\S)", ""); if (!sin.equals(pedido.trim())) return notaConAlias(nombre, sin); }
         return mejor;
     }
 

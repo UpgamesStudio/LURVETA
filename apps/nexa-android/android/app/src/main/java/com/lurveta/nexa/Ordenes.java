@@ -441,12 +441,27 @@ final class Ordenes {
     // Siempre por la vía directa del sistema, nunca pensando pasos: «bájale», «más oscuro», «no veo nada»,
     // «súbele a la música», «silencio», «a todo volumen», «un poco más de brillo»…
     private static final String POCO = "(?: un poco| un poquito| un tantico| tantito| mas)?";
-    private static final String NIVEL = "(maximo|minimo|medio|mitad|la mitad|tope|full|\\d{1,3})(?: por ciento| %|%)?";
+    private static final String NIVEL = "(maximo|minimo|medio|mitad|la mitad|tope|full|cero|nada|\\d{1,3})(?: por ciento| %|%)?";
     private static final String SON = "(?:volumen|sonido|audio)";
     private static final String DE_QUE = "(?: (?:a|de|en) (?:la musica|la cancion|el video|eso|esto|el celular|el telefono)| al video| al celular| del celular)?";
 
     private static String pct(String n) {
-        return n.equals("maximo") || n.equals("tope") || n.equals("full") ? "100" : n.equals("minimo") ? "0" : n.equals("medio") || n.contains("mitad") ? "50" : String.valueOf(Math.min(100, Integer.parseInt(n)));
+        return n.equals("maximo") || n.equals("tope") || n.equals("full") ? "100" : n.matches("minimo|cero|nada") ? "0" : n.equals("medio") || n.contains("mitad") ? "50" : String.valueOf(Math.min(100, Integer.parseInt(n)));
+    }
+
+    // 0.7.2: «bájele todo el volumen», «quítale el brillo del todo», «súbele hasta arriba»: lo que manda es el verbo. «Todo» dice cuánto, no hacia dónde
+    private static final String BAJA_V = "(?:baja|bajar|bajale|bajame|bajela|bajele|baje|bajemele|bajamele|reduce|reducele|disminuye|disminuyele|quita|quitar|quitale|quitame)", SUBE_V = "(?:sube|subir|subele|subeme|subale|suba|subemele|subamele|aumenta|aumentale|ponle|pon|dale)";
+    private static final String CUAL = "(?<q>volumen|sonido|audio|brillo)", DONDE = "(?:" + DE_QUE + "|(?: (?:a|de) la pantalla)?)";
+    private static final String DEL_TODO = "(?: todo| del todo| por completo| completo| completico| completamente| totalmente| al maximo| a tope| al tope| lo mas que (?:puedas|pueda|se pueda|de)| lo mas posible", HONDO_F = "| hasta (?:abajo|el fondo|el piso|el suelo))", ALTO_F = "| hasta (?:arriba|el techo|el tope))";
+    static String extremo(String l) {
+        for (int i = 0; i < 2; i++) {
+            String v = i == 0 ? BAJA_V : SUBE_V, f = DEL_TODO + (i == 0 ? HONDO_F : ALTO_F);
+            Matcher x = m(v + "(?: (?:a|al|el))? ?todo (?:el |al |ese |este )?" + CUAL + DONDE, l);
+            if (x == null) x = m(v + "(?: (?:el|al|a|ese|este))? " + CUAL + DONDE + f + DONDE, l);
+            if (x == null) x = m(v + f + "(?: (?:el|al|a|ese|este))? " + CUAL + DONDE, l);
+            if (x != null) { boolean b = x.group("q").equals("brillo"); return paso(b ? "brillo" : "volumen", "nivel", i == 1 ? "100" : b ? "1" : "0"); }
+        }
+        return null;
     }
 
     private static String dictado(String frase) {
@@ -466,7 +481,8 @@ final class Ordenes {
         if (que != null) {
             Matcher n = Pattern.compile("\\b(\\d{1,3})\\b").matcher(l);
             if (n.find()) return paso(que, "nivel", String.valueOf(Math.min(100, Integer.parseInt(n.group(1)))));
-            if (l.matches(".*\\b(?:maximo|tope|full)\\b.*") || l.matches(".*\\btodo (?:el )?" + que + "\\b.*")) return paso(que, "nivel", "100");
+            boolean menos = l.matches(".*\\b(?:baj[ae]\\w*|reduc\\w*|disminu\\w*|quit\\w*)\\b.*") && !l.matches(".*\\bsub\\w*\\b.*"), apenas = l.matches(".*\\b(?:un poco|un poquito|un tantico|tantito|poquito)\\b.*");
+            if (!apenas && (l.matches(".*\\b(?:maximo|tope|full)\\b.*") || l.matches(".*\\btodo (?:el )?" + que + "\\b.*"))) return paso(que, "nivel", menos ? que.equals("brillo") ? "1" : "0" : "100");
             if (l.matches(".*\\bminimo\\b.*")) return paso(que, "nivel", "0");
             if (l.matches(".*\\b(?:mitad|medio)\\b.*")) return paso(que, "nivel", "50");
             // primero manda el verbo («quita ese brillo tan alto» es bajar); sin verbo, el adjetivo («más claro»)
@@ -489,7 +505,8 @@ final class Ordenes {
     }
 
     private static String brilloVolumen0(String frase) {
-        String l = dictado(frase);
+        String l = dictado(frase), del = extremo(l);
+        if (del != null) return del;
         boolean poco = l.matches(".*\\b(?:un poco|un poquito|un tantico|tantito|poquito)\\b.*");
         Matcher x;
         // Brillo a un nivel
@@ -1076,8 +1093,8 @@ final class Ordenes {
             else if ((x = m("espera(?: (\\d{1,2})(?: segundos?)?)?", l)) != null) p = paso("esperar", "ms", String.valueOf(Math.min(x.group(1) == null ? 2 : Integer.parseInt(x.group(1)), 10) * 1000));
             else if (m("(?:envia|enviar|envie|envialo|enviarlo|envielo|enviala|enviaselo|mandalo|mandala|mandaselo|mandelo)(?: (?:el|ese|este) (?:mensaje|texto)| eso| lo que escribi(?:ste)?| lo escrito)?(?: ya| de una)?", l) != null
                 || m("(?:manda|mande|mandar) (?:(?:el|ese|este) (?:mensaje|texto)|eso|lo que escribi(?:ste)?|lo escrito)(?: ya| de una)?", l) != null) p = paso("enviar");
-            else if ((x = m("(?:abre|abrir|abreme|lanza|inicia) (?:la app |la aplicacion |el |la |los |las )?(.+)", l)) != null) { app = sinCelular(orig(o, x, 1)); p = paso("abrir_app", "app", app); }
-            else if ((x = m("(?:entra|entrar|ingresa|metete|ve|vete|ir)(?: a la| a el| al| a| en)? (?:app |aplicacion (?:de )?)?(.+)", l)) != null) { app = sinCelular(orig(o, x, 1)); p = paso("abrir_app", "app", app); }
+            else if ((x = m("(?:abre|abrir|abreme|lanza|inicia) (?:la (?:app|aplicacion) (?:de (?:la |el |los |las )?|del )?|el |la |los |las )?(.+)", l)) != null) { app = sinCelular(orig(o, x, 1)); p = paso("abrir_app", "app", app); }
+            else if ((x = m("(?:entra|entrar|ingresa|metete|ve|vete|ir)(?: (?:a|en) (?:la|el|los|las|mis?)| al| a| en)? (?:(?:app|aplicacion) (?:de (?:la |el |los |las )?|del )?)?(.+)", l)) != null) { app = sinCelular(orig(o, x, 1)); p = paso("abrir_app", "app", app); }
             else if ((x = m("(?:toca|tocar|pulsa|presiona|oprime) (?:en |sobre )?(?:el boton |la opcion |el |la )?(.+)", l)) != null) p = paso("tocar", "texto", orig(o, x, 1));
             // «escribe en el chat los amo»: «en el chat» dice dónde, no es parte del mensaje
             else if ((x = m("(?:escribe|escriba|escribir|teclea)(?: (?:en|por) (?:el|este|ese) (?:chat|grupo)| (?:aqui|aca|ahi))? (.+?)(?: (?:en|por) (?:el|este|ese) (?:chat|grupo))?", l)) != null) p = paso("escribir", "texto", orig(o, x, 1));
