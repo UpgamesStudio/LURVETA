@@ -1,0 +1,7 @@
+✗ mensaje largo: «sigue» dice el resto sin mandarlo, y «espera» lo frena
+✗ mensaje largo: «sigue» y silencio, sale una sola vez y completo
+✗ mensaje largo: «el resto» y «cancela», no sale
+✗ mensaje largo: «espera» de una vez, no sale
+✗ cinco personas: «sigue» dice el resto y el «sí» le contesta a la pregunta
+✗ cinco personas: «continúe por favor» dice el resto y el «no» la cierra
+TRAMO 206: 0 bien · 6 mal
