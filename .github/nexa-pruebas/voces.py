@@ -4,20 +4,42 @@ import csv, io, json, os, random, re, subprocess, sys, urllib.request, wave, zip
 import numpy as np
 S = sys.argv[1]; T = sys.argv[2]; os.makedirs(S, exist_ok=True); os.makedirs(T, exist_ok=True)
 R = random.Random(20270101)
-from huggingface_hub import hf_hub_download
-V = json.load(open(hf_hub_download("rhasspy/piper-voices", "voices.json")))
-ES = sorted(k for k in V if k.startswith("es_"))
-print("voces de Piper en español:", ES)
-# Con ald, davefx y sharvard se entrenó; con claude y daniela se ajustó. Estas no salen en ninguna de las dos listas
-VISTAS = ("ald", "davefx", "sharvard", "claude", "daniela")
-NUEVAS = [k for k in ES if not any(v in k for v in VISTAS) and not (k.endswith("x_low") and k.replace("x_low", "medium") in ES)]
-print("voces nuevas:", NUEVAS)
-def modelo(k):
-    for f in V[k]["files"]:
-        if f.endswith((".onnx", ".onnx.json")):
-            d = os.path.join(T, os.path.basename(f))
-            if not os.path.exists(d): os.link(os.path.realpath(hf_hub_download("rhasspy/piper-voices", f)), d) if False else open(d, "wb").write(open(hf_hub_download("rhasspy/piper-voices", f), "rb").read())
-    return os.path.join(T, k + ".onnx")
+# Con ald, davefx, sharvard y Kokoro se entrenó; con claude y daniela se ajustó. Las de aquí no salen en ninguna de las dos listas
+import sherpa_onnx, tarfile, glob
+BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
+MOTOR = {}
+def trae(n):
+    d = os.path.join(T, n)
+    if not os.path.isdir(d): baja(BASE + n + ".tar.bz2", d + ".tbz"); tarfile.open(d + ".tbz").extractall(T, filter="data")
+    return d
+def vits(n):
+    d = trae(n); on = [x for x in glob.glob(d + "/*.onnx")][0]; c = sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(vits=sherpa_onnx.OfflineTtsVitsModelConfig(model=on, tokens=d + "/tokens.txt", data_dir=d + "/espeak-ng-data"), num_threads=4)); return sherpa_onnx.OfflineTts(c)
+def super3():
+    d = trae("sherpa-onnx-supertonic-3-tts-int8-2026-05-11"); fs = os.listdir(d); print("supertonic:", fs); C = sherpa_onnx.OfflineTtsSupertonicModelConfig; print(C.__init__.__doc__); k = {}
+    for a in re.findall(r"(\w+): str", C.__init__.__doc__):
+        q = [f for f in fs if a.replace("_", "") in re.sub(r"[_\-.]", "", f).replace("json", "") or (a == "tts_json" and f == "tts.json") or (a == "voice_style" and "voice" in f)]; k[a] = os.path.join(d, q[0]) if q else ""
+    print(k); return sherpa_onnx.OfflineTts(sherpa_onnx.OfflineTtsConfig(model=sherpa_onnx.OfflineTtsModelConfig(supertonic=C(**k), num_threads=4)))
+def baja(u, d):
+    for i in range(6):
+        try: urllib.request.urlretrieve(u, d); return
+        except Exception as e: print("otra vez", u, e); import time; time.sleep(5 + 10 * i); u = u.replace("www.openslr.org", "openslr.elda.org") if i == 1 else u
+    raise SystemExit("no bajó " + u)
+def motor(k):
+    n = k.split("#")[0]
+    if n not in MOTOR: MOTOR[n] = super3() if n == "supertonic" else vits(n)
+    return MOTOR[n]
+def dice(k, texto, w):
+    m = motor(k); sid = int(k.split("#")[1]) if "#" in k else 0
+    if k.startswith("supertonic"):
+        g = sherpa_onnx.GenerationConfig(); g.sid = sid; g.num_steps = 8; g.speed = 1.05; g.extra = {"lang": "es"}; x = m.generate(texto, g)
+    else: x = m.generate(texto, sid=sid, speed=1.0)
+    y = np.array(x.samples, dtype=np.float32); y = y / max(1e-6, np.abs(y).max()) * 0.8; o = wave.open(w, "wb"); o.setnchannels(1); o.setsampwidth(2); o.setframerate(x.sample_rate); o.writeframes((y * 32767).astype("<i2").tobytes()); o.close(); return x.sample_rate
+NUEVAS = ["vits-piper-es_ES-miro-high", "vits-coqui-es-css10", "vits-mimic3-es_ES-m-ailabs_low#0", "vits-mimic3-es_ES-m-ailabs_low#1", "vits-mimic3-es_ES-m-ailabs_low#2", "vits-piper-es_ES-carlfm-x_low"] + [f"supertonic#{i}" for i in range(10)]
+bien = []
+for k in NUEVAS:
+    try: dice(k, "Hola, esto es una prueba.", os.path.join(T, "t.wav")); bien.append(k)
+    except BaseException as e: print("esta voz no abrió:", k, repr(e)[:300])
+NUEVAS = bien; print("voces nuevas:", NUEVAS); YA = ["vits-piper-es_MX-claude-high", "vits-piper-es_AR-daniela-high"]
 def ff(ent, args, sal): subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", ent, *args, "-ar", "16000", "-ac", "1", "-f", "s16le", sal], check=True)
 def lee(f): return np.fromfile(f, dtype="<i2").astype(np.float32) / 32768
 def nivela(x, db=-20.0):
@@ -26,8 +48,7 @@ def guarda(f, x): (np.clip(x, -1, 1) * 32767).astype("<i2").tofile(f)
 # Cada voz nueva, y además la misma voz con otro tono y otro ritmo (otra persona, para el detector)
 TONOS = [("", 1.0, 1.0), ("-grave", 0.89, 1.0), ("-aguda", 1.13, 1.0), ("-rápida", 1.0, 1.18), ("-lenta", 1.0, 0.87)]
 def habla(k, tono, texto, sal):
-    w = os.path.join(T, "t.wav"); subprocess.run([sys.executable, "-m", "piper", "-m", modelo(k), "-f", w], input=texto.encode(), check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    hz = wave.open(w).getframerate(); _, p, r = tono; ff(w, ["-af", f"asetrate={int(hz * p)},aresample=16000,atempo={r / p:.4f}"], sal)
+    w = os.path.join(T, "t.wav"); hz = dice(k, texto, w); _, p, r = tono; ff(w, ["-af", f"asetrate={int(hz * p)},aresample=16000,atempo={r / p:.4f}"], sal)
 lista = []
 def pon(i, grupo, voz, texto, x): guarda(os.path.join(S, i + ".pcm"), x); lista.append((i, grupo, voz, f"{len(x) / 16000:.2f}", texto))
 
@@ -75,14 +96,9 @@ REDONDA = [f for f in PARECIDAS]
 n = 0
 for t in PARECIDAS:
     for v in range(3):
-        k = NUEVAS[(n + v) % len(NUEVAS)]; tono = TONOS[(n * 2 + v) % len(TONOS)]; f = os.path.join(T, "h.pcm"); habla(k, tono, t, f); pon(f"p{n:03d}{'abc'[v]}", "parecidas", k + tono[0], t, nivela(lee(f)))
+        k = NUEVAS[(n + v) % len(NUEVAS)]; tono = TONOS[(n * 2 + v) % len(TONOS)]; f = os.path.join(T, "h.pcm"); habla(k, tono, t, f); pon(f"p{n:03d}{'abc'[v]}", "parecidas", k.replace("vits-", "") + tono[0], t, nivela(lee(f)))
     n += 1
 # Habla real: los que dicen algo que suena parecido, y otros al azar
-def baja(u, d):
-    for i in range(4):
-        try: urllib.request.urlretrieve(u, d); return
-        except Exception as e: print("otra vez", u, e)
-    raise SystemExit("no bajó " + u)
 SON = re.compile(r"ex[aá]m|nex|anex|alex|lexa|exa[cgj]|mesa\b|\besa\b|\bsexa|texa|itza|n[ei]sa|princesa|empresa|sorpresa|vanes|ines\b|necesa|m[eé]xic|texto|sexto|ni sa|en esa", re.I)
 reales = []
 for g in ("female", "male"):
@@ -96,16 +112,17 @@ R.shuffle(reales)
 for j, (a, t, x) in enumerate(reales): pon(f"r{j:03d}", "reales", "persona-" + "_".join(a.split("_")[:2]), t, x)
 charla = np.concatenate([x for _, _, x in reales[:60]])          # de fondo, como una tele prendida
 LLAMADAS = ["Nexa.", "Oye, Nexa.", "Hola, Nexa.", "Nexa, pon una alarma a las seis.", "Oiga, Nexa, ¿qué tengo hoy?", "Nexa, llama a mi mamá.", "Ey, Nexa.", "Nexa, por favor, sube el volumen."]
-q = 0; oidas = NUEVAS + [k for k in ES if "claude" in k or "daniela" in k]
+q = 0; oidas = NUEVAS + YA
 for t in LLAMADAS:
-    for k in oidas:
-        for c in ("limpio", "tele", "lejos"):
+    for c in ("limpio", "tele", "lejos"):
+        for z in range(6):
+            k = oidas[(q + LLAMADAS.index(t)) % len(oidas)]
             tono = TONOS[q % 3]; f = os.path.join(T, "n.pcm"); habla(k, tono, t, f); x = nivela(lee(f)); q += 1
             x = np.concatenate([x, np.zeros(0, np.float32)])
             if c == "tele": a = R.randrange(len(charla) - len(x) - 40000); b = charla[a:a + len(x) + 24000].copy(); b *= 10 ** (-14 / 20); b[24000:24000 + len(x)] += x; x = b
             if c == "lejos":
                 h = np.zeros(4800, np.float32); h[0] = 1; g = np.random.default_rng(q).standard_normal(4800).astype(np.float32); h += g * np.exp(-np.arange(4800) / 900) * 0.05; x = np.convolve(x, h)[:len(x)] * 0.22
-            pon(f"n{q:03d}", "llamadas-" + c, k + tono[0], t, x)
+            pon(f"n{q:03d}", "llamadas-" + c, k.replace("vits-", "") + tono[0], t, x)
 with open(os.path.join(S, "lista.tsv"), "w", encoding="utf-8") as o: csv.writer(o, delimiter="\t", lineterminator="\n").writerows(lista)
 # ¿Lo que suena es lo que dice? Otro modelo de voz a texto lo escribe, para no culpar a la app de un audio malo
 try:
