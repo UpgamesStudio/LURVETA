@@ -23,9 +23,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        caso: [reabre, sinmanos, llamada, oye]
+        caso: [oye]
         app: [prueba, publica]
-        include: [{ caso: dos, app: las-dos }]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - id: c
