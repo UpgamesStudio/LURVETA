@@ -74,6 +74,8 @@ final class OidoPropio implements Runnable {
         return h.contains("ranchu") || h.contains("goldfish") || f.startsWith("generic") || f.contains("emulator") || f.contains("sdk_gphone");
     }
 
+    static boolean micDeEmulador(Context c) { try { return android.provider.Settings.Global.getInt(c.getContentResolver(), "nexa_prueba_microfono", 0) == 1; } catch (Exception e) { return false; } }
+
     boolean vivo() { return !parado && hilo != null && hilo.isAlive() && SystemClock.uptimeMillis() - latido < 20000; }
     boolean sordo() { return prueba ? pruebaSordo : sordo; }
     String porQue() { return prueba && pruebaSordo ? "prueba: solo llegan ceros" : porQue; }

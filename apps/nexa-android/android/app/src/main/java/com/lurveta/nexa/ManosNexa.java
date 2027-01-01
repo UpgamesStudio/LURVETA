@@ -409,7 +409,7 @@ public class ManosNexa extends AccessibilityService {
     }
 
     /** ¿Este teléfono escucha «nexa» con el oído propio (el detector dentro de la APK)? */
-    boolean usaOidoPropio() { return OidoPropio.hay(this) && (OidoPropio.prueba || OidoPropio.pruebaMicReal || !OidoPropio.emulador()); }
+    boolean usaOidoPropio() { return OidoPropio.hay(this) && (OidoPropio.prueba || OidoPropio.pruebaMicReal || !OidoPropio.emulador() || OidoPropio.micDeEmulador(this)); }
 
     /** ¿Alguien está oyendo «nexa» de verdad ahora? (para «Probar sin llamar»; el interruptor muestra el ajuste) */
     boolean oyendoNexa() {
