@@ -60,3 +60,4 @@
 .probador s:nth-child(1){background:#2338F2}.probador s:nth-child(2){background:#6A22E8}.probador s:nth-child(3){background:#C6F12D}.probador::before{content:'';position:absolute;inset:0 0 0 -1.6rem}
 @media(max-width:63.99rem){.probador.lejos{width:1.35rem;background:#0b090a99}.probador.lejos span{display:none}}
 .cartel{position:fixed;left:50%;top:28%;z-index:30;translate:-50% 0;padding:1rem 1.8rem;border-radius:.5rem;background:#0b090ae6;color:#F7F1E8;text-align:center;font:400 2.4rem/1.05 Instrumento,Georgia,serif;pointer-events:none;opacity:0;transition:opacity .3s}.cartel.ve{opacity:1}
+@media(max-width:23.5rem){.sala .tres{grid-template-columns:1fr 1.56fr}.tres .cerrada .letra{left:.8rem}}
