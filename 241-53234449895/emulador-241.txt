@@ -1,0 +1,394 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 02:30 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGn9n/knnZ8GPLUiqMLfP/FLplk2FaLsxzVlvefB1A0vnhZwd+6Z4OoaYWX89oNug6vZgygE4VrcxsCNob9/LVJVy6Kt6mlOhR0IbvauL4o4E5SaQZQolWOH+Zxrik+PxlgzfqecrZW8nXdtrOSkr1iPrnqTNKTez/glamrUk03xin2FUqP9qW7nG/gR+QMgYdspjF1n52s7acCImOmc0koCF3sS6Tu/f1DfMuGtYs1LtqoVvT4TdpSM5stuqa1sGfAyZzaWBWKcF26WM8oDnoWrZaTa7yz6oQI7zlw2N+EAhH/FZjoJhh/dZ6FXTVpGfR8Y14eCGUXfe4YaP32TXL2GLXbPzK8RiVDKeyUhstFktpOtyYl/8anm0t9utUC9ATccCULpVG5inhzG/UIhp+BiuQRgJJta6Oy3kNWhmbq5gAD6DVCMDK0dvcO88GjIZ5FpHYN27CkGC7liWV16xCDO6j4g6aEofbY+m0TObQv7lYpxxZg7RoSnazdOcjOnKvNutCHLgnHB7ZvrPzJ4kM1uZC0Ej+2vU5LaFJHwIk8QMf9R1YIrLwEZLFNvZriY9GhmpEI8MpLYp3n0xISPv7iX/mQzY6DuwE1EbfH9JWcvpoDJx6gzl8XCfJZCbx0Xj9G13LjYsgxjIdLbFW3R+7Dyj5Qu9AtKrAdqKACWAbXvD9R2BwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f270ea01000 as it is in the protected range from 0x7f266ea00000 to 0x7f270ec00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 26883 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.google.android.inputmethod.latin][com.android.systemui][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.as][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ k1 850 letras «» contando, después «»
+k1 cuenta: 850 letras «» contando, después «» · esperado 1 · aviso de 915 letras · muy largo 0 · partido 0 · preguntó 0 · salió 1
+  01-02 02:33:31.754 panel: pedido aceptado
+  01-02 02:33:32.434 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:33:33.178 panel: hoja «antes de enviar»
+  01-02 02:33:33.352 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:33:40.260 panel: escuchando (una respuesta)
+  01-02 02:33:43.429 mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  01-02 02:33:48.248 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 02:33:49.070 mensajes: enviado y comprobado (1 de 1)
+  01-02 02:33:49.173 mensajes: vuelvo al inicio
+  01-02 02:33:49.173 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»
+  01-02 02:33:49.174 fin ok=true codigo= pasos=1
+  01-02 02:33:49.792 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»»
+  01-02 02:33:56.299 panel: pregunta si necesita algo más
+  01-02 02:33:56.309 panel: dice «¿Necesitas algo más?»
+  01-02 02:34:00.122 conversación: abierta, escucho sin «nexa»
+  01-02 02:34:00.125 panel: escuchando (conversación abierta)
+  01-02 02:34:00.175 panel: tono de escucha
+@@ fin k1
+@@ k2 850 letras «espera» contando, después «»
+k2 cuenta: 850 letras «espera» contando, después «» · esperado 0 · aviso de 915 letras · muy largo 0 · partido 0 · preguntó 0 · salió 0
+  01-02 02:34:11.408 panel: pedido aceptado
+  01-02 02:34:11.868 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:34:12.281 panel: hoja «antes de enviar»
+  01-02 02:34:12.426 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:34:19.017 panel: escuchando (una respuesta)
+  01-02 02:34:20.222 mensajes: la persona detuvo el envío
+  01-02 02:34:20.223 paso: Listo, no lo envié.
+  01-02 02:34:20.223 fin ok=true codigo= pasos=1
+  01-02 02:34:20.523 panel: dice «Listo, no lo envié.»
+  01-02 02:34:24.213 panel: pregunta si necesita algo más
+  01-02 02:34:24.217 panel: dice «¿Necesitas algo más?»
+  01-02 02:34:28.029 conversación: abierta, escucho sin «nexa»
+  01-02 02:34:28.029 panel: escuchando (conversación abierta)
+  01-02 02:34:28.031 panel: tono de escucha
+  01-02 02:34:36.170 conversación: cerrada por silencio
+  01-02 02:34:36.170 panel: tono de fin
+@@ fin k2
+@@ k3 850 letras «no» leyendo, después «»
+k3 cuenta: 850 letras «no» leyendo, después «» · esperado 0 · aviso de 915 letras · muy largo 0 · partido 0 · preguntó 0 · salió 0
+  01-02 02:34:49.149 panel: pedido aceptado
+  01-02 02:34:49.366 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:34:49.867 panel: hoja «antes de enviar»
+  01-02 02:34:50.043 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:34:53.299 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:34:53.300 panel: botón tocado
+  01-02 02:34:53.301 mensajes: la persona detuvo el envío
+  01-02 02:34:53.301 paso: Listo, no lo envié.
+  01-02 02:34:53.301 fin ok=true codigo= pasos=1
+  01-02 02:34:53.395 panel: dice «Listo, no lo envié.»
+  01-02 02:34:57.005 panel: pregunta si necesita algo más
+  01-02 02:34:57.010 panel: dice «¿Necesitas algo más?»
+  01-02 02:35:00.725 conversación: abierta, escucho sin «nexa»
+  01-02 02:35:00.726 panel: escuchando (conversación abierta)
+  01-02 02:35:00.727 panel: tono de escucha
+  01-02 02:35:08.825 conversación: cerrada por silencio
+  01-02 02:35:08.825 panel: tono de fin
+@@ fin k3
+@@ k4 850 letras «cancela» leyendo, después «»
+k4 cuenta: 850 letras «cancela» leyendo, después «» · esperado 0 · aviso de 915 letras · muy largo 0 · partido 0 · preguntó 0 · salió 0
+  01-02 02:35:21.720 panel: pedido aceptado
+  01-02 02:35:21.952 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:35:22.194 panel: hoja «antes de enviar»
+  01-02 02:35:22.321 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:35:26.136 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:35:26.137 panel: botón tocado
+  01-02 02:35:26.138 mensajes: la persona detuvo el envío
+  01-02 02:35:26.138 paso: Listo, no lo envié.
+  01-02 02:35:26.139 fin ok=true codigo= pasos=1
+  01-02 02:35:26.242 panel: dice «Listo, no lo envié.»
+  01-02 02:35:29.871 panel: pregunta si necesita algo más
+  01-02 02:35:29.878 panel: dice «¿Necesitas algo más?»
+  01-02 02:35:33.583 conversación: abierta, escucho sin «nexa»
+  01-02 02:35:33.584 panel: escuchando (conversación abierta)
+  01-02 02:35:33.593 panel: tono de escucha
+  01-02 02:35:41.701 conversación: cerrada por silencio
+  01-02 02:35:41.701 panel: tono de fin
+@@ fin k4
+@@ k5 872 letras «» contando, después «»
+k5 cuenta: 872 letras «» contando, después «» · esperado 1 · aviso de 943 letras · muy largo 0 · partido 0 · preguntó 0 · salió 1
+  01-02 02:35:54.453 panel: pedido aceptado
+  01-02 02:35:54.774 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:35:55.097 panel: hoja «antes de enviar»
+  01-02 02:35:55.242 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:36:01.866 panel: escuchando (una respuesta)
+  01-02 02:36:05.122 mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  01-02 02:36:08.782 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 02:36:09.206 mensajes: enviado y comprobado (1 de 1)
+  01-02 02:36:09.208 mensajes: vuelvo al inicio
+  01-02 02:36:09.208 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»
+  01-02 02:36:09.209 fin ok=true codigo= pasos=1
+  01-02 02:36:09.587 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»»
+  01-02 02:36:16.091 panel: pregunta si necesita algo más
+  01-02 02:36:16.103 panel: dice «¿Necesitas algo más?»
+  01-02 02:36:19.882 conversación: abierta, escucho sin «nexa»
+  01-02 02:36:19.883 panel: escuchando (conversación abierta)
+  01-02 02:36:19.886 panel: tono de escucha
+@@ fin k5
+@@ k6 890 letras «» preguntando, después «»
+k6 cuenta: 890 letras «» preguntando, después «» · esperado 0 · aviso de 427 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+  01-02 02:36:30.983 panel: pedido aceptado
+  01-02 02:36:31.269 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:36:31.332 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:36:31.652 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:36:38.270 mensajes: sin silencio claro, el envío espera un sí
+  01-02 02:36:38.270 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:36:38.271 fin ok=true codigo= pasos=1
+  01-02 02:36:38.349 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:36:44.255 panel: escuchando
+  01-02 02:36:44.263 panel: tono de escucha
+@@ fin k6
+@@ k7 940 letras «» preguntando, después «»
+k7 cuenta: 940 letras «» preguntando, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+  01-02 02:37:31.140 panel: pedido aceptado
+  01-02 02:37:31.279 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:37:31.412 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:37:31.869 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:37:38.485 mensajes: sin silencio claro, el envío espera un sí
+  01-02 02:37:38.487 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:37:38.487 fin ok=true codigo= pasos=1
+  01-02 02:37:38.597 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:37:44.504 panel: escuchando
+  01-02 02:37:44.506 panel: tono de escucha
+@@ fin k7
+@@ k8 940 letras «no» preguntando, después «»
+k8 cuenta: 940 letras «no» preguntando, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+  01-02 02:38:31.076 panel: pedido aceptado
+  01-02 02:38:31.257 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:38:31.287 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:38:31.575 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:38:38.185 mensajes: sin silencio claro, el envío espera un sí
+  01-02 02:38:38.186 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:38:38.186 fin ok=true codigo= pasos=1
+  01-02 02:38:38.244 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:38:44.071 panel: escuchando
+  01-02 02:38:44.076 panel: tono de escucha
+  01-02 02:38:45.183 panel: tono de fin
+  01-02 02:38:45.345 panel: pedido aceptado
+  01-02 02:38:45.345 paso: Listo, no envío nada
+  01-02 02:38:45.345 fin ok=true codigo= pasos=1
+  01-02 02:38:45.415 panel: dice «Listo, no envío nada.»
+  01-02 02:38:49.218 conversación: abierta, escucho sin «nexa»
+  01-02 02:38:49.218 panel: escuchando (conversación abierta)
+  01-02 02:38:49.223 panel: tono de escucha
+  01-02 02:38:57.342 conversación: cerrada por silencio
+  01-02 02:38:57.342 panel: tono de fin
+@@ fin k8
+@@ k9 940 letras «sí» preguntando, después «»
+k9 cuenta: 940 letras «sí» preguntando, después «» · esperado 1 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 1
+  01-02 02:39:13.471 panel: pedido aceptado
+  01-02 02:39:13.633 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:39:13.642 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:39:14.044 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:39:20.676 mensajes: sin silencio claro, el envío espera un sí
+  01-02 02:39:20.677 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:39:20.677 fin ok=true codigo= pasos=1
+  01-02 02:39:20.850 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:39:26.710 panel: escuchando
+  01-02 02:39:26.712 panel: tono de escucha
+  01-02 02:39:27.641 panel: tono de fin
+  01-02 02:39:27.749 panel: pedido aceptado
+  01-02 02:39:27.975 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:39:28.089 mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  01-02 02:39:31.535 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 02:39:32.410 mensajes: enviado y comprobado (1 de 1)
+  01-02 02:39:32.415 mensajes: vuelvo al inicio
+  01-02 02:39:32.415 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»
+  01-02 02:39:32.416 fin ok=true codigo= pasos=1
+  01-02 02:39:32.807 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»»
+  01-02 02:39:39.298 panel: pregunta si necesita algo más
+  01-02 02:39:39.316 panel: dice «¿Necesitas algo más?»
+  01-02 02:39:43.037 conversación: abierta, escucho sin «nexa»
+  01-02 02:39:43.038 panel: escuchando (conversación abierta)
+  01-02 02:39:43.041 panel: tono de escucha
+@@ fin k9
+@@ k10 940 letras «mándalo ya» leyendo, después «»
+k10 cuenta: 940 letras «mándalo ya» leyendo, después «» · esperado 1 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 0 · salió 1
+  01-02 02:39:56.866 panel: pedido aceptado
+  01-02 02:39:57.025 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:39:57.080 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:39:57.508 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:40:01.388 panel: lo dijo encima del aviso, cuenta desde ya
+  01-02 02:40:01.388 panel: botón tocado
+  01-02 02:40:01.390 mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  01-02 02:40:05.271 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 02:40:05.708 mensajes: enviado y comprobado (1 de 1)
+  01-02 02:40:05.711 mensajes: vuelvo al inicio
+  01-02 02:40:05.711 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»
+  01-02 02:40:05.712 fin ok=true codigo= pasos=1
+  01-02 02:40:05.818 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»»
+  01-02 02:40:12.384 panel: pregunta si necesita algo más
+  01-02 02:40:12.404 panel: dice «¿Necesitas algo más?»
+  01-02 02:40:16.239 conversación: abierta, escucho sin «nexa»
+  01-02 02:40:16.240 panel: escuchando (conversación abierta)
+  01-02 02:40:16.242 panel: tono de escucha
+  01-02 02:40:24.379 conversación: cerrada por silencio
+  01-02 02:40:24.379 panel: tono de fin
+@@ fin k10
+@@ k11 940 letras «espera» leyendo, después «»
+k11 cuenta: 940 letras «espera» leyendo, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 0 · salió 0
+  01-02 02:40:30.637 panel: pedido aceptado
+  01-02 02:40:30.712 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:40:30.725 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:40:31.149 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:40:35.346 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:40:35.347 panel: botón tocado
+  01-02 02:40:35.349 mensajes: la persona detuvo el envío
+  01-02 02:40:35.349 paso: Listo, no lo envié.
+  01-02 02:40:35.349 fin ok=true codigo= pasos=1
+  01-02 02:40:35.385 panel: dice «Listo, no lo envié.»
+  01-02 02:40:39.061 panel: pregunta si necesita algo más
+  01-02 02:40:39.093 panel: dice «¿Necesitas algo más?»
+  01-02 02:40:42.843 conversación: abierta, escucho sin «nexa»
+  01-02 02:40:42.843 panel: escuchando (conversación abierta)
+  01-02 02:40:42.848 panel: tono de escucha
+  01-02 02:40:50.945 conversación: cerrada por silencio
+  01-02 02:40:50.946 panel: tono de fin
+@@ fin k11
+@@ k12 940 letras «gracias» leyendo, después «»
+k12 cuenta: 940 letras «gracias» leyendo, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 0 · salió 0
+  01-02 02:41:03.549 panel: pedido aceptado
+  01-02 02:41:03.668 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:41:03.678 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:41:04.030 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:41:08.106 panel: callada por la persona
+  01-02 02:41:08.107 panel: tono de fin
+@@ fin k12
+@@ k13 1500 letras «» preguntando, después «»
+k13 cuenta: 1500 letras «» preguntando, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+  01-02 02:41:55.419 panel: pedido aceptado
+  01-02 02:41:55.565 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:41:55.709 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:41:55.956 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:42:02.504 mensajes: sin silencio claro, el envío espera un sí
+  01-02 02:42:02.508 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:42:02.509 fin ok=true codigo= pasos=1
+  01-02 02:42:02.594 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:42:08.468 panel: escuchando
+  01-02 02:42:08.474 panel: tono de escucha
+@@ fin k13
+@@ k14 1500 letras «sigue» preguntando, después «no»
+NO LLEGÓ A TIEMPO: 2 × «panel: escuchando»
+k14 cuenta: 1500 letras «sigue» preguntando, después «no» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+  01-02 02:42:55.576 panel: pedido aceptado
+  01-02 02:42:55.824 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:42:56.011 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:42:56.201 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:43:02.780 mensajes: sin silencio claro, el envío espera un sí
+  01-02 02:43:02.781 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:43:02.781 fin ok=true codigo= pasos=1
+  01-02 02:43:02.861 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:43:08.795 panel: escuchando
+  01-02 02:43:08.805 panel: tono de escucha
+  01-02 02:43:10.229 panel: tono de fin
+  01-02 02:43:10.418 panel: pedido aceptado
+  01-02 02:43:11.243 paso: Abriendo Ajustes
+  01-02 02:43:16.874 paso: Entrando a Network & internet
+  01-02 02:43:20.148 paso: Volví atrás
+  01-02 02:43:22.067 paso: Fui al inicio
+  01-02 02:43:23.269 fin ok=true codigo= pasos=4
+  01-02 02:43:23.757 panel: dice «Listo: abrí Ajustes, entré a una sección y volví al inicio.»
+  01-02 02:43:25.129 panel: callada por la persona
+  01-02 02:43:25.130 panel: tono de fin
+@@ fin k14
+@@ k15 1500 letras «espera» preguntando, después «»
+k15 cuenta: 1500 letras «espera» preguntando, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+  01-02 02:43:54.031 panel: pedido aceptado
+  01-02 02:43:54.133 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:43:54.146 mensajes: muy largo para la cuenta atrás, pregunta
+  01-02 02:43:54.537 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:44:01.102 mensajes: sin silencio claro, el envío espera un sí
+  01-02 02:44:01.103 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:44:01.104 fin ok=true codigo= pasos=1
+  01-02 02:44:01.179 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:44:07.101 panel: escuchando
+  01-02 02:44:07.103 panel: tono de escucha
+  01-02 02:44:07.708 panel: tono de fin
+  01-02 02:44:07.871 panel: pedido aceptado
+  01-02 02:44:07.871 paso: Listo, no lo envié
+  01-02 02:44:07.872 fin ok=true codigo= pasos=1
+  01-02 02:44:07.972 panel: dice «Listo, no lo envié.»
+  01-02 02:44:11.680 conversación: abierta, escucho sin «nexa»
+  01-02 02:44:11.681 panel: escuchando (conversación abierta)
+  01-02 02:44:11.686 panel: tono de escucha
+  01-02 02:44:19.851 conversación: cerrada por silencio
+  01-02 02:44:19.851 panel: tono de fin
+@@ fin k15
+@@ k16 430 letras «» contando, después «»
+k16 cuenta: 430 letras «» contando, después «» · esperado 1 · aviso de 503 letras · muy largo 0 · partido 0 · preguntó 0 · salió 1
+  01-02 02:44:35.274 panel: pedido aceptado
+  01-02 02:44:35.360 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:44:35.838 panel: hoja «antes de enviar»
+  01-02 02:44:35.944 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:44:42.448 panel: escuchando (una respuesta)
+  01-02 02:44:45.631 mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  01-02 02:44:49.275 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 02:44:50.211 mensajes: enviado y comprobado (1 de 1)
+  01-02 02:44:50.248 mensajes: vuelvo al inicio
+  01-02 02:44:50.249 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»
+  01-02 02:44:50.249 fin ok=true codigo= pasos=1
+  01-02 02:44:50.811 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»»
+  01-02 02:44:57.315 panel: pregunta si necesita algo más
+  01-02 02:44:57.322 panel: dice «¿Necesitas algo más?»
+  01-02 02:45:01.039 conversación: abierta, escucho sin «nexa»
+  01-02 02:45:01.039 panel: escuchando (conversación abierta)
+  01-02 02:45:01.042 panel: tono de escucha
+@@ fin k16
+@@ k17 420 letras «espera» contando, después «»
+k17 cuenta: 420 letras «espera» contando, después «» · esperado 0 · aviso de 489 letras · muy largo 0 · partido 0 · preguntó 0 · salió 0
+  01-02 02:45:10.603 panel: pedido aceptado
+  01-02 02:45:10.800 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:45:11.307 panel: hoja «antes de enviar»
+  01-02 02:45:11.402 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panade
+  01-02 02:45:17.997 panel: escuchando (una respuesta)
+  01-02 02:45:18.975 mensajes: la persona detuvo el envío
+  01-02 02:45:18.976 paso: Listo, no lo envié.
+  01-02 02:45:18.976 fin ok=true codigo= pasos=1
+  01-02 02:45:19.156 panel: dice «Listo, no lo envié.»
+  01-02 02:45:22.767 panel: pregunta si necesita algo más
+  01-02 02:45:22.788 panel: dice «¿Necesitas algo más?»
+  01-02 02:45:26.576 conversación: abierta, escucho sin «nexa»
+  01-02 02:45:26.596 panel: escuchando (conversación abierta)
+  01-02 02:45:26.602 panel: tono de escucha
+  01-02 02:45:34.709 conversación: cerrada por silencio
+  01-02 02:45:34.709 panel: tono de fin
+@@ fin k17
+--- FIN DEL 241 ---
+CIERRES de más: 0
+=== CAÍDAS DE NEXA EN ESTE TRAMO ===

@@ -1,0 +1,38 @@
+✓ k1 850 letras «» contando, después «»
+✓ k2 850 letras «espera» contando, después «»
+✓ k3 850 letras «no» leyendo, después «»
+✓ k4 850 letras «cancela» leyendo, después «»
+✓ k5 872 letras «» contando, después «»
+✓ k6 890 letras «» preguntando, después «»
+✓ k7 940 letras «» preguntando, después «»
+✓ k8 940 letras «no» preguntando, después «»
+✓ k9 940 letras «sí» preguntando, después «»
+✓ k10 940 letras «mándalo ya» leyendo, después «»
+✓ k11 940 letras «espera» leyendo, después «»
+✓ k12 940 letras «gracias» leyendo, después «»
+✓ k13 1500 letras «» preguntando, después «»
+✓ k14 1500 letras «sigue» preguntando, después «no»
+✓ k15 1500 letras «espera» preguntando, después «»
+✓ k16 430 letras «» contando, después «»
+✓ k17 420 letras «espera» contando, después «»
+✓ se probaron las 17
+✓ Nexa no se reinició sola
+k1 cuenta: 850 letras «» contando, después «» · esperado 1 · aviso de 915 letras · muy largo 0 · partido 0 · preguntó 0 · salió 1
+k2 cuenta: 850 letras «espera» contando, después «» · esperado 0 · aviso de 915 letras · muy largo 0 · partido 0 · preguntó 0 · salió 0
+k3 cuenta: 850 letras «no» leyendo, después «» · esperado 0 · aviso de 915 letras · muy largo 0 · partido 0 · preguntó 0 · salió 0
+k4 cuenta: 850 letras «cancela» leyendo, después «» · esperado 0 · aviso de 915 letras · muy largo 0 · partido 0 · preguntó 0 · salió 0
+k5 cuenta: 872 letras «» contando, después «» · esperado 1 · aviso de 943 letras · muy largo 0 · partido 0 · preguntó 0 · salió 1
+k6 cuenta: 890 letras «» preguntando, después «» · esperado 0 · aviso de 427 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+k7 cuenta: 940 letras «» preguntando, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+k8 cuenta: 940 letras «no» preguntando, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+k9 cuenta: 940 letras «sí» preguntando, después «» · esperado 1 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 1
+k10 cuenta: 940 letras «mándalo ya» leyendo, después «» · esperado 1 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 0 · salió 1
+k11 cuenta: 940 letras «espera» leyendo, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 0 · salió 0
+k12 cuenta: 940 letras «gracias» leyendo, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 0 · salió 0
+k13 cuenta: 1500 letras «» preguntando, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+k14 cuenta: 1500 letras «sigue» preguntando, después «no» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+k15 cuenta: 1500 letras «espera» preguntando, después «» · esperado 0 · aviso de 431 letras · muy largo 1 · partido 0 · preguntó 2 · salió 0
+k16 cuenta: 430 letras «» contando, después «» · esperado 1 · aviso de 503 letras · muy largo 0 · partido 0 · preguntó 0 · salió 1
+k17 cuenta: 420 letras «espera» contando, después «» · esperado 0 · aviso de 489 letras · muy largo 0 · partido 0 · preguntó 0 · salió 0
+CIERRES de más: 0
+TRAMO 241: 19 bien · 0 mal
