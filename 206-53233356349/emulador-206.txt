@@ -1,0 +1,192 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 02:14 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAANXobHiD7066yEtMQvutBvq72ciRnTsoa2oe6raqKS9uisGQ4dnX9q9f0ppf4Dhs8lyxpassqh9xoRWVSrP0sONGPifChhrVbLDfySf66MngpnHA/nw0WGqi74V6gL+1KJQ4OoExlFyOAEMSny+b9jahqFOMmqI4qxtlgAz4swSOvyhx759MqmWf99RwzkUaBhYPz9nR6IHyA3Qky/gHX5CZ3D7kBDZ1urwTkG8OHmT6DRjUJitfl7b56PGzP26wfP7k3TfhMo9pzDNUtwpU6niOA7REIx3YFLjQdXX1iJT1FbgxykWGtF+HUsf6JfBcWa6UI0jFm7xUln9cqV98bKVEztrUCE2LdXnWaIKcv3zI7iZSAx6d2KiuLl7WC6Qsx3X/laXtAVD5aCM6E+5NUb1OU499KUzemokCNcwoM4441VF1xu2eQo0liFaXZykpVrve0db3E9sfB64D6/KXXG6dR5Ta63YZny9YBIHvqTuZGmdLrq/M5MQX6zTM6S8lBSm8jAwcDIMcj12aPVw1LlmBhmvs58me2f6X7Fzs+Vyt1MkHOBGFZ6evpmrY9lpi9gdro78lwK/OmvIXuD2l3Vio+Z0hslvTXUlsA9r1eb3G3BN+q7VVrTmJrRofA3lYM9sbnRsmthrvzcz61kTZNfxTW4PWn8CFoyagFcRLaM7cHQtEugEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f65cb001000 as it is in the protected range from 0x7f652b000000 to 0x7f65cb200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39794 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.google.android.inputmethod.latin][com.lurveta.nexa][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.googlequicksearchbox][com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.android.systemui]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== UN MENSAJE LARGO QUE VA A SALIR ===
+@@ l1 mensaje largo, «sigue», «espera»
+l1 tras lo primero: enviados 0
+l1 cuenta: enviados 0, dijo el resto 1, no lo envió 2
+  01-02 02:17:12.516 panel: pedido aceptado
+  01-02 02:17:15.001 panel: hoja «antes de enviar»
+  01-02 02:17:15.274 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:17:22.356 panel: escuchando (una respuesta)
+  01-02 02:17:25.249 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:17:25.250 fin ok=true codigo= pasos=1
+  01-02 02:17:25.718 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:17:31.399 panel: escuchando
+  01-02 02:17:31.416 panel: tono de escucha
+  01-02 02:17:34.108 panel: tono de fin
+  01-02 02:17:34.619 paso: Listo, no lo envié
+  01-02 02:17:34.620 fin ok=true codigo= pasos=1
+  01-02 02:17:34.620 panel: pedido aceptado
+  01-02 02:17:34.935 panel: dice «Listo, no lo envié.»
+  01-02 02:17:39.087 conversación: abierta, escucho sin «nexa»
+  01-02 02:17:39.089 panel: escuchando (conversación abierta)
+  01-02 02:17:39.102 panel: tono de escucha
+  01-02 02:17:47.450 conversación: cerrada por silencio
+  01-02 02:17:47.458 panel: tono de fin
+@@ fin l1
+@@ l2 mensaje largo, «sigue», «»
+l2 tras lo primero: enviados 0
+l2 cuenta: enviados 0, dijo el resto 1, no lo envió 1
+  01-02 02:17:58.479 panel: pedido aceptado
+  01-02 02:18:00.416 panel: hoja «antes de enviar»
+  01-02 02:18:00.757 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:18:07.582 panel: escuchando (una respuesta)
+  01-02 02:18:09.563 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:18:09.563 fin ok=true codigo= pasos=1
+  01-02 02:18:09.918 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:18:15.981 panel: escuchando
+  01-02 02:18:15.983 panel: tono de escucha
+@@ fin l2
+@@ l3 mensaje largo, «el resto», «cancela»
+l3 tras lo primero: enviados 0
+l3 cuenta: enviados 0, dijo el resto 1, no lo envió 1
+  01-02 02:18:34.829 panel: pedido aceptado
+  01-02 02:18:37.145 panel: hoja «antes de enviar»
+  01-02 02:18:37.391 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:18:44.011 panel: escuchando (una respuesta)
+  01-02 02:18:46.856 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:18:46.856 fin ok=true codigo= pasos=1
+  01-02 02:18:47.199 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:18:53.231 panel: escuchando
+  01-02 02:18:53.243 panel: tono de escucha
+  01-02 02:18:54.421 panel: callada por la persona
+  01-02 02:18:54.422 panel: tono de fin
+@@ fin l3
+@@ l4 mensaje largo, «espera», «»
+l4 tras lo primero: enviados 0
+l4 cuenta: enviados 0, dijo el resto 1, no lo envió 1
+  01-02 02:19:15.226 panel: pedido aceptado
+  01-02 02:19:17.076 panel: hoja «antes de enviar»
+  01-02 02:19:17.263 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:19:24.005 panel: escuchando (una respuesta)
+  01-02 02:19:26.021 paso: Listo, no lo envié.
+  01-02 02:19:26.021 fin ok=true codigo= pasos=1
+  01-02 02:19:26.480 panel: dice «Listo, no lo envié.»
+  01-02 02:19:30.232 panel: pregunta si necesita algo más
+  01-02 02:19:30.248 panel: dice «¿Necesitas algo más?»
+  01-02 02:19:34.102 conversación: abierta, escucho sin «nexa»
+  01-02 02:19:34.103 panel: escuchando (conversación abierta)
+  01-02 02:19:34.109 panel: tono de escucha
+@@ fin l4
+@@ l5 mensaje largo, «», «»
+l5 tras lo primero: enviados 0
+l5 cuenta: enviados 1, dijo el resto 1, no lo envió 0
+  01-02 02:19:48.767 panel: pedido aceptado
+  01-02 02:19:50.940 panel: hoja «antes de enviar»
+  01-02 02:19:51.154 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:19:57.762 panel: escuchando (una respuesta)
+  01-02 02:20:08.303 prueba: WAFALSO ENVIADO mensaje a Nati: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal»
+  01-02 02:20:10.073 paso: Le envié a Nati por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de lo…»
+  01-02 02:20:10.074 fin ok=true codigo= pasos=1
+  01-02 02:20:11.029 panel: dice «Le envié a Nati por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de lo…»»
+@@ fin l5
+=== CINCO PERSONAS ESCRIBIERON ===
+@@ v1
+NO LLEGÓ A TIEMPO: 3 × «panel: dice «»
+v1 cuenta: partido 1, siguió 1, después del sí dijo: dice «Luis Peña, por Business, escribió: «Buenas tardes, hace domicilios a Soacha?». Le dije que te dejaba el mensaje. R
+  01-02 02:20:52.122 panel: pedido aceptado
+  01-02 02:20:52.161 contesto: apagado; hablé con 6 personas
+  01-02 02:20:52.165 contesto: te cuento con quién hablé (6)
+  01-02 02:20:52.407 panel: página «mientras no estabas»
+  01-02 02:20:52.437 panel: dice «Mientras no estabas, hablé con 6 personas. Carlos Ruiz, por Business, escribió: «Hola, cuánto vale el reloj azul?». Le dije que te dejaba el mensaje. Marta Leal, por Business, escribió: «Buenas, todavía tiene la bicicleta roja?». Le dije que te dejaba el mensaje. Andrea Mora, por Business, escribió: «Hola, me guarda dos cajas para el sábado?». Le dije que te dejaba el mensaje. Di «sigue» para oír el resto.»
+  01-02 02:20:58.788 panel: escuchando (una respuesta)
+  01-02 02:20:58.790 panel: tono de escucha
+  01-02 02:20:59.336 panel: sigue con lo que faltaba de la pregunta
+  01-02 02:20:59.362 panel: dice «Luis Peña, por Business, escribió: «Buenas tardes, hace domicilios a Soacha?». Le dije que te dejaba el mensaje. Rosa Díaz, por Business, escribió: «Hola, qué horario tienen los domingos?». Le dije que te dejaba el mensaje. @laura, por Lurveta: quiere publicar su juego y tiene una duda. No le prometí nada. ¿Te leo los chats?»
+  01-02 02:21:05.713 panel: escuchando (una respuesta)
+  01-02 02:21:05.715 panel: tono de escucha
+  01-02 02:21:06.197 panel: tono de fin
+  01-02 02:21:06.202 paso: 
+  01-02 02:21:06.202 fin ok=true codigo= pasos=1
+  01-02 02:21:06.264 panel: muestra sin decir
+  01-02 02:21:07.922 paso: No tienes mensajes nuevos de WhatsApp.
+  01-02 02:21:07.923 fin ok=true codigo= pasos=1
+@@ fin v1
+@@ v2
+NO LLEGÓ A TIEMPO: 1 × «WAFALSO RESPUESTA a Carlos Ruiz»
+v2 cuenta: partido 1, siguió 1, después del no dijo: dice «¿Necesitas algo más?»
+  01-02 02:22:10.678 panel: pedido aceptado
+  01-02 02:22:10.689 contesto: apagado; hablé con 4 personas
+  01-02 02:22:10.690 contesto: te cuento con quién hablé (4)
+  01-02 02:22:10.705 panel: página «mientras no estabas»
+  01-02 02:22:10.744 panel: dice «Mientras no estabas, hablé con 4 personas. Marta Leal, por Business, escribió: «Buenas, todavía tiene la bicicleta roja?». Le dije que te dejaba el mensaje. Andrea Mora, por Business, escribió: «Hola, me guarda dos cajas para el sábado?». Le dije que te dejaba el mensaje. Luis Peña, por Business, escribió: «Buenas tardes, hace domicilios a Soacha?». Le dije que te dejaba el mensaje. Di «sigue» para oír el resto.»
+  01-02 02:22:17.095 panel: escuchando (una respuesta)
+  01-02 02:22:17.097 panel: tono de escucha
+  01-02 02:22:17.440 panel: sigue con lo que faltaba de la pregunta
+  01-02 02:22:17.447 panel: dice «Rosa Díaz, por Business, escribió: «Hola, qué horario tienen los domingos?». Le dije que te dejaba el mensaje. ¿Te leo los chats?»
+  01-02 02:22:23.798 panel: escuchando (una respuesta)
+  01-02 02:22:23.800 panel: tono de escucha
+  01-02 02:22:24.362 panel: tono de fin
+  01-02 02:22:24.364 paso: Listo.
+  01-02 02:22:24.364 fin ok=true codigo= pasos=1
+  01-02 02:22:24.456 panel: dice «Listo.»
+  01-02 02:22:27.193 panel: pregunta si necesita algo más
+  01-02 02:22:27.198 panel: dice «¿Necesitas algo más?»
+  01-02 02:22:31.077 conversación: abierta, escucho sin «nexa»
+  01-02 02:22:31.078 panel: escuchando (conversación abierta)
+  01-02 02:22:31.086 panel: tono de escucha
+@@ fin v2
+--- FIN DEL 206 ---
+CIERRES de más: 0
