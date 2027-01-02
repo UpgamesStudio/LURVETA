@@ -99,7 +99,7 @@ window.Campo = lienzo => {
   }
   l*=1.-via*.2*(1.-uCasa);l+=via*uCasa*.3;l+=via*uFr*.7;c=max(c,smoothstep(.25,.9,via)*uFr*(1.-casa));
   for(int i=0;i<6;i++){vec2 d=m.xy-uD[i].xy;float g=uD[i].z*exp(-dot(d,d)/5200.);l+=g*.5;c=max(c,min(1.,g*1.2));if(uCasa>0.&&t<=0.)em=max(em,g*step(.35,fract(az*3.7)));m.xy+=normalize(d+.01)*g*(3.+uCasa*7.*az);}
-  for(int i=0;i<6;i++){vec2 d=m.xy-uX[i].xy,e=max(abs(d)-uX[i].zw,0.);float f=uW[i]*(1.-smoothstep(2.,34.,length(e)));em*=1.-f;m.xy+=e/(length(e)+1.)*f*16.;}   // la arena esquiva los textos: se abre a su alrededor
+  for(int i=0;i<6;i++){vec2 d=m.xy-uX[i].xy,e=max(abs(d)-uX[i].zw,0.);float q=length(e),f=uW[i]*(1.-smoothstep(0.,58.,q+(fract(az*23.7)-.35)*52.));em*=1.-f;m.xy+=e/(q+1.)*f*18.;}   // la arena esquiva los textos: se abre a su alrededor
   if(em<.01){gl_Position=vec4(3.);gl_PointSize=1.;vC=vec4(0.);vG=0.;return;}
   float tam=uP*(.62+.5*min(l,1.3))*clamp(m.z,.25,3.4)*(.72+.56*fract(az*11.3))*(mota>=em?.8:1.);vG=smoothstep(.72,1.15,l)*.6*(1.-casa);gl_PointSize=max(1.,tam*uK*(1.+vG*2.4));gl_Position=vec4(m.x/uV.x*2.-1.,1.-m.y/uV.y*2.,0.,1.);if(m.z<=0.)gl_Position=vec4(3.);
   vec3 ten=vec3(.60,.40,.27),are=vec3(.90,.71,.52),cla=vec3(1.,.95,.87),nar=vec3(.98,.64,.31),k=mix(ten,are,smoothstep(.1,.45,l));k=mix(k,cla,smoothstep(.9,1.25,l)*.85);k=mix(k,nar,smoothstep(.35,1.,c));k*=.86+.28*fract(az*5.3);
@@ -112,7 +112,7 @@ window.Campo = lienzo => {
   let dpr = 1, dens = 1;   // S: las formas de cada parte { cur, off, esc, gira, sube, onda, z, alfa }
   function mide(nitidez) {
     const w = lienzo.clientWidth, h = lienzo.clientHeight; dpr = Math.min(devicePixelRatio || 1, nitidez); const cw = Math.round(w * dpr), ch = Math.round(h * dpr); if (lienzo.width !== cw || lienzo.height !== ch) { lienzo.width = cw; lienzo.height = ch; }
-    if (w === W && Math.abs(h - H) < 130 && N) return false; W = w; H = h; pc = w >= 1024; paso = pc ? Math.max(7.8, Math.sqrt(w * h / 21000)) : Math.max(4.3, w / 88); cols = Math.ceil(w / paso) + 1; filas = Math.ceil(h / paso) + 1; N = cols * filas; rnd = Float32Array.from({ length: N }, (_, i) => azar(i * 1.37 + 3)); turno = Uint32Array.from({ length: N }, (_, i) => i); for (let i = N - 1; i > 0; i--) { const j = Math.floor(azar(i + .77) * (i + 1)), x = turno[i]; turno[i] = turno[j]; turno[j] = x; } return true;
+    if (w === W && Math.abs(h - H) < 130 && N) return false; W = w; H = h; pc = w >= 1024; paso = pc ? Math.max(7.8, Math.sqrt(w * h / 21000)) : Math.max(4.3, Math.min(w / 88, Math.sqrt(w * h / 15000))); cols = Math.ceil(w / paso) + 1; filas = Math.ceil(h / paso) + 1; N = cols * filas; rnd = Float32Array.from({ length: N }, (_, i) => azar(i * 1.37 + 3)); turno = Uint32Array.from({ length: N }, (_, i) => i); for (let i = N - 1; i > 0; i--) { const j = Math.floor(azar(i + .77) * (i + 1)), x = turno[i]; turno[i] = turno[j]; turno[j] = x; } return true;
   }
   const carga = (b, d) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.STATIC_DRAW); }; let borr = null;
   function sube(b, c) { if (!borr || borr.length !== N * 4) borr = new Float32Array(N * 4); for (let j = 0, d = 0; j < N; j++, d += 4) { const o = turno[j] * 5, ac = c[o + 4]; borr[d] = c[o]; borr[d + 1] = c[o + 1]; borr[d + 2] = c[o + 2]; borr[d + 3] = Math.round(c[o + 3] * 1000) + (ac > .98 ? .49 : ac * .5); } carga(b, borr); }   // luz y acento viajan en un solo número

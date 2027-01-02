@@ -118,7 +118,7 @@
   const marco = i => { const w = ventana.offsetWidth, h = ventana.offsetHeight, m = SALAS[i].m; if (ancho.matches) return { x: ventana.offsetLeft, y: 0, w, h }; const k = acerca(m); return { x: w / 2 - w * k / 2 + parseFloat(m[0]) / 100 * w, y: parseFloat(m[1]) / 100 * h, w: w * k, h: h * k }; };
   const tine = (cual, i) => S.casa && S.casa.cur && C.tinta(cual, i, marco(i), ancho.matches ? rgb(SALAS[i].pared) : null, S.casa.cur);
 
-    let rafaga = null; const sopla = (de, a) => { if (quieto) { tine(0, a); return; } const sigue = a === de + 1; tine(0, de); tine(1, a); rafaga = { t0: performance.now() + (sigue ? 350 : 0), ms: sigue ? 1700 : 1150, k: sigue ? .5 : .9, d: a > de ? 1 : -1, a }; movido = performance.now(); pide(); };
+    let rafaga = null; const sopla = (de, a) => { if (quieto) { tine(0, a); return; } if (rafaga) { rafaga.luego = a; rafaga.fin ??= performance.now() + 200; rafaga.de = de; return; } const sigue = a === de + 1; tine(0, de); tine(1, a); rafaga = { t0: performance.now() + (sigue ? 350 : 0), ms: sigue ? 1700 : 1150, k: sigue ? .5 : .9, d: a > de ? 1 : -1, a }; movido = performance.now(); pide(); };
   async function ir(i) {
     i = (i + SALAS.length) % SALAS.length; if (i === act) return;
     const antes = act, S = SALAS[i]; act = i; clearTimeout(reloj); sopla(antes, i); rCasa.ve(i); textos.forEach(x => { x.classList.remove('ve'); x.inert = true; });
@@ -213,7 +213,7 @@
     if (!activo && !quieto && t - ultC < 31) return pide(); const dt = antes ? lim((t - antes) / 1000, .001, .06) : 1 / 60; if (antes && activo && seguido) vigila(t - antes); seguido = activo; antes = ultC = t; sucio = false; if (C.dens !== nivel[1]) { const d = nivel[1] - C.dens; C.dens = Math.abs(d) < .012 ? nivel[1] : C.dens + Math.sign(d) * .012; }
     const s = sY; deshace(s); if (pedida && t - tLuz > 30) { tLuz = t; pintaLuz(); } let i = 0; while (i < paradas.length - 2 && s > paradas[i + 1][0]) i++; const a = PARTES[i], b = PARTES[i + 1], p = paradas[i], q = paradas[i + 1], m = quieto ? +(s > (p[0] + q[0]) / 2) : lim((s - p[0] - p[1]) / Math.max(1, q[0] - q[1] - p[0] - p[1])), seg = quieto ? 2 : t / 1000 % 3600;
     asegura(a); asegura(b); for (const k of [a, b]) if (S[k].va) C.avanza(k, t);
-    let rf = null; if (rafaga) { const u = (t - rafaga.t0) / rafaga.ms; if (u >= 1) { C.estrena(); rafaga = null; } else if (u > 0) rf = [Math.max(.001, u * (1.6 - .6 * u)), rafaga.k, rafaga.d]; }
+    let rf = null; if (rafaga) { const u = (t - rafaga.t0) / rafaga.ms; const r = rafaga, ap = r.fin ? lim((r.fin - t) / 200) : 1; if (u >= 1 || !ap) { if (u >= 1) C.estrena(); rafaga = null; if (r.luego !== undefined) { sopla(r.a, r.luego); r.luego = undefined; } } else if (u > 0) rf = [Math.max(.001, u * (1.6 - .6 * u)), r.k * ap, r.d]; }
     { const d = nPase - z; if (quieto || Math.abs(d) < .0008 && Math.abs(vz) < .003) { z = nPase; vz = 0; } else for (let k = 0; k < 3; k++) { const h = dt / 3; vz += (26 * (nPase - z) - 10.5 * vz) * h; z += vz * h; } }
     empuje *= Math.exp(-dt * 2.2); if (!agarre) giro += empuje * dt; const vai = Math.sin(seg * .5);
     const gir = (k, g, u) => { const f = S[k], x = suelto[k]; if (x) { const w = 1 - ease(lim((t - x.t0) / x.ms)); if (w <= 0) suelto[k] = null; else { if (x.g === undefined) { const h = (f.gira || 0) - g; x.g = Math.atan2(Math.sin(h), Math.cos(h)); x.u = (f.sube || 0) - u; } g += x.g * w; u += x.u * w; } } f.gira = g; f.sube = u; };   // al cambiar de forma, el giro también pasa de una a otra
