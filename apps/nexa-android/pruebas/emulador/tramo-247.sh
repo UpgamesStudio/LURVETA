@@ -15,12 +15,13 @@ SALIO='WAFALSO ENVIADO'
 hora() { local h=$((10#${1%:*})) m=$((10#${1#*:})) p='de la mañana'; [ $h -ge 12 ] && p='de la tarde'; [ $h -ge 19 ] && p='de la noche'; [ $h = 0 ] && h=12 && p='de la noche'; [ $h -gt 12 ] && h=$((h-12)); [ $m = 0 ] && echo "$h $p" || echo "$h y $m $p"; }
 # ID qué letras 'dicho' cuándo esperado
 g() {
-  limpia; local o; if [ "$2" = rutina ]; then local z; z=$($ADB shell 'echo $(date +%s)' | tr -d '\r'); z=$($ADB shell "date -d @$((z+130)) +%H:%M" | tr -d '\r'); o="nexa todos los días a las $(hora $z) escríbele a Nati"; else o="nexa en un minuto escríbele a Nati"; fi
-  echo "@@ $1 $2 $3 letras «$4» $5"; decir "$o $(corta $3)" 1; espera_n 'panel: dice «' 1 25; R | grep 'panel: dice' | tail -1 | grep -o 'dice «.*' | cut -c1-200; espera_n 'panel: escuchando' 1 24; gancho "--es oido 'sí'" 3; gancho "--es oido 'gracias'" 1
-  espera_n 'programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo' 1 150; $ADB logcat -c || true; case $5 in leyendo) sleep 2.5;; *) espera_n 'panel: escuchando' 1 24;; esac
+  limpia; local o; if [ "$2" = rutina ]; then local z; z=$($ADB shell 'echo $(date +%s)' | tr -d '\r'); z=$($ADB shell "date -d @$((z+175)) +%H:%M" | tr -d '\r'); o="nexa todos los días a las $(hora $z) escríbele a Nati"; else o="nexa en un minuto escríbele a Nati"; fi
+  echo "@@ $1 $2 $3 letras «$4» $5"; decir "$o $(corta $3)" 1; espera_n 'panel: dice «' 1 25; R | grep 'panel: dice' | tail -1 | grep -o 'dice «.*' | cut -c1-200; espera_n 'panel: escuchando' 1 24; gancho "--es oido 'sí'" 1
+  if [ "$2" = rutina ]; then espera_n 'panel: sigue con lo que faltaba' 1 4 && R | grep -q 'sigue con lo que faltaba' && { espera_n 'panel: escuchando' 2 16; gancho "--es oido 'sí'" 1; }; espera_n 'dice «Listo, la guardé' 1 12; echo "$1 guardada: $(hay 'dice «Listo, la guardé') · $(R | grep -o 'automáticas: .*' | tail -1) · ahora $($ADB shell date +%H:%M:%S | tr -d '\r')"; fi; gancho "--es oido 'gracias'" 1
+  espera_n 'programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo' 1 240; $ADB logcat -c || true; case $5 in leyendo) sleep 2.5;; *) espera_n 'panel: escuchando' 1 24;; esac
   [ -n "$4" ] && gancho "--es oido '$4'" 1; sleep ${7:-26}; echo "$1 cuenta: $2 de $3 letras «$4» $5 · esperado $6 · partido $(hay 'Di «sigue»') · preguntó $(hay '¿Lo envío?') · salió $(hay "$SALIO")"; detalle "$1"
 }
-g g1 rutina 420 espera contando 0; g g2 rutina 420 no leyendo 0; g g3 rutina 420 '' contando 1; g g4 rutina 1300 '' contando 1; g g5 rutina 1300 cancela leyendo 0; g g6 rutina 120 espera contando 0
+g g1 rutina 420 espera contando 0; gancho '--es auto_borrar 1' 1; g g2 rutina 420 no leyendo 0; gancho '--es auto_borrar 1' 1; g g3 rutina 420 '' contando 1; gancho '--es auto_borrar 1' 1; g g4 rutina 1300 '' contando 1; gancho '--es auto_borrar 1' 1; g g5 rutina 1300 cancela leyendo 0; gancho '--es auto_borrar 1' 1
 gancho "--es oido 'nexa borra todas mis rutinas'" 2
 echo "--- FIN DEL 247 ---"
 $ADB shell dumpsys activity exit-info $QUIEN | grep -E "reason=" | sed "s/^ */CIERRE /" | cut -c1-260 | head -40; echo "CIERRES de más: $($ADB shell dumpsys activity exit-info $QUIEN | grep "process=$QUIEN reason=" | grep -vcE "USER REQUESTED|PACKAGE UPDATED")"
