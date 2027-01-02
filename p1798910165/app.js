@@ -202,11 +202,11 @@
   let ultima = 'casa', pedido = 0, antes = 0, ultC = 0, seguido = false, movido = 0; const pide = () => { pedido ||= requestAnimationFrame(late); };
   addEventListener('scroll', () => { sY = scrollY; movido = performance.now(); pedida = 1; pide(); }, { passive: true }); let anchoV = innerWidth; addEventListener('resize', () => { if (innerWidth === anchoV && lienzo.clientHeight === vh) return; anchoV = innerWidth; plano(); });   // esconder la barra del navegador no mueve nada
   let nivel = [NIT, 1]; new ResizeObserver(plano).observe($('#contenido'));
-  // Si el celular se esfuerza, la arena baja su detalle poco a poco: primero nitidez, después cantidad. Si eso no ayuda, es que el freno no es ella y vuelve como estaba
-  const NIVEL = [[NIT, 1], [Math.max(1, NIT * .8), 1], [Math.max(1, NIT * .65), .85], [1, .7], [1, .5]], marcas = new Float32Array(45); let nv = 0, nm = 0, previo = 0, firme = false;
+  // Si el celular se esfuerza, la arena baja su detalle poco a poco: primero nitidez, después cantidad. Si va clavado en treinta, es el ahorro de batería: bajarla no ayuda y se queda entera
+  const NIVEL = [[NIT, 1], [Math.max(1, NIT * .8), 1], [Math.max(1, NIT * .65), .85], [1, .7], [1, .5]], marcas = new Float32Array(45); let nv = 0, nm = 0, firme = false;
   function calidad(i) { nv = i; nivel = NIVEL[i]; C.mide(nivel[0]); }
   function vigila(d) {
-    if (FIJO || firme || d > 250 || performance.now() < 2500) return; marcas[nm++] = d; if (nm < 45) return; nm = 0; const q = marcas.slice().sort()[33]; if (q < 21) return; if (nv > 1 && q > previo * .93) { firme = true; return calidad(0); } if (!nv) previo = q; if (nv < NIVEL.length - 1) calidad(nv + 1);
+    if (FIJO || firme || d > 250 || performance.now() < 2500) return; marcas[nm++] = d; if (nm < 45) return; nm = 0; const o = marcas.slice().sort(), q = o[33]; if (q < 21) return; if (o[22] > 32 && o[22] < 35 && q - o[11] < 2.5) { firme = true; return calidad(0); } if (nv < NIVEL.length - 1) calidad(nv + 1); else firme = true;
   }
   function late(t) {
     pedido = 0; if (document.hidden) { antes = 0; return; } const activo = sucio || abierta0 || rafaga || viva || agarre || t - movido < 400 || Math.abs(nPase - z) > .001 || PARTES.some(k => S[k] && S[k].va);
