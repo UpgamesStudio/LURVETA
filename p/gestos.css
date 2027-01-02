@@ -23,13 +23,13 @@
 .bt .tx{font:400 2.3rem/1.06 Instrumento,Georgia,serif;letter-spacing:-.008em}
 .bt .det,.pide{font:500 1rem/1.3 Outfit,sans-serif!important;margin:0!important;opacity:1;letter-spacing:0;transition:opacity .22s .12s}
 .fin{display:grid;justify-items:start}.fin>*{grid-area:1/1}.pide{opacity:0;transition:opacity .14s}
-.pidiendo .pide{opacity:1;transition:opacity .22s .12s}.pidiendo .det{opacity:0;transition:opacity .14s}
-.sola .letra>*{grid-area:1/1;align-self:center}.sola .tx{transition:opacity .22s .12s}.sola.pidiendo .tx{opacity:0;transition:opacity .14s}.sola .pide{font-size:1.125rem!important}
+.pidiendo .pide{opacity:1;transition:opacity .22s .12s}.pidiendo .det{opacity:0;transition:opacity .2s}
+.sola .letra>*{grid-area:1/1;align-self:center}.sola .tx{transition:opacity .22s .12s}.sola.pidiendo .tx{opacity:0;transition:opacity .2s}.sola .pide{font-size:1.125rem!important}
 .flecha{position:absolute;right:1.9rem;top:50%;width:2.1rem;height:1.2rem;translate:0 -50%;stroke-width:2;will-change:transform}
 /* La que se corre a la izquierda es la misma, en espejo */
 .izq .sombra{right:auto;left:100%;background:linear-gradient(to right,#0009,#0003 35%,transparent)}.izq .canto{left:auto;right:0;border-radius:0 .3rem .3rem 0}.izq .tirador{left:auto;right:1.05rem}.izq .letra{left:auto;right:2.4rem;justify-items:end;text-align:right}.izq .fin{justify-items:end}.izq .flecha{right:auto;left:1.8rem;scale:-1 1}.chica .flecha{width:1.5rem;height:.9rem;stroke-width:2.4}
 /* Cerrada: todavía no hay nada detrás */
-.cerrada .bt,.dia .cerrada .bt,.cerrada .bt:hover{background:var(--hoja2);color:#FFFDF8}.cerrada .det{color:#FFC68A}.cerrada .letra{left:1rem}.cerrada .luzpiso,.cerrada .canto,.cerrada .sombra{display:none}
+.cerrada .bt,.dia .cerrada .bt,.cerrada .bt:hover{background:var(--hoja2);color:#FFFDF8}.cerrada .det{color:#FFC68A}.cerrada .letra{left:1rem}.cerrada .marco{background:var(--hoja2)}.cerrada .luzpiso,.cerrada .canto,.cerrada .sombra{display:none}
 .segunda{--hoja:var(--hoja2)}.segunda .bt{color:#FFFDF8!important}
 .puerta:has(.bt:focus-visible){outline:3px solid #FFC68A;outline-offset:4px;border-radius:.5rem}.dia .puerta:has(.bt:focus-visible){outline-color:#25120B}.puerta .bt:focus-visible{outline:none}
 /* La luz que se escapa por la rendija */
@@ -40,7 +40,7 @@
 .tres .p-web .tx{font-size:2.6rem}.tres .chica{--alto:5rem}.chica .tx{font-size:1.65rem;line-height:1.02}.chica .tx small{display:block;font:400 1rem/1.15 Outfit,sans-serif;letter-spacing:0;opacity:1}.chica :is(.det,.pide){font-weight:400!important}
 .cajon{display:block;width:min(21rem,100%)}.cajon .puerta{--alto:4.6rem}.cajon .tx{font-size:1.72rem}
 .fila{align-items:center}.fila .cajon{flex:none}.texto .cajon{margin-top:1.2rem}
-@media(min-width:64rem){.puerta{--alto:6.4rem}.sala .tres{width:34rem;max-width:100%;gap:.65rem;margin-top:1.8rem}.tres .p-web .tx{font-size:2.9rem}.tres .p-web .letra{left:3.1rem}.tres .chica{--alto:5.9rem}.chica .tx{font-size:1.95rem}.bt .det,.pide,.chica .tx small{font-size:1.0625rem!important}.cajon{width:23rem}.cajon .puerta{--alto:5.2rem}.cajon .tx{font-size:2rem}.tirador{left:1.25rem}.izq .tirador{right:1.25rem}}
+@media(min-width:64rem){.puerta{--alto:6.4rem}.sala .tres{width:34rem;max-width:100%;gap:.65rem;margin-top:1.8rem}.tres .p-web .tx{font-size:2.9rem}.tres .p-web .letra{left:3.1rem}.tres .chica{--alto:5.9rem}.chica .tx{font-size:1.95rem}.bt .det,.pide,.chica .tx small{font-size:1.0625rem!important}.cajon{width:24.5rem}.cajon .puerta{--alto:5.2rem}.cajon .tx{font-size:2rem}.tirador{left:1.25rem}.izq .tirador{right:1.25rem}}
 @media(max-height:44rem) and (max-width:41.99rem){.puerta{--alto:4.9rem}.tres .chica{--alto:4.7rem}.tres .p-web .tx{font-size:2.3rem}.chica .tx{font-size:1.5rem!important}.sala .tres{margin-top:.7rem}}
 /* Final */
 .puertas3{text-align:left}.puertas3 .cajon{width:100%}.puertas3 li{width:min(22rem,100%);margin:0 auto}
@@ -48,11 +48,11 @@
 @media(max-width:47.99rem){.puertas3{gap:1.3rem}}
 
 /* Al soltar, el vano crece hasta ser la pantalla y entras */
-.paso,.jamba{position:fixed;inset:0;z-index:60;overflow:hidden;visibility:hidden;pointer-events:none;will-change:clip-path}
-.jamba{z-index:59;background:linear-gradient(90deg,var(--hoja2),var(--hoja) 50%,var(--hoja2))}[data-b="3"] .jamba{background:linear-gradient(90deg,#8DB312,var(--hoja) 50%,#8DB312)}
-.paso{background:var(--hueco)}.paso img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform}
-.abierta .letra,.abierta .flecha,.abierta .tirador{opacity:0!important;transition:opacity .13s}
-.barra,.riel,.sigue,.sala.ve>*,.puertas3 p,.noche-txt>*,.puerta,.probador{transition:opacity .4s}.entrando :is(.barra,.riel,.sigue,.probador,.sala.ve>:not(.tres,.fila,.cajon),.puertas3 p,.noche-txt>:not(.puertas3),.puerta:not(.abierta)){opacity:0!important;transition:opacity .34s}
+.paso,.jamba{position:fixed;left:0;top:0;width:100vw;height:100vh;height:100lvh;z-index:60;visibility:hidden;pointer-events:none;transform-origin:0 0;will-change:transform}
+.jamba{z-index:59;background:var(--hoja)}.jamba.nexa{background:var(--hoja2)}
+.paso{overflow:hidden;background:var(--hueco)}.paso div,.paso img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform}
+.abierta .letra,.abierta .flecha,.abierta .tirador{opacity:0!important;transition:opacity .17s}
+.barra,.riel,.sigue,.sala.ve>*,.estancia h2,.cinta-txt,.preguntas>*,.pie,.puertas3 p,.noche-txt>*,.puerta,.probador{transition:opacity .4s}.entrando :is(.estancia h2,.cinta-txt,.preguntas>*,.pie,.barra,.riel,.sigue,.probador,.sala.ve>:not(.tres,.fila,.cajon),.puertas3 p,.noche-txt>:not(.puertas3),.puerta:not(.abierta)){opacity:0!important;transition:opacity .34s}
 
 /* Solo en el prototipo: cambiar de color */
 .probador{position:fixed;right:0;top:25%;z-index:22;width:2.75rem;padding:.95rem 0;border-radius:.9rem 0 0 .9rem;background:#0b090ad6;color:#F7F1E8;font-size:1rem;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:.7rem;box-shadow:inset 0 0 0 1px #f7f1e838;transition:width .3s,background-color .3s,opacity .4s}
