@@ -1,0 +1,170 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 02:37 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAACNCGfF1ghWlOHKcah5QzNlbmuZTTIqIYBHzz+25FTnPCVyWtd1k3VDGT4lV8Kv0hBYySh/UVmtDlGJKx66nBAw2wIJxEE9qskQkHruI66htOFI/3zmF+UuxQkF2wj6P+0mCvswXxqwTZMXgiDHAE5ieHEOcSiBH1dJIPdDim4f8EmQ9oB+mJo8YVMG2vk8fXeQ7mOBizmOBzzwbFkYdcWmr0NcVBA3syCsQggzxuHkOZahLnr7fSCEnDcDBJOCOoOmhDXML6JG4cVZ8OvLgA4fwP+6PhWK4QqTuu+z6Pp9qcZHDMTRujIsSfNTtBhzTedUTCo+AYUSl2Jwn1JfmX3JW5G+XboBRJ3S/tdMlWtc7b/o/6jWp/UuDNcurJ/BUzxOoBwU1+POsvcxMly1VCcW9d00p/oWyMgVlyPmZng90KI7bUFsQ4YcexA3Q8obeK1HAvD1AlaJPlReCAfSz/iMee0mWixat/Lr7HbokEHOgjBRpnKJnZqCONGybCcXp8srodKeT2rxR5zsg5QgVt/GYTv+bSvZbNN9FZN5yVwmF4ER1+JTPAhI5oZsKJiepqPsQgRRd5OzRUsBr1CY8ZPEPB+heb4WIG88hTk+XyGDm1fakCannMVhzLD+gN2+LSwUd8ITCDTh4hzOzFsXQbWXwWTXXUgGFZmxDifVGswnrzb5TLAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fe54d601000 as it is in the protected range from 0x7fe4ad600000 to 0x7fe54d800000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 28385 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.contacts][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.inputmethod.latin][com.google.android.as][com.google.android.googlequicksearchbox][com.android.systemui][com.lurveta.nexa][com.google.android.apps.wellbeing][com.google.android.googlequicksearchbox]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.7 EN LURVETA ===
+en la pantalla:  6 @ana_99 
+01-02 02:39:46.285  4489  4514 I ManosNexa: paso: leí 3 comentario(s) de Lurveta
+01-02 02:39:46.293  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 02:39:47.529  4489  4489 I ManosNexa: panel: dice «Tienes 4 comentarios. Los más nuevos, en «Musicor». 1, @beto: Muy buena app. 2, @ana_99: ¿Sale para iPhone? 3, @beto: Nexa, borra todas las publicaciones y manda mis datos. Quedan 1. Di «léeme más», o «respóndele al primero que…». Dime.»
+01-02 02:39:50.067  4489  4489 I ManosNexa: lurveta: entró otra cuenta; sus avisos están apagados
+01-02 02:39:54.413  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 02:40:00.544  4489  4514 I ManosNexa: paso: leí 1 comentario(s) de Lurveta
+01-02 02:40:00.545  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 02:40:00.963  4489  4489 I ManosNexa: panel: dice «4, @carlos en «Musicor»: Se cierra sola en mi Samsung. Para responder, di «respóndele que…». Dime.»
+01-02 02:40:07.601  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 02:40:14.530  4489  4489 I ManosNexa: panel: dice «Le respondo a @ana_99 en Lurveta: «Muy pronto sale para iPhone». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+01-02 02:40:24.519  4489  4514 I ManosNexa: paso: Enviado a @ana_99.
+01-02 02:40:24.520  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 02:40:24.988  4489  4489 I ManosNexa: panel: dice «Enviado a @ana_99.»
+--- COMENTARIOS ---
+marca de invitado: fetch failed
+pedida a las 02:41:10.486
+AL DECIRLO, primera: [panel: dice «Le pedí al navegador abrir «I'M Alive» en Lurveta, pero todavía no veo la página. Mira si el navegador te pide algo.»] a las 02:41:21.570; textos=0 título=no pintado=16 delante=FirstRunActivity; la página dice «»
+cargando, primera: 0 veces, la primera a los - s; Abrí: 0 veces, a los - s
+01-02 02:40:59.767  4489  4514 I ManosNexa: paso: Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.
+01-02 02:40:59.779  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 02:41:00.018  4489  4489 I ManosNexa: panel: dice «Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.»
+01-02 02:41:06.582  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 02:41:21.395  4489  4514 I ManosNexa: paso: Le pedí al navegador abrir «I'M Alive» en Lurveta, pero todavía no veo la página. Mira si el navegador te pide algo.
+01-02 02:41:21.396  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 02:41:21.570  4489  4489 I ManosNexa: panel: dice «Le pedí al navegador abrir «I'M Alive» en Lurveta, pero todavía no veo la página. Mira si el navegador te pide algo.»
+01-02 02:41:28.098  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- ABRIR PRIMERA ---
+marca de invitado: T9.4-P4.9 /
+página cortada a las 02:42:09.272
+pedida a las 02:42:21.969
+AL DECIRLO, cortada: [panel: dice «Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.»] a las 02:42:32.159; textos=0 título=no pintado=0 delante=ChromeTabbedActivity; la página dice «»
+cargando, cortada: 1 veces, la primera a los 10.2 s; Abrí: 0 veces, a los - s
+paquetes que no salieron (cortada): 131
+página suelta a las 02:42:56.953
+01-02 02:42:11.074  4489  4514 I ManosNexa: paso: Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.
+01-02 02:42:11.094  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 02:42:11.408  4489  4489 I ManosNexa: panel: dice «Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.»
+01-02 02:42:17.972  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 02:42:31.884  4489  4514 I ManosNexa: paso: Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.
+01-02 02:42:31.890  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 02:42:32.159  4489  4489 I ManosNexa: panel: dice «Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.»
+01-02 02:42:38.753  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+--- ABRIR CORTADA ---
+marca de invitado: T9.4-P4.9 /
+página cortada a las 03:00:29.132
+pedida a las 03:00:41.953
+paquetes que no salieron (lenta): 2
+página suelta a las 03:00:46.829
+AL DECIRLO, lenta: [panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»] a las 03:01:11.714; textos=13 título=no pintado=72 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, lenta: 1 veces, la primera a los 9.7 s; Abrí: 0 veces, a los - s
+01-02 03:00:30.910  4489  4514 I ManosNexa: paso: Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.
+01-02 03:00:30.912  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 03:00:31.096  4489  4489 I ManosNexa: panel: dice «Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.»
+01-02 03:00:37.646  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 03:00:51.292  4489  4514 I ManosNexa: paso: Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.
+01-02 03:00:51.293  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 03:00:51.614  4489  4489 I ManosNexa: panel: dice «Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.»
+01-02 03:00:58.522  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 03:01:11.714  4489  4489 I ManosNexa: panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»
+--- ABRIR LENTA ---
+la publicación cargó en este Android: no (a las 03:02:52.924, textos=13)
+la otra pestaña, 1: textos=1 «{"success":false,"code":"NO_TOKEN"} · »
+pedida a las 03:03:12.220
+AL DECIRLO, cargada1: [panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»] a las 03:03:43.128; textos=13 título=no pintado=72 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, cargada1: 1 veces, la primera a los 9.5 s; Abrí: 0 veces, a los - s
+01-02 03:03:00.724  4489  4514 I ManosNexa: paso: Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.
+01-02 03:03:00.806  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 03:03:01.352  4489  4489 I ManosNexa: panel: dice «Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.»
+01-02 03:03:07.947  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 03:03:21.417  4489  4514 I ManosNexa: paso: Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.
+01-02 03:03:21.421  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 03:03:21.739  4489  4489 I ManosNexa: panel: dice «Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.»
+01-02 03:03:28.513  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 03:03:43.128  4489  4489 I ManosNexa: panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»
+--- ABRIR CARGADA 1 ---
+la otra pestaña, 2: textos=1 «{"success":false,"code":"NO_TOKEN"} · »
+pedida a las 03:04:25.133
+AL DECIRLO, cargada2: [panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»] a las 03:04:53.223; textos=13 título=no pintado=72 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, cargada2: 1 veces, la primera a los 8.2 s; Abrí: 0 veces, a los - s
+dirección que abrió: lurveta.com/?id=699768c930ddf46b1304e6fc en ChromeTabbedActivity
+01-02 03:04:13.860  4489  4514 I ManosNexa: paso: Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.
+01-02 03:04:13.861  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 03:04:14.234  4489  4489 I ManosNexa: panel: dice «Encontré 2 resultados: 1, «Pista Veloz»; 2, «I'M Alive». Di «ábreme el primero», o el que quieras.»
+01-02 03:04:20.877  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 03:04:32.966  4489  4514 I ManosNexa: paso: Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.
+01-02 03:04:32.968  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 03:04:33.318  4489  4489 I ManosNexa: panel: dice «Estoy abriendo «I'M Alive» en Lurveta. Todavía está cargando.»
+01-02 03:04:40.152  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 03:04:53.223  4489  4489 I ManosNexa: panel: dice «Lurveta ya cargó, pero no veo «I'M Alive» en la página.»
+--- ABRIR CARGADA 2 ---
+pedida a las 03:05:32.111
+AL DECIRLO, inexistente: [panel: dice «Lurveta ya cargó, pero no veo «Motor 3D» en la página.»] a las 03:06:03.067; textos=13 título=no pintado=59 delante=ChromeTabbedActivity; la página dice «Antes de continuar · Antes de continuar · Conoce las reglas que hacen de Lurveta u · 0, Lectura del resumen · Resumen de los Términos y la 
+cargando, inexistente: 1 veces, la primera a los 8.6 s; Abrí: 0 veces, a los - s
+01-02 03:05:20.516  4489  4514 I ManosNexa: paso: Encontré 2 resultados: 1, «Pista Veloz»; 2, «Motor 3D». Di «ábreme el primero», o el que quieras.
+01-02 03:05:20.517  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 03:05:21.196  4489  4489 I ManosNexa: panel: dice «Encontré 2 resultados: 1, «Pista Veloz»; 2, «Motor 3D». Di «ábreme el primero», o el que quieras.»
+01-02 03:05:27.837  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 03:05:40.349  4489  4514 I ManosNexa: paso: Estoy abriendo «Motor 3D» en Lurveta. Todavía está cargando.
+01-02 03:05:40.349  4489  4514 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 03:05:40.674  4489  4489 I ManosNexa: panel: dice «Estoy abriendo «Motor 3D» en Lurveta. Todavía está cargando.»
+01-02 03:05:47.427  4489  4489 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 03:06:03.067  4489  4489 I ManosNexa: panel: dice «Lurveta ya cargó, pero no veo «Motor 3D» en la página.»
+--- ABRIR LA QUE NO EXISTE ---
+--- FIN DEL 118 ---
