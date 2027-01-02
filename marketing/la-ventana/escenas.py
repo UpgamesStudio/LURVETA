@@ -71,7 +71,7 @@ def fachada():
 # ── 2, 3 y 4 · La mesa ──
 T = .7425
 def mesa_base(pantalla=.55, lamp=14):
-    mundo('#16264A', .45); caja((2.3, 1.05, .045), (0, 0, .72), madera('#7A4A2A', '#452816'), w=.006); pared = mat('#7B4530', .92, relieve=.35, varia=.12, escala=25)
+    mundo('#16264A', .45); caja((2.3, 1.05 + .9 * ALTO, .045), (0, -.45 * ALTO, .72), madera('#7A4A2A', '#452816'), w=.006); pared = mat('#7B4530', .92, relieve=.35, varia=.12, escala=25)
     caja((1.1, .12, 3), (-1.5, .98, 1.3), pared, w=0); caja((1.1, .12, 3), (1.55, .98, 1.3), pared, w=0); caja((3.4, .12, .95), (0, .98, .42), pared, w=0); caja((2.1, .22, .04), (.02, .9, .905), mat('#D9CDBB', .5, varia=.04), w=.005)
     marco = mat('#D9CDBB', .5, varia=.04)
     for x in (-.93, .02, .98): caja((.045, .06, 1.6), (x, .97, 1.7), marco, w=.005)
@@ -95,7 +95,7 @@ def boceto():
 def carpeta():
     N = 72; mesa_base(.7, 7); o, l, _ = idea(.006, .25); c, a = camara(85, 2.4); g = V((-.03, .25, T))
     def f(q):
-        u = suave(q / N * .8 + .1); clave(o, 'location', q, (.13 + .006 * math.sin(q / 9), .235, T + .15 - .02 * u), 1); clave(c, 'location', q, (mez(-.14, -.05, u), mez(-.33, -.22, u), T + mez(.27, .20, u)), 1); clave(a, 'location', q, (mez(-.075, -.045, u), .385, T + mez(.15, .118, u)), 1)
+        u = suave(q / N * .8 + .1); clave(o, 'location', q, (.13 + .006 * math.sin(q / 9), .235, T + .15 - .02 * u), 1); v = -.07 * ALTO; clave(c, 'location', q, (v + mez(-.14, -.05, u), mez(-.33, -.22, u) - .12 * ALTO, T + mez(.27, .20, u)), 1); clave(a, 'location', q, (v * .9 + mez(-.075, -.045, u), .385, T + mez(.15, .118, u)), 1)
     por_cuadro(N, f); return N
 
 # ── 5 · La ciudad: la idea sale a buscar ──
@@ -120,6 +120,7 @@ def ciudad():
         for j in range(0, 20):
             if abs(i) < 1 and j < 3: continue
             x, y = i * 15 + rnd.uniform(-2, 2) + (j % 2) * 5, j * 17 + rnd.uniform(-2, 2); h = rnd.uniform(14, 33) + (abs(i) > 3) * rnd.uniform(0, 10); edificio((x, y), (rnd.uniform(9, 12.5), rnd.uniform(9, 13), h), i * 31 + j, rnd.choice(tonos), -26)
+    caja((900, 900, .2), (0, 300, -26), mat('#0C0D12', .9), w=0)
     for k in range(6): caja((400, 1, 60 + k * 12), (0, 380 + k * 60, -36), sin_muestreo(luz_mat(['#0D1424', '#101A2E', '#142138', '#192844', '#1E2E4E', '#223355'][k], .55)[0]), w=0)   # lejanía con bruma
     foco('SUN', (-9, -3, 9), '#8FACEA', 2.2, .05, hacia=(3, 6, -3)); o, l, e = idea(.2, 1600, 3); c, a = camara(35 if not ALTO else 30, 2.4)
     def P(q): u = max(0, (q - 1) / N); return V((mez(-3.2, 2.2, suave(u * 1.25)) + 1.2 * math.sin(u * 7) + u ** 3 * 26, 9 + 205 * u ** 2.3, 1.2 + 2.3 * math.sin(u * 4.3) + 7 * u ** 1.6))
@@ -249,6 +250,12 @@ def cuartos():
     g = ui[4]; caja((1.5, .42, .5), (.05, 1.15, .27), madera('#8A5836', '#54321C'), w=.008, padre=g); [caja((.72, .01, .42), (.05 + s * .37, .935, .27), madera('#9A6640', '#5E3A20'), w=.006, padre=g) for s in (-1, 1)]; r, f = luz_mat('#FFF3E2', 0); aro = grupo((.05, 1.3, 1.17), 0, g); R0 = .36
     tubo([(R0 * math.cos(mez(A0, A1, i / 40)), 0, R0 * math.sin(mez(A0, A1, i / 40))) for i in range(41)], .085, mat('#EFE7DA', .35, barniz=.4, sss=.2), aro); b, f2 = luz_mat('#FF9434', 0); esfera(.13, (R0 * 1.51 * math.cos(R(45)), 0, R0 * 1.51 * math.sin(R(45))), sin_muestreo(b), aro); enciende(f2, 294, 1); lz = foco('POINT', (.05 + .385, 1.05, 1.17 + .385), '#FFA04D', 0, .13, padre=g); enciende_luz(lz, 294, 16)
     ph = grupo((-.95, .2, 0), 24, g); torno([(0, 0), (.16, 0), (.17, .02), (.02, .03), (.018, .6), (.2, .62), (.2, .64), (0, .64)], madera('#8A5836', '#54321C'), padre=ph); ma, _ = imagen_mat(TX('ui-nexa'), 1.5, .2, .3); t = grupo((0, 0, .64), (-14, 0, 0), ph); caja((.235, .012, .46), (0, .008, .235), mat('#1A191C', .3, .5), w=.02, padre=t, seg=4); lamina(.22, .44, ma, (0, .0005, .235), padre=t); planta((1.35, 1.0, 0), 1.2, 11, 5, padre=g, maceta='#8E3B25'); taza((.55, 1.1, .52), padre=g); libros((-.6, 1.12, .52), .25, 31, g, .2)
+    if ALTO:   # en vertical la casa se ve en corte: fachada con ventanas apagadas encima y debajo de los cuartos
+        ye = mat('#D9CCB8', .9, relieve=.35, varia=.08, escala=9); vi = mat('#07090E', .08, barniz=1); ms = mat('#8A5A36', .5); ar = [(-.48, 0), (.48, 0), (.48, 1.35)] + [(.48 * math.cos(x), 1.35 + .48 * math.sin(x)) for x in (math.pi * i / 12 for i in range(1, 12))] + [(-.48, 1.35)]
+        for z0, zc in ((AT + .14, AT + 1.89), (-.1, -1.85)):
+            caja((24, .3, 3.5), (7, -FO / 2 + .1, zc), ye, w=.01); caja((24, .5, .12), (7, -FO / 2 + .05, z0 + (.02 if z0 > 0 else -.02)), ye, w=.02)
+            for i in range(-1, 11): g = grupo((i * (AC + MU) / 2 - .915, -FO / 2 - .06, zc - .75)); objeto('v', [(x, 0, z) for x, z in ar], [tuple(range(len(ar)))], vi, padre=g); tubo([(x * 1.06, -.02, z) for x, z in ar[2:] + ar[:2]], .045, ms, g, cicl=True, suave=False, res=1); caja((.03, .04, 1.8), (0, -.02, .9), ms, w=0, padre=g); caja((.94, .04, .03), (0, -.02, 1.3), ms, w=0, padre=g)
+        foco('SUN', (-3, -7, 7), '#8FACEA', .42, .1, hacia=(0, 0, 0))
     c, a = camara(43 if not ALTO else 27, 3.2); paso = AC + MU
     def f(q):
         t = q - 1; x = paso * sum(suave((t - 72 * j - 56) / 30) for j in range(4)) + .07 * math.sin(t / 23)   # se detiene en cada cuarto y pasa al siguiente a caballo del compás
