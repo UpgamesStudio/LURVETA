@@ -1,0 +1,360 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 02:24 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAGUDEOWTibmK/6qmKklmPAFy7anjHcZBCA07bhsK+PL6IHiR5shejBXFwVdFek/fyggxLDMmqubjtc5vLFHcBMVps9N5bR4THIo05Rys3jZayPWAM56DEOApn8xau+RgyI15werF56IZZuZdj6y9SHaECm7IfbX04lTZcBnVzMOxJ59gUzzJN+cQagabcho0zv31EBig3mocOrLY5nB2wrmdHDumsXJ3YC92z/O5pKZhhOzJ9C6dVKAwEGFQ42u0xrssId2ayBA9k/RA+Ud3wujJ4ny11doknIWJR/cTD9ZG/mVLBVG2ufvve14J98rUBEwU+YbIOnR7On/wYrLuoekYAKG+uK4OzYbVEJaYmSxB96DGWc7EyxRdbwQBjFU0M5nrdTdqEpcUSfq3MN97gDgms2g4h/ZX67bWPJTqziXzOdM9z8IVrM5AVfAVz/UBBe7vMDPQVKXeQq+abQdi18wKYCuR39w1bZpI0GSDm81g1GlgHcTAS/54AP4KuieuetQYqE9qqh40TM3SLLVkmJvVLQ7utye4JdJ2tidZY89uWmFS/T2AjD9vs2N8C1ZrXLTFXn7/sfO/M7SFFKF9sGYVvLsXMKL8ZiqZvJrVtgUpqCjUJyOyjffSgn7NR0HXcF5zPzuv4PM0cvdJB7oyN0GW7raZt25dW8scAFC5DbGh5D79XwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7ff1cb001000 as it is in the protected range from 0x7ff12b000000 to 0x7ff1cb200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 32770 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.lurveta.nexa.app][com.google.android.apps.youtube.music][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.inputmethod.latin]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== RESPONDER UNA NOTIFICACIÓN ===
+@@ r1 hueco «espera»
+r1 cuenta: hueco «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:26:37.400 panel: pedido aceptado
+  01-02 02:26:38.899 panel: hoja «antes de enviar»
+  01-02 02:26:39.053 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:26:45.864 panel: escuchando (una respuesta)
+  01-02 02:26:47.418 paso: Listo, no lo envié.
+  01-02 02:26:47.418 fin ok=true codigo= pasos=1
+  01-02 02:26:47.845 panel: dice «Listo, no lo envié.»
+  01-02 02:26:51.498 panel: pregunta si necesita algo más
+  01-02 02:26:51.563 panel: dice «¿Necesitas algo más?»
+  01-02 02:26:55.342 conversación: abierta, escucho sin «nexa»
+  01-02 02:26:55.342 panel: escuchando (conversación abierta)
+  01-02 02:26:55.343 panel: tono de escucha
+@@ fin r1
+@@ r2 hueco «no»
+r2 cuenta: hueco «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:27:09.641 panel: pedido aceptado
+  01-02 02:27:10.654 panel: hoja «antes de enviar»
+  01-02 02:27:10.824 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:27:17.370 panel: escuchando (una respuesta)
+  01-02 02:27:19.427 paso: Listo, no lo envié.
+  01-02 02:27:19.428 fin ok=true codigo= pasos=1
+  01-02 02:27:19.702 panel: dice «Listo, no lo envié.»
+  01-02 02:27:23.448 panel: pregunta si necesita algo más
+  01-02 02:27:23.452 panel: dice «¿Necesitas algo más?»
+  01-02 02:27:27.248 conversación: abierta, escucho sin «nexa»
+  01-02 02:27:27.249 panel: escuchando (conversación abierta)
+  01-02 02:27:27.253 panel: tono de escucha
+@@ fin r2
+@@ r3 durante «espera»
+NO LLEGÓ A TIEMPO: 1 × «panel: sigue con lo que faltaba»
+r3 cuenta: durante «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:27:40.590 panel: pedido aceptado
+  01-02 02:27:41.444 panel: hoja «antes de enviar»
+  01-02 02:27:41.575 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:27:48.132 panel: escuchando (una respuesta)
+  01-02 02:27:50.114 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:27:50.114 fin ok=true codigo= pasos=1
+  01-02 02:27:50.248 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:27:56.159 panel: escuchando
+  01-02 02:27:56.160 panel: tono de escucha
+  01-02 02:27:59.689 panel: tono de fin
+  01-02 02:28:00.291 panel: pedido aceptado
+  01-02 02:28:00.291 paso: Listo, no lo hago
+  01-02 02:28:00.291 fin ok=true codigo= pasos=1
+  01-02 02:28:00.372 panel: dice «Listo, no lo hago.»
+  01-02 02:28:03.931 conversación: abierta, escucho sin «nexa»
+  01-02 02:28:03.932 panel: escuchando (conversación abierta)
+  01-02 02:28:03.932 panel: tono de escucha
+  01-02 02:28:12.048 conversación: cerrada por silencio
+  01-02 02:28:12.048 panel: tono de fin
+@@ fin r3
+@@ r4 durante «no»
+NO LLEGÓ A TIEMPO: 1 × «panel: sigue con lo que faltaba»
+r4 cuenta: durante «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:28:20.254 panel: pedido aceptado
+  01-02 02:28:21.095 panel: hoja «antes de enviar»
+  01-02 02:28:21.268 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:28:27.782 panel: escuchando (una respuesta)
+  01-02 02:28:28.799 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:28:28.800 fin ok=true codigo= pasos=1
+  01-02 02:28:28.893 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:28:34.747 panel: escuchando
+  01-02 02:28:34.748 panel: tono de escucha
+  01-02 02:28:38.218 panel: tono de fin
+  01-02 02:28:38.418 paso: Listo, no envío nada
+  01-02 02:28:38.418 fin ok=true codigo= pasos=1
+  01-02 02:28:38.419 panel: pedido aceptado
+  01-02 02:28:38.507 panel: dice «Listo, no envío nada.»
+  01-02 02:28:42.391 conversación: abierta, escucho sin «nexa»
+  01-02 02:28:42.391 panel: escuchando (conversación abierta)
+  01-02 02:28:42.392 panel: tono de escucha
+  01-02 02:28:50.526 conversación: cerrada por silencio
+  01-02 02:28:50.526 panel: tono de fin
+@@ fin r4
+@@ r5 despues «espera»
+NO LLEGÓ A TIEMPO: 1 × «panel: sigue con lo que faltaba»
+r5 cuenta: despues «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:28:58.469 panel: pedido aceptado
+  01-02 02:28:59.424 panel: hoja «antes de enviar»
+  01-02 02:28:59.566 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:29:06.285 panel: escuchando (una respuesta)
+  01-02 02:29:08.237 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:29:08.237 fin ok=true codigo= pasos=1
+  01-02 02:29:08.491 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:29:14.478 panel: escuchando
+  01-02 02:29:14.479 panel: tono de escucha
+  01-02 02:29:16.744 panel: tono de fin
+  01-02 02:29:16.933 panel: pedido aceptado
+  01-02 02:29:16.934 paso: Listo, no lo hago
+  01-02 02:29:16.934 fin ok=true codigo= pasos=1
+  01-02 02:29:16.998 panel: dice «Listo, no lo hago.»
+  01-02 02:29:20.604 conversación: abierta, escucho sin «nexa»
+  01-02 02:29:20.605 panel: escuchando (conversación abierta)
+  01-02 02:29:20.605 panel: tono de escucha
+  01-02 02:29:28.708 conversación: cerrada por silencio
+  01-02 02:29:28.709 panel: tono de fin
+@@ fin r5
+@@ r6 despues «no»
+NO LLEGÓ A TIEMPO: 1 × «panel: sigue con lo que faltaba»
+r6 cuenta: despues «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:29:36.969 panel: pedido aceptado
+  01-02 02:29:37.888 panel: hoja «antes de enviar»
+  01-02 02:29:38.012 panel: dice «A Nati, por WhatsApp: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para det
+  01-02 02:29:44.653 panel: escuchando (una respuesta)
+  01-02 02:29:45.785 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:29:45.785 fin ok=true codigo= pasos=1
+  01-02 02:29:45.914 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:29:51.854 panel: escuchando
+  01-02 02:29:51.855 panel: tono de escucha
+  01-02 02:29:54.163 panel: tono de fin
+  01-02 02:29:54.360 paso: Listo, no envío nada
+  01-02 02:29:54.360 fin ok=true codigo= pasos=1
+  01-02 02:29:54.360 panel: pedido aceptado
+  01-02 02:29:54.462 panel: dice «Listo, no envío nada.»
+  01-02 02:29:58.323 conversación: abierta, escucho sin «nexa»
+  01-02 02:29:58.324 panel: escuchando (conversación abierta)
+  01-02 02:29:58.324 panel: tono de escucha
+  01-02 02:30:06.448 conversación: cerrada por silencio
+  01-02 02:30:06.452 panel: tono de fin
+@@ fin r6
+=== UN MENSAJE EN LURVETA ===
+@@ u1 hueco «espera»
+u1 cuenta: hueco «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:30:12.749 panel: pedido aceptado
+  01-02 02:30:13.575 panel: hoja «antes de enviar»
+  01-02 02:30:13.703 panel: dice «A @mama en Lurveta: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para deten
+  01-02 02:30:20.276 panel: escuchando (una respuesta)
+  01-02 02:30:21.493 paso: Listo, no lo envié.
+  01-02 02:30:21.493 fin ok=true codigo= pasos=1
+  01-02 02:30:21.676 panel: dice «Listo, no lo envié.»
+  01-02 02:30:25.306 panel: pregunta si necesita algo más
+  01-02 02:30:25.312 panel: dice «¿Necesitas algo más?»
+  01-02 02:30:29.035 conversación: abierta, escucho sin «nexa»
+  01-02 02:30:29.035 panel: escuchando (conversación abierta)
+  01-02 02:30:29.055 panel: tono de escucha
+@@ fin u1
+@@ u2 hueco «no»
+u2 cuenta: hueco «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:30:40.069 panel: pedido aceptado
+  01-02 02:30:40.919 panel: hoja «antes de enviar»
+  01-02 02:30:41.062 panel: dice «A @mama en Lurveta: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para deten
+  01-02 02:30:47.659 panel: escuchando (una respuesta)
+  01-02 02:30:48.808 paso: Listo, no lo envié.
+  01-02 02:30:48.808 fin ok=true codigo= pasos=1
+  01-02 02:30:49.033 panel: dice «Listo, no lo envié.»
+  01-02 02:30:52.758 panel: pregunta si necesita algo más
+  01-02 02:30:52.764 panel: dice «¿Necesitas algo más?»
+  01-02 02:30:56.569 conversación: abierta, escucho sin «nexa»
+  01-02 02:30:56.574 panel: escuchando (conversación abierta)
+  01-02 02:30:56.575 panel: tono de escucha
+@@ fin u2
+@@ u3 durante «espera»
+NO LLEGÓ A TIEMPO: 1 × «panel: sigue con lo que faltaba»
+u3 cuenta: durante «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 0
+  01-02 02:31:07.426 panel: pedido aceptado
+  01-02 02:31:08.297 panel: hoja «antes de enviar»
+  01-02 02:31:08.455 panel: dice «A @mama en Lurveta: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para deten
+  01-02 02:31:15.089 panel: escuchando (una respuesta)
+  01-02 02:31:16.017 paso: un texto de Lurveta espera el «sí»
+  01-02 02:31:16.021 fin ok=true codigo= pasos=1
+  01-02 02:31:16.299 panel: dice «No lo envié todavía. ¿Lo envío?»
+  01-02 02:31:21.024 panel: escuchando
+  01-02 02:31:21.025 panel: tono de escucha
+  01-02 02:31:25.490 panel: tono de fin
+  01-02 02:31:25.639 panel: pedido aceptado
+  01-02 02:31:25.640 paso: Listo, no lo envié
+  01-02 02:31:25.640 fin ok=true codigo= pasos=1
+  01-02 02:31:25.791 panel: dice «Listo, no lo envié.»
+  01-02 02:31:29.476 conversación: abierta, escucho sin «nexa»
+  01-02 02:31:29.477 panel: escuchando (conversación abierta)
+  01-02 02:31:29.477 panel: tono de escucha
+  01-02 02:31:37.630 conversación: cerrada por silencio
+  01-02 02:31:37.631 panel: tono de fin
+@@ fin u3
+@@ u4 durante «no»
+NO LLEGÓ A TIEMPO: 1 × «panel: sigue con lo que faltaba»
+u4 cuenta: durante «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:31:44.234 panel: pedido aceptado
+  01-02 02:31:45.047 panel: hoja «antes de enviar»
+  01-02 02:31:45.206 panel: dice «A @mama en Lurveta: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para deten
+  01-02 02:31:51.745 panel: escuchando (una respuesta)
+  01-02 02:31:52.991 paso: un texto de Lurveta espera el «sí»
+  01-02 02:31:52.991 fin ok=true codigo= pasos=1
+  01-02 02:31:53.365 panel: dice «No lo envié todavía. ¿Lo envío?»
+  01-02 02:31:58.080 panel: escuchando
+  01-02 02:31:58.084 panel: tono de escucha
+  01-02 02:32:02.230 panel: tono de fin
+  01-02 02:32:02.431 panel: pedido aceptado
+  01-02 02:32:02.431 paso: Listo, no envío nada
+  01-02 02:32:02.431 fin ok=true codigo= pasos=1
+  01-02 02:32:02.581 panel: dice «Listo, no envío nada.»
+  01-02 02:32:06.518 conversación: abierta, escucho sin «nexa»
+  01-02 02:32:06.519 panel: escuchando (conversación abierta)
+  01-02 02:32:06.519 panel: tono de escucha
+  01-02 02:32:14.606 conversación: cerrada por silencio
+  01-02 02:32:14.607 panel: tono de fin
+@@ fin u4
+@@ u5 despues «espera»
+NO LLEGÓ A TIEMPO: 1 × «panel: sigue con lo que faltaba»
+u5 cuenta: despues «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 0
+  01-02 02:32:20.757 panel: pedido aceptado
+  01-02 02:32:21.569 panel: hoja «antes de enviar»
+  01-02 02:32:21.696 panel: dice «A @mama en Lurveta: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para deten
+  01-02 02:32:28.299 panel: escuchando (una respuesta)
+  01-02 02:32:29.439 paso: un texto de Lurveta espera el «sí»
+  01-02 02:32:29.439 fin ok=true codigo= pasos=1
+  01-02 02:32:29.947 panel: dice «No lo envié todavía. ¿Lo envío?»
+  01-02 02:32:34.699 panel: escuchando
+  01-02 02:32:34.700 panel: tono de escucha
+  01-02 02:32:37.805 panel: tono de fin
+  01-02 02:32:37.971 panel: pedido aceptado
+  01-02 02:32:37.971 paso: Listo, no lo envié
+  01-02 02:32:37.972 fin ok=true codigo= pasos=1
+  01-02 02:32:38.115 panel: dice «Listo, no lo envié.»
+  01-02 02:32:41.768 conversación: abierta, escucho sin «nexa»
+  01-02 02:32:41.768 panel: escuchando (conversación abierta)
+  01-02 02:32:41.777 panel: tono de escucha
+  01-02 02:32:49.873 conversación: cerrada por silencio
+  01-02 02:32:49.873 panel: tono de fin
+@@ fin u5
+@@ u6 despues «no»
+NO LLEGÓ A TIEMPO: 1 × «panel: sigue con lo que faltaba»
+u6 cuenta: despues «no» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 1 · dijo el resto 0
+  01-02 02:32:56.269 panel: pedido aceptado
+  01-02 02:32:57.034 panel: hoja «antes de enviar»
+  01-02 02:32:57.188 panel: dice «A @mama en Lurveta: «Mañana salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal». Lo envío en 3 segundos. Di «espera» para deten
+  01-02 02:33:03.724 panel: escuchando (una respuesta)
+  01-02 02:33:04.676 paso: un texto de Lurveta espera el «sí»
+  01-02 02:33:04.676 fin ok=true codigo= pasos=1
+  01-02 02:33:04.948 panel: dice «No lo envié todavía. ¿Lo envío?»
+  01-02 02:33:09.532 panel: escuchando
+  01-02 02:33:09.533 panel: tono de escucha
+  01-02 02:33:13.047 panel: tono de fin
+  01-02 02:33:13.228 paso: Listo, no envío nada
+  01-02 02:33:13.228 fin ok=true codigo= pasos=1
+  01-02 02:33:13.228 panel: pedido aceptado
+  01-02 02:33:13.327 panel: dice «Listo, no envío nada.»
+  01-02 02:33:17.131 conversación: abierta, escucho sin «nexa»
+  01-02 02:33:17.131 panel: escuchando (conversación abierta)
+  01-02 02:33:17.132 panel: tono de escucha
+  01-02 02:33:25.336 conversación: cerrada por silencio
+  01-02 02:33:25.336 panel: tono de fin
+@@ fin u6
+=== PROGRAMADO PARA DENTRO DE UN MINUTO ===
+@@ p1 programado, hueco «espera»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? Di «sigue» para oír el resto.»
+p1 cuenta: hueco «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 2 · dijo el resto 0
+  01-02 02:34:44.490 panel: escuchando (una respuesta)
+  01-02 02:34:46.299 panel: dice «Listo, no la hago.»
+@@ fin p1
+@@ p2 programado, durante «espera»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? Di «sigue» para oír el resto.»
+p2 cuenta: durante «espera» · salió antes de decirlo 0 · al final salió 0 · lo confirmó 0 · dijo el resto 0
+  01-02 02:36:36.632 panel: escuchando (una respuesta)
+  01-02 02:36:40.943 panel: callada por la persona
+  01-02 02:36:40.956 panel: tono de fin
+  01-02 02:36:41.224 paso: Paré. No envié nada.
+  01-02 02:36:41.224 fin ok=false codigo= pasos=1
+@@ fin p2
+@@ p3 programado, despues «no»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? Di «sigue» para oír el resto.»
+NO LLEGÓ A TIEMPO: 2 × «panel: escuchando»
+p3 cuenta: despues «no» · salió antes de decirlo 1 · al final salió 1 · lo confirmó 0 · dijo el resto 0
+  01-02 02:38:32.296 panel: escuchando (una respuesta)
+  01-02 02:38:37.852 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal»
+  01-02 02:38:38.752 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perro…»
+  01-02 02:38:38.760 fin ok=true codigo= pasos=1
+  01-02 02:38:39.215 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perro…»»
+  01-02 02:38:48.587 panel: callada por la persona
+  01-02 02:38:48.587 panel: tono de fin
+@@ fin p3
+@@ p4 programado, hueco «»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? Di «sigue» para oír el resto.»
+p4 cuenta: hueco «» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 0
+  01-02 02:40:39.104 panel: escuchando (una respuesta)
+  01-02 02:40:49.134 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perros ni las llaves del portón grande y el tío recoge a los niños a las siete en la esquina de la panadería. ¿Alguien no alcanza a llegar me avise antes de las seis para pasar por la casa? También lleven efectivo porque allá no hay cajero ni buena señal»
+  01-02 02:40:50.740 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perro…»
+  01-02 02:40:50.740 fin ok=true codigo= pasos=1
+  01-02 02:40:50.905 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y no se les olvide la comida de los perro…»»
+@@ fin p4
+=== MAÑANA DENTRO DEL MENSAJE ===
+@@ p5 programado, hueco «»
+dice «En un minuto, le escribo a Nati por WhatsApp: «Mañana no voy». Dime.»
+p5 cuenta: hueco «» · salió antes de decirlo 0 · al final salió 1 · lo confirmó 0 · dijo el resto 0
+  01-02 02:42:17.543 panel: dice «Son las 2:42 de la madrugada: voy a escribirle a Nati por WhatsApp: «Mañana no voy». Di «espera» para frenarlo. Dime.»
+  01-02 02:42:24.115 panel: escuchando (una respuesta)
+  01-02 02:42:33.199 prueba: WAFALSO ENVIADO mensaje a Nati: «Mañana no voy»
+  01-02 02:42:33.627 paso: Le envié a Nati por WhatsApp: «Mañana no voy»
+  01-02 02:42:33.627 fin ok=true codigo= pasos=1
+  01-02 02:42:33.986 panel: dice «Le envié a Nati por WhatsApp: «Mañana no voy» Dime.»
+@@ fin p5
+--- FIN DEL 233 ---
+CIERRES de más: 0
