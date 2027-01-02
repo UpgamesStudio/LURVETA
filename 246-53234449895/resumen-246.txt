@@ -1,0 +1,12 @@
+✓ b1 bloqueado, 120 letras «espera» leyendo
+✓ b2 bloqueado, 420 letras «espera» leyendo
+✓ b3 bloqueado, 420 letras «espera» terminando
+✓ b4 bloqueado, 420 letras «» -
+✓ se probaron las 4
+✓ Nexa no se reinició sola
+b1 cuenta: bloqueado, 120 letras «espera» leyendo · esperado 0 · 53 s desde el aviso · bloqueo mDreamingLockscreen=true · frenada 1 · salió 0
+b2 cuenta: bloqueado, 420 letras «espera» leyendo · esperado 0 · 50 s desde el aviso · bloqueo mDreamingLockscreen=true · frenada 1 · salió 0
+b3 cuenta: bloqueado, 420 letras «espera» terminando · esperado 0 · 55 s desde el aviso · bloqueo mDreamingLockscreen=true · frenada 1 · salió 0
+b4 cuenta: bloqueado, 420 letras «» - · esperado 1 · 26 s desde el aviso · bloqueo mDreamingLockscreen=false · frenada 0 · salió 1
+CIERRES de más: 0
+TRAMO 246: 6 bien · 0 mal

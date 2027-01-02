@@ -1,0 +1,111 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 02:34 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAPVqb4ijju/1GOA7tL1gEV3kmhmmXUT6AprF52OIwBY4bh0d5LWFNEh7W0DZVqnbGmL/LXFr0KgRQ3OSQpEQuSUzY4NIBe3fQsdW23RuaeU/nf+4I1dAwIj3uxec1XMzg/wqgdj4s26PzwynOynXk79vvw+PljYKeAVQEpSDrWiyjl76dTggxdT0w+EITwn6YO2qpKEKtNf46GVfz+EHM8nC/GVA/ggOKEKhPyAALcTQsFTd3yZY7jGGQvawP7dSRVmXY5NUqievEkZUNdDUeWsphAa6pL49pk9DS4OuJLB3vxpDJ6Fwb2hQ/kRhTOCtypLVTdbuo2JxsXRgCFuCdM3sYtix4ktMEbMz92QVvYM6m6dI43d0/o84HgkU9P+pzDyGkR+QwJqn7enWzbw6olm1oKwHNvoEZi25UBaalzo5M611vtrN/DDHxfdu+Sw68ed7OX3NhXyhefiG+EhTE7fodejpvmQXP1uclZH+kfv598Of6aL/s2QVfZnmP7KrTsAy9638c6IBNBmRej3QVP1D5SBqtm27DUCbyuORI1sKULc6bi+n8Xu/sbGzlOnsBpMxnoka2uyvn932NYHiRgb4m1Xsw4lM0eJwdxLoLN6g4ylPcXOv/PZzQaF4EE3M57XUcLGDDr7QuWJTtsUotcKGDpGC+Sb6+1n8utcZS8VDm2GUJQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f70e1a01000 as it is in the protected range from 0x7f7041a00000 to 0x7f70e1c00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 39928 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.googlequicksearchbox][com.lurveta.nexa][com.android.systemui][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ b1 bloqueado, 120 letras «espera» leyendo
+b1 cuenta: bloqueado, 120 letras «espera» leyendo · esperado 0 · 53 s desde el aviso · bloqueo mDreamingLockscreen=true · frenada 1 · salió 0
+  01-02 02:38:12.742 programada: llegó la hora
+  01-02 02:38:12.830 programada: aviso antes de hacerla
+  01-02 02:38:12.959 panel: dice «Son las 2:38 de la madrugada: voy a escribirle a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de». Di «espera» 
+  01-02 02:38:16.655 programada: «espera» llegó mientras avisaba
+  01-02 02:38:16.655 panel: pedido aceptado
+  01-02 02:38:25.608 programada: frenada por voz
+  01-02 02:38:25.627 panel: dice «Listo, no la hago.»
+@@ fin b1
+@@ b2 bloqueado, 420 letras «espera» leyendo
+b2 cuenta: bloqueado, 420 letras «espera» leyendo · esperado 0 · 50 s desde el aviso · bloqueo mDreamingLockscreen=true · frenada 1 · salió 0
+  01-02 02:40:21.821 programada: llegó la hora
+  01-02 02:40:21.842 programada: aviso antes de hacerla
+  01-02 02:40:22.194 panel: dice «Son las 2:40 de la madrugada: voy a escribirle a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío
+  01-02 02:40:25.368 programada: «espera» llegó mientras avisaba
+  01-02 02:40:25.368 panel: pedido aceptado
+  01-02 02:40:34.795 programada: frenada por voz
+  01-02 02:40:34.810 panel: dice «Listo, no la hago.»
+@@ fin b2
+@@ b3 bloqueado, 420 letras «espera» terminando
+b3 cuenta: bloqueado, 420 letras «espera» terminando · esperado 0 · 55 s desde el aviso · bloqueo mDreamingLockscreen=true · frenada 1 · salió 0
+  01-02 02:42:25.127 programada: llegó la hora
+  01-02 02:42:25.162 programada: aviso antes de hacerla
+  01-02 02:42:25.571 panel: dice «Son las 2:42 de la madrugada: voy a escribirle a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío
+  01-02 02:42:34.051 programada: «espera» llegó mientras avisaba
+  01-02 02:42:34.051 panel: pedido aceptado
+  01-02 02:42:38.131 programada: frenada por voz
+  01-02 02:42:38.145 panel: dice «Listo, no la hago.»
+@@ fin b3
+@@ b4 bloqueado, 420 letras «» -
+b4 cuenta: bloqueado, 420 letras «» - · esperado 1 · 26 s desde el aviso · bloqueo mDreamingLockscreen=false · frenada 0 · salió 1
+  01-02 02:44:32.502 programada: llegó la hora
+  01-02 02:44:32.522 programada: aviso antes de hacerla
+  01-02 02:44:32.703 panel: dice «Son las 2:44 de la madrugada: voy a escribirle a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío
+  01-02 02:44:45.309 programada: la hago ahora
+  01-02 02:44:51.456 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:44:51.484 mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  01-02 02:44:57.562 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 02:44:58.094 mensajes: enviado y comprobado (1 de 1)
+  01-02 02:44:58.098 mensajes: vuelvo al inicio
+  01-02 02:44:58.099 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»
+  01-02 02:44:58.100 fin ok=true codigo= pasos=1
+  01-02 02:44:59.248 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»»
+@@ fin b4
+--- FIN DEL 246 ---
+CIERRES de más: 0
