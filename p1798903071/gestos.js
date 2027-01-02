@@ -63,9 +63,9 @@
     const { W, n, w } = j; j.hojas.textContent = ''; j.pides = [j.pide]; j.giran = []; for (const q of ['alto', 'bajo']) { nuevo('span', 'via ' + q, j.hojas); } const junta = i => i <= 0 || i >= n ? 0 : i === 1 && !j.chica || i * w > j.fin0 + (D ? 4 : 0) ? 1.5 : 0;
     for (let i = 0; i < n; i++) { const h = nuevo('span', 'hoja', j.hojas), cara = nuevo('span', 'cara', h), dorso = nuevo('span', 'dorso', h); const ji = junta(i), jd = junta(i + 1); h.style.left = i * w + 'px'; h.style.width = w + 'px'; cara.style.inset = `0 ${jd || (i < n - 1 ? -.4 : 0)}px 0 ${ji}px`; dorso.style.inset = `0 ${jd}px 0 ${ji}px`; cara.classList.toggle('jd', !!jd || i === n - 1); cara.classList.toggle('ji', !!ji || i === 0); const t = j.letra.cloneNode(true); t.style.left = `calc(var(--tx) - ${i * w + ji}px)`; t.style.width = `calc(${W}px - var(--tx))`; cara.append(t); j.pides.push($('.pide', t)); const fl = nuevo('span', 'fl', cara); fl.style.left = W - i * w - ji - w / 2 - 18 + 'px'; fl.innerHTML = '<i></i><i></i><i></i>'; const u = nuevo('span', 'tira t-' + j.clave, dorso); u.style.width = W + 'px'; u.style.left = -i * w - ji + 'px'; u.innerHTML = j.tipo === 'pronto' ? '' : TIRAS[j.clave](); j.giran.push(h); }
   }
-  function pintaPantalla(j, x) {
-    if (!j.giran) return; const { w, W } = j, a = x / j.largo; if (j.tipo !== 'pronto') j.hojas.style.setProperty('--e', lim(a * 1.02).toFixed(4)); const F0 = j.chica ? 0 : w, F = F0 + lim(a, -.03, 1.02) * (W - F0 + w * 1.5), cerrada = j.tipo === 'pronto';
-    j.giran.forEach((h, i) => { const t = cerrada ? .5 * lim(x / 30 - i * .08, 0, .22) : i === 0 && !j.chica ? 1 - lim(-a * 2, 0, .2) : suave(lim((F - i * w) / (w * 1.45))), g = t * 180; if (h._g === g) return; h._g = g; h.style.transform = `translate3d(0,0,${(Math.sin(t * Math.PI) * w * .42).toFixed(2)}px) rotateY(${(-g).toFixed(2)}deg)`; h.style.setProperty('--s', (Math.sin(t * Math.PI) * .55).toFixed(3)); });
+  function pintaPantalla(j, x, dt) {   // cada panel persigue su ángulo con un tope de velocidad: aunque el dedo vaya muy rápido, se ve girar
+    if (!j.giran) return false; let falta = false; const { w, W } = j, a = x / j.largo; if (j.tipo !== 'pronto') j.hojas.style.setProperty('--e', lim(a * 1.02).toFixed(4)); const F0 = j.chica ? 0 : w, F = F0 + lim(a, -.03, 1.02) * (W - F0 + w * 1.5), cerrada = j.tipo === 'pronto';
+    j.giran.forEach((h, i) => { const t = cerrada ? .5 * lim(x / 30 - i * .08, 0, .22) : i === 0 && !j.chica ? 1 - lim(-a * 2, 0, .2) : suave(lim((F - i * w) / (w * 1.45))), meta = t * 180, de = h._g ?? meta, tope = 900 * dt, dif = (meta - de) * (1 - Math.exp(-dt * 26)); let g = de + lim(dif, -tope, tope); if (calma() || Math.abs(meta - g) < .2) g = meta; else falta = true; if (h._g === g) return; h._g = g; const u = g / 180; h.style.transform = `translate3d(0,0,${(Math.sin(u * Math.PI) * w * .42).toFixed(2)}px) rotateY(${(-g).toFixed(2)}deg)`; h.style.setProperty('--s', (Math.sin(u * Math.PI) * .55).toFixed(3)); }); return falta;
   }
 
   // ── Entrar. El enlace ya salió: nada lo espera ──
@@ -125,11 +125,11 @@
     } else if (j.abierto) { x += (L * 1.05 - x) * (1 - Math.exp(-dt * 14)); v = 0; }
     else {
       const m = j.sobre && j.tipo !== 'pronto' ? L * .1 : 0, ensena = j.ense && ahora() - j.ense < 460; if (calma()) { x = m; v = 0; } else if (ensena) [x, v] = resorte(x, v, L * .42, 110, 19, dt); else [x, v] = resorte(x, v, m, 120, 20, dt); if (x > L * 1.02 && v > 0) { x = L * 1.02; v = 0; }
-      if (Math.abs(v) < 2 && Math.abs(x - m) < .15 && !ensena) { x = m; v = 0; j.x = x; j.v = 0; pinta(j, x); return false; }
+      if (Math.abs(v) < 2 && Math.abs(x - m) < .15 && !ensena) { x = m; v = 0; j.x = x; j.v = 0; return !!pinta(j, x, dt); }
     }
-    j.x = x; j.v = v; pinta(j, x); return true;
+    j.x = x; j.v = v; pinta(j, x, dt); return true;
   }
-  const pinta = (j, x) => D ? pintaPantalla(j, x) : pintaSenal(j, x);
+  const pinta = (j, x, dt) => D ? pintaPantalla(j, x, dt) : pintaSenal(j, x);
 
   // ── Un solo reloj: trabaja mientras algo se mueve y se apaga en reposo ──
   let pedido = 0, antes = 0; const pide = () => { pedido ||= requestAnimationFrame(late); }, visible = j => j.ve && !document.hidden && (!j.sala || j.sala.classList.contains('ve')) && (!casa.contains(j.el) || casa.style.opacity === '' || +casa.style.opacity > 0);
@@ -145,7 +145,7 @@
   // ── Selector: solo en el prototipo ──
   const N = ['Señal', 'Pantalla'], prueba = nuevo('button', 'probador', document.body), cartel = nuevo('div', 'cartel', document.body); prueba.type = 'button'; cartel.setAttribute('role', 'status'); let tc = 0;
   function pon(i, dilo) {
-    if (raiz.dataset.b) juegos.forEach(j => limpia(j, true)); D = i; raiz.dataset.b = i + 1; try { localStorage.setItem('boton', i); } catch { /* sin guardar */ } prueba.innerHTML = `<span>Botón ${i + 1}</span><u aria-hidden="true">${N.map((_, k) => `<s${k === i ? ' class="ve"' : ''}></s>`).join('')}</u>`; prueba.setAttribute('aria-label', `Probar el otro diseño de botones. Ahora: ${N[i]}, ${i + 1} de ${N.length}`);
+    if (raiz.dataset.b) juegos.forEach(j => limpia(j, true)); D = i; raiz.dataset.b = i + 1; try { localStorage.setItem('boton', i); } catch { /* sin guardar */ } prueba.innerHTML = `<span>Botón ${i + 1}</span><u aria-hidden="true">${N.map((_, k) => `<s${k === i ? ' class="ve"' : ''}></s>`).join('')}</u>`; prueba.setAttribute('aria-label', `Botón ${i + 1}, ${N[i]}. Tocar para probar el otro diseño`);
     pide(); if (dilo) { cartel.textContent = `${i + 1}. ${N[i]}`; cartel.classList.add('ve'); clearTimeout(tc); tc = setTimeout(() => cartel.classList.remove('ve'), 1200); }
   }
   addEventListener('scroll', () => prueba.classList.toggle('lejos', scrollY > innerHeight * .4), { passive: true });
