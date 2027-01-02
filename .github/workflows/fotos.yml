@@ -1,0 +1,24 @@
+# Temporal: capturas del prototipo de la home. No se fusiona.
+name: Capturas prototipo home
+on:
+  push:
+    branches: [claude/home-prototipo-capturas]
+permissions:
+  contents: write
+concurrency:
+  group: capturas-home
+  cancel-in-progress: true
+jobs:
+  fotos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with: { node-version: 22 }
+      - run: npm i --no-save --no-audit --no-fund playwright@1 && npx playwright install --with-deps chromium
+      - run: node fotos.js p /tmp/sale
+      - if: always()
+        run: |
+          cd /tmp/sale && git init -q -b x && git add -A && git -c user.name=capturas -c user.email=capturas@users.noreply.github.com commit -qm "Capturas del prototipo"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/capturas-home-prototipo
