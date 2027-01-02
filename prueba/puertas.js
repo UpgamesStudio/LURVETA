@@ -11,7 +11,7 @@ in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 precision highp float;
 uniform vec2 C;uniform float F,T,Q;uniform vec3 O,B;uniform vec3 col[5];uniform vec4 sol[5];uniform float ax[5];uniform vec2 giro;
 out vec4 sale;
-const float D=7.,TH=.5,RA=1.05,ES=1.95,HT=5.2;
+const float AM=.52,SO=.62,D=7.,TH=.5,RA=1.05,ES=1.95,HT=5.2;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ruido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
 float yeso(vec2 p){return ruido(p*1.1)*.5+ruido(p*2.7+7.)*.3+ruido(p*9.+3.)*.2;}
@@ -24,35 +24,35 @@ vec3 muro(int i,vec3 p){
   float amb=.20+.13*smoothstep(0.,4.2,p.y)+.10*smoothstep(-5.,3.,p.x);
   amb*=1.-.42*exp(-max(p.y,0.)*2.6);
   float d=arco(vec2(p.x-ax[i],p.y),RA,ES);amb*=1.-.20*exp(-max(d,0.)*5.);
-  vec3 c=b*amb+b*vec3(1.,.80,.56)*sol[i].x*sol_(p,sol[i]);
-  c+=b*vec3(1.,.66,.36)*.30*exp(-(HT-p.y)*1.1);
-  float z=smoothstep(.17,.15,p.y);c*=1.-.28*z;c+=b*.10*smoothstep(.012,0.,abs(p.y-.16))*(1.-z);
+  vec3 c=b*amb*AM+b*vec3(1.,.74,.46)*sol[i].x*SO*sol_(p,sol[i]);
+  c+=b*vec3(1.,.66,.36)*.16*exp(-(HT-p.y)*1.1);
+  float z=smoothstep(.17,.15,p.y);c*=1.-.28*z;c+=b*.05*smoothstep(.012,0.,abs(p.y-.16))*(1.-z);
   return c+bola(p,vec3(0,0,-1),b);
 }
 vec3 piso(int i,vec3 p,float pie){
   int k=min(i,4);vec3 b=mix(vec3(.50,.40,.31),col[k],.50);b*=.92+.16*yeso(p.xz*.8+float(i)*5.);
   vec2 q=abs(fract(vec2(p.x/1.9+.31,p.z/1.9))-.5)*1.9;float j=.95-max(q.x,q.y);b*=1.-.30*smoothstep(.012+pie,.0,j)/(1.+pie*40.);
   float amb=.25;float zi=float(i)*D;if(i<5)amb*=1.-.40*exp(-max(zi-p.z,0.)*1.9);amb*=1.-.35*exp(-max(p.z-(zi-D+TH),0.)*1.9);
-  vec3 c=b*amb;if(i<5)c+=b*vec3(1.,.82,.60)*sol[k].x*1.05*sol_(p,sol[k]);
+  vec3 c=b*amb*AM;if(i<5)c+=b*vec3(1.,.76,.50)*sol[k].x*SO*sol_(p,sol[k]);
   return c+bola(p,vec3(0,1,0),b);
 }
 vec3 canto(int i,vec3 p,vec3 n){
   vec3 b=mix(col[i],i<4?col[i+1]:vec3(.16,.20,.38),.35);b*=.92+.16*yeso(vec2(p.z*2.+p.y,p.y+p.x));
   float u=clamp((p.z-float(i)*D)/TH,0.,1.);float amb=.16+.16*max(-n.x,0.)+.07*max(n.x,0.)+.05*u;amb*=1.-.35*exp(-max(p.y,0.)*2.6);
-  vec3 c=b*amb;if(i<4&&n.x<0.)c+=b*vec3(1.,.8,.56)*sol[i+1].x*.5*sol_(p+vec3(0,0,TH),sol[i+1]);
+  vec3 c=b*amb*AM;if(i<4&&n.x<0.)c+=b*vec3(1.,.74,.46)*sol[i+1].x*SO*.5*sol_(p+vec3(0,0,TH),sol[i+1]);
   return c+bola(p,n,b);
 }
 // Afuera: cielo, la casa encendida y el agua
-vec3 cielo(vec3 rd,float px){
+vec3 cielo(vec3 rd,float px,float es){
   float y=rd.y/length(rd.xz);vec3 c=mix(vec3(.088,.115,.27),vec3(.018,.026,.085),smoothstep(0.,.62,y));c+=vec3(.16,.085,.085)*exp(-max(y,0.)*9.);
   vec2 a=vec2(atan(rd.x,rd.z),y)*26.;vec2 k=floor(a);float h=h1(k+3.7);
-  if(h>.72&&y>.0){vec2 o=vec2(h1(k+9.1),h1(k+1.3))*.7+.15;float r=(.55+1.1*h1(k+5.))*px*26.;float d=length(fract(a)-o);
+  if(es>.5&&h>.72&&y>.0){vec2 o=vec2(h1(k+9.1),h1(k+1.3))*.7+.15;float r=(.55+1.1*h1(k+5.))*px*26.;float d=length(fract(a)-o);
     c+=vec3(.95,.95,1.)*smoothstep(r*1.5,r*.3,d)*(.25+.75*h1(k+2.2))*(.8+.2*sin(T*1.1+h*60.))*smoothstep(.0,.12,y);}
   return c;
 }
 const vec2 CU=vec2(.9578,.2874);   // por dónde corre la fachada
-vec3 casa(vec3 ro,vec3 rd,float px){
-  vec3 c=cielo(rd,px);vec2 n=vec2(-CU.y,CU.x),P=vec2(0.,float(5)*D+6.5);
+vec3 casa(vec3 ro,vec3 rd,float px,float es){
+  vec3 c=cielo(rd,px,es);vec2 n=vec2(-CU.y,CU.x),P=vec2(0.,float(5)*D+6.5);
   float t=dot(P-ro.xz,n)/dot(rd.xz,n);if(t<0.)return c;vec3 q=ro+rd*t;float U=dot(q.xz-P,CU),a=t*px*1.2;
   float alto=smoothstep(3.95+a,3.95-a,q.y);if(alto<=0.)return c;
   float per=3.05,id=floor(U/per),x=U-per*(id+.5);float d=arco(vec2(x,q.y),1.02,1.85);
@@ -73,7 +73,7 @@ vec3 traza(vec3 ro,vec3 rd,float px,bool rebote,out float tp){
     float zi=float(i)*D,ti=(zi-ro.z)/rd.z,tb=(zi+TH-ro.z)/rd.z;if(tb<=0.)continue;
     if(ti>0.){
       if(tf<ti){tp=tf;fin=i;if(!rebote)c+=paso*piso(i,ro+rd*tf,tf*px);return c;}
-      if(tc<ti){vec3 p=ro+rd*tc;float v=abs(fract(p.z/1.4)-.5);return c+paso*col[i]*(.09+.10*smoothstep(.16,.2,v));}
+      if(tc<ti){vec3 p=ro+rd*tc;float v=abs(fract(p.z/1.4)-.5);return c+paso*col[i]*(.04+.05*smoothstep(.16,.2,v));}
       vec3 p=ro+rd*ti;float a=smoothstep(-.7,.7,arco(vec2(p.x-ax[i],p.y),RA,ES)/(ti*px));
       if(a>0.){c+=paso*a*muro(i,p);paso*=1.-a;if(paso<.01)return c;}
     }
@@ -90,11 +90,12 @@ vec3 traza(vec3 ro,vec3 rd,float px,bool rebote,out float tp){
   if(tf<1e8){vec3 p=ro+rd*tf;
     if(p.z<zt){tp=tf;if(!rebote){vec3 b=vec3(.10,.12,.22)*(.85+.3*yeso(p.xz));vec2 q=abs(fract(vec2(p.x/1.9+.31,p.z/1.9))-.5)*1.9;b*=1.-.3*smoothstep(.02+tf*px,0.,.95-max(q.x,q.y))/(1.+tf*px*40.);b+=vec3(.20,.08,.04)*exp(-max(p.z-4.*D-TH,0.)*1.2);c+=paso*(b+bola(p,vec3(0,1,0),vec3(.3)));}return c;}
     if(rebote)return c;
+    vec2 nn=vec2(-CU.y,CU.x);float tc2=dot(vec2(0.,5.*D+6.5)-ro.xz,nn)/dot(rd.xz,nn);if(tc2>0.&&tc2<tf)return c+paso*casa(ro,rd,px,0.);
     float le=exp(-tf*.03);float w=(ruido(vec2(p.x*1.3,p.z*3.6-T*.35))+ruido(vec2(p.x*2.9+T*.2,p.z*8.))*.5-.75)*le;
     vec3 r2=normalize(vec3(rd.x+w*.03,-rd.y+w*.05,rd.z));r2.y=abs(r2.y);float fr=.35+.5*pow(1.-max(-rd.y/length(rd),0.),4.);
-    vec3 a=casa(p,r2,px);a+=vec3(0);return c+paso*(vec3(.010,.016,.045)+a*fr*.95);
+    vec3 a=casa(p,r2,px*1.6,0.);return c+paso*(vec3(.010,.016,.045)+a*fr*.95);
   }
-  return c+paso*casa(ro,rd,px);
+  return c+paso*casa(ro,rd,px,rebote?0.:1.);
 }
 void main(){
   vec2 f=vec2(gl_FragCoord.x-C.x,gl_FragCoord.y-C.y);vec3 rd=normalize(vec3(f/F,1.));
@@ -104,18 +105,22 @@ void main(){
     vec3 e=traza(p+vec3(0,.001,0),r,px*2.5,true,t2);c=mix(c,e,k);}
   // la bolita del menú, encendida: va adelante y te guía
   vec3 m=B-O;float s=dot(m,rd);if(s>.1){float d=length(m-rd*s);float R=.055;vec3 h=vec3(1.,.60,.24);c+=h*Q*(.030/(d*d*5.+.02))*.45;c=mix(c,vec3(1.,.80,.52)*1.5,smoothstep(R+s*px,R-s*px,d)*min(1.,Q*1.4));}
-  c=1.-exp(-c*2.35);c=pow(c,vec3(.4545));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.06);
+  c=1.-exp(-c*1.5);c=pow(c,vec3(.4545));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.06);
   c+=(h1(gl_FragCoord.xy+fract(T)*61.)-.5)/255.*1.6;sale=vec4(c,1);
 }`;
-  const pr = gl.createProgram();
-  for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) { console.error(gl.getShaderInfoLog(x)); return null; } gl.attachShader(pr, x); }
-  gl.linkProgram(pr); if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(gl.getProgramInfoLog(pr)); return null; }
-  gl.useProgram(pr); const u = n => gl.getUniformLocation(pr, n), U = { C: u('C'), F: u('F'), T: u('T'), Q: u('Q'), O: u('O'), B: u('B'), giro: u('giro') };
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+  const pr = gl.createProgram(), par = gl.getExtension('KHR_parallel_shader_compile'), U = {};
+  const piezas = [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]].map(([t, s]) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); gl.attachShader(pr, x); return x; });
+  gl.linkProgram(pr);
   const lin = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
   // Las paredes de su casa, en orden: arena, cal, vino, ocre y terracota. Sol: fuerza, lugar, separación y ancho de las ventanas
-  const AX = [0, .35, -.15, .3, 0], COL = ['#c99a68', '#d8ccb4', '#6a1f1c', '#c4743a', '#b8492f'], SOL = [[.62, .9, 2.7, .74], [.95, 2.2, 7, 2.3], [.55, .2, 2.5, .62], [.6, 1.6, 3.4, 1.0], [.34, .4, 2.9, .5]];
-  gl.uniform3fv(u('col'), COL.flatMap(lin)); gl.uniform4fv(u('sol'), SOL.flat()); gl.uniform1fv(u('ax'), AX);
+  const AX = [0, .35, -.15, .3, 0], COL = ['#c99a68', '#d8ccb4', '#6a1f1c', '#c4743a', '#b8492f'], SOL = [[.8, .9, 2.7, .74], [.8, 2.2, 7, 2.3], [1.3, 1.1, 7, 1.25], [.8, 1.6, 3.4, 1.0], [.6, .4, 2.9, .5]];
+  function prepara() {
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) { console.error(piezas.map(x => gl.getShaderInfoLog(x)).join(' ')); return false; }
+    gl.useProgram(pr); const u = n => gl.getUniformLocation(pr, n); for (const n of ['C', 'F', 'T', 'Q', 'O', 'B', 'giro']) U[n] = u(n);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); const lp = gl.getAttribLocation(pr, 'p'); gl.enableVertexAttribArray(lp); gl.vertexAttribPointer(lp, 2, gl.FLOAT, false, 0, 0);
+    gl.uniform3fv(u('col'), COL.flatMap(lin)); gl.uniform4fv(u('sol'), SOL.flat()); gl.uniform1fv(u('ax'), AX); return true;
+  }
+  const lista = new Promise(ok => { const mira = () => par && !gl.getProgramParameter(pr, par.COMPLETION_STATUS_KHR) ? setTimeout(mira, 30) : ok(prepara()); setTimeout(mira, par ? 30 : 0); });
 
   let w = 0, h = 0, z = 0, mira = 0, escala = 0, hecho = -1;
   const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sv = (a, b, x) => { x = lim((x - a) / (b - a)); return x * x * x * (x * (x * 6 - 15) + 10); }, mez = (a, b, t) => a + (b - a) * t;
@@ -131,6 +136,7 @@ void main(){
   }
   let reloj = 0;
   const api = {
+    lista,
     get z() { return z; }, set z(v) { z = v; },
     mira(v) { mira = v; }, reloj(v) { reloj = v; },
     tam(dpr) { const r = [lienzo.clientWidth, lienzo.clientHeight]; w = r[0]; h = r[1]; escala = dpr; const a = Math.max(1, Math.round(w * dpr)), b = Math.max(1, Math.round(h * dpr)); if (lienzo.width !== a || lienzo.height !== b) { lienzo.width = a; lienzo.height = b; } },
