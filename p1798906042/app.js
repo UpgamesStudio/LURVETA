@@ -139,9 +139,10 @@
   const L = (a, b, g, h) => ({ a: rgb(a), b: rgb(b), g: [...g.slice(0, 3), rgb(g[3]), g[4]], h: [...h.slice(0, 3), rgb(h[3]), h[4]] });
   const LUZ = {
     casa: L('#07070A', '#07070A', [.5, .3, .6, '#8a5526', 0], [.5, 1, .6, '#6b3d1a', .05]),
+    aire: L('#0A0705', '#100906', [.5, .78, .6, '#9a5a28', .34], [.08, .2, .5, '#4a2a16', .22]),
     video: L('#0A0807', '#120B07', [.5, .66, .55, '#a4602a', .34], [.1, .05, .5, '#5a3216', .22]),
-    crear: L('#0B0912', '#0E0A16', [.66, .28, .55, '#5b3aa6', .4], [.06, .86, .5, '#8a4436', .26]),
-    orbita: L('#0B0910', '#100A10', [.5, .42, .6, '#5a41a8', .3], [.92, .96, .5, '#a4602a', .28]),
+    crear: L('#0D0706', '#120908', [.66, .3, .6, '#8e3d24', .42], [.04, .9, .5, '#3a3f72', .24]),
+    orbita: L('#090A14', '#0D0C16', [.5, .42, .6, '#3d4584', .38], [.92, .96, .5, '#a4602a', .28]),
     ganar: L('#0C0806', '#140C06', [.42, .3, .6, '#c07a2c', .36], [.95, .9, .5, '#7b3a2f', .24]),
     confianza: L('#0D0806', '#160B08', [.5, .36, .62, '#8a5f38', .36], [.5, 1.05, .5, '#6b2a1c', .26]),
     preguntas: L('#090B17', '#151C38', [.5, 1.1, .7, '#4a5c98', .42], [.95, .0, .4, '#4a2f5a', .16]),
@@ -153,7 +154,7 @@
   const ex = Float32Array.from({ length: 256 }, (_, i) => Math.exp(-i / 42)); let tramos = [], pedida = 0, alumbra = null, sombra = -1;
   const destello = mini(8, 12), cd = destello.getContext('2d'), halo = mini(2, 3), ch = halo.getContext('2d');
   function planoLuz() { const y = e => e.getBoundingClientRect().top + scrollY, t = raiz.scrollHeight;
-    tramos = [[0, LUZ.casa], [vh * .35, LUZ.casa], ...['video', 'crear', 'orbita', 'ganar', 'confianza', 'preguntas', 'entrar'].map(k => { const e = document.getElementById(k); return [Math.min(t - vh * 1.2, y(e) + Math.min(e.offsetHeight, vh * 1.2) / 2 - vh / 2), LUZ[k]]; }), [t - vh, LUZ.fin]];
+    tramos = [[0, LUZ.casa], [vh * .3, LUZ.casa], [vh * .62, LUZ.aire], ...['video', 'crear', 'orbita', 'ganar', 'confianza', 'preguntas', 'entrar'].map(k => { const e = document.getElementById(k); return [Math.min(t - vh * 1.2, y(e) + Math.min(e.offsetHeight, vh * 1.2) / 2 - vh / 2), LUZ[k]]; }), [t - vh, LUZ.fin]];
     pideLuz();
   }
   function pintaLuz() {
@@ -181,7 +182,7 @@
   // La pared se deshace de abajo hacia arriba mientras la página sube: la noche cae detrás y los granos salen con el color de la casa
   function deshace(s) {
     const p = lim(s / (vh * .66)); if (p === sombra) return; sombra = p; const o = lim(1.04 - p * 1.9); $('.salas', casa).style.opacity = $('.riel', casa).style.opacity = casa.style.opacity = o; casa.style.pointerEvents = p > .5 ? 'none' : '';
-    if (!C.gl || quieto) { cae.style.transform = 'translate3d(0,-82%,0)'; cae.style.opacity = suave(p); } else { cae.style.opacity = 1; cae.style.transform = `translate3d(0,${(-p * 82).toFixed(2)}%,0)`; } fondo.style.visibility = p >= 1 ? 'hidden' : ''; const d = p < .8; if (d !== dentro) { dentro = d; enCasa(); } tono();
+    if (!C.gl || quieto) { cae.style.transform = 'translate3d(0,-82%,0)'; cae.style.opacity = suave(p); } else { cae.style.opacity = 1; cae.style.transform = `translate3d(0,${(-p * 82).toFixed(2)}%,0)`; } fondo.style.opacity = lim((1 - p) / .16); fondo.style.visibility = p >= 1 ? 'hidden' : ''; const d = p < .8; if (d !== dentro) { dentro = d; enCasa(); } tono();
   }
   casa.addEventListener('focusin', () => { if (sombra > .4) scrollTo({ top: 0, behavior: 'instant' }); });   // con teclado o lector de pantalla, volver a la casa la enciende
 

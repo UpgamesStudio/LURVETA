@@ -12,7 +12,7 @@
 
 /* Entrada: la grande arriba; abajo, las otras dos con aire */
 .sala .tres{grid-template-columns:1fr 1fr;gap:.85rem;width:100%}.tres .p-web{grid-column:1/-1}.tres .p-pronto{order:3}.tres .p-web .tx{font-size:1.75rem}
-.chica{--al:5.9rem;--tx:1rem}.chica .tx{font-size:1.1875rem;line-height:1.16;white-space:normal;max-width:8.4rem;letter-spacing:-.02em}.chica .letra{gap:.25rem}.chica.p-pronto .det{color:var(--am)}.cerrada .det{color:var(--am)!important}
+.chica{--al:5.9rem;--tx:1rem}.chica .tx{font-size:1.1875rem;line-height:1.16;white-space:normal;max-width:8.4rem;letter-spacing:-.02em}.chica .letra{gap:.25rem}.chica.p-pronto .det{color:var(--am)}.cerrada .det{color:var(--am)!important}.casa.dia .cerrada :is(.tx,.pide){color:var(--tinta)}.casa.dia .cerrada .det{color:#8A3509!important}
 .cajon{display:block;width:min(21.5rem,100%)}.cajon .juego{--al:4.5rem}.cajon .tx{font-size:1.3125rem}.texto .cajon{margin-top:1.3rem}.fila .cajon{flex:none}
 .puertas3 .cajon{width:100%}.puertas3 .juego{--al:5.4rem}
 @media(min-width:64rem){.juego{--al:6.2rem;--tx:1.7rem}.sala .tres{width:33rem;max-width:100%;gap:1rem}.tres .p-web .tx{font-size:2rem}.chica{--al:6.1rem;--tx:1.3rem}.chica .tx{font-size:1.3125rem;max-width:none;white-space:nowrap}.bt .det,.pide{font-size:1.0625rem}.cajon{width:23rem}.cajon .juego{--al:5.1rem}.cajon .tx{font-size:1.5rem}.texto .cajon{margin-top:2rem}.puertas3 .cajon{margin:0}.puertas3 .juego{--al:6.2rem}}
