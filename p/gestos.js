@@ -19,7 +19,7 @@
       o.lit = capa('span', 'lit', b); o.lit.textContent = tx.textContent; b.classList.add('bt'); b.draggable = false; b.dataset.tipo = tipo; return o;
     });
     j.pide = capa('span', 'pide'); j.vidrio = capa('span', 'vidrio'); j.vidrio.innerHTML = '<i class="foco"></i><i class="foco nexa"></i><i class="filo"><b></b></i><svg viewBox="0 0 40 20"><path class="izq" d="M9 5l-5 5 5 5"/><path class="der" d="M31 5l5 5-5 5"/></svg>'; j.foco = todos('.foco', j.vidrio); j.filo = $('.filo b', j.vidrio); j.fle = $('svg', j.vidrio); j.gota = capa('span', 'gota');
-    j.lienzo = capa('canvas', 'hilo'); j.cx = j.lienzo.getContext('2d'); el._j = j; juegos.push(j); oye(j); return j;
+    j.lienzo = capa('canvas', 'hebra'); j.cx = j.lienzo.getContext('2d'); el._j = j; juegos.push(j); oye(j); return j;
   }
   // Las medidas se toman una vez, con la pieza quieta; nunca a mitad del gesto
   function mide(j) {
@@ -36,10 +36,10 @@
   function vuelve(ya) { if (!cam.j) return; cam.j.zona.classList.remove('va'); raiz.classList.remove('entrando'); cam.de = ya ? 0 : cam.e; cam.a = 0; cam.t0 = ahora(); if (ya) cam.e = 0; }
   function ambienta(dt) {
     const s = 1 - Math.exp(-dt * 13); luz.f += (luz.meta - luz.f) * s; if (Math.abs(luz.meta - luz.f) < .004) luz.f = luz.meta; cam.k += (cam.meta - cam.k) * (1 - Math.exp(-dt * 9)); if (Math.abs(cam.meta - cam.k) < .002) cam.k = cam.meta;
-    for (const b of brillos) { b.style.visibility = luz.f ? 'visible' : 'hidden'; if (!luz.f) continue; b.style.transform = `translate3d(${luz.x.toFixed(1)}px,${luz.y.toFixed(1)}px,0)`; b.children[0].style.opacity = luz.f * (1 - luz.n); b.children[1].style.opacity = luz.f * luz.n; }
+    for (const b of brillos) { b.style.visibility = luz.f ? 'visible' : 'hidden'; if (!luz.f) continue; b.style.transform = `translate3d(${luz.x.toFixed(1)}px,${luz.y.toFixed(1)}px,0)`; const F = luz.f * (1 - lim(cam.e * 1.6)); b.children[0].style.opacity = F * (1 - luz.n); b.children[1].style.opacity = F * luz.n; }
     let anda = luz.f !== luz.meta || cam.k !== cam.meta; if (cam.j) { const t = lim((ahora() - cam.t0) / (cam.a ? EN : SALE)); cam.e = mez(cam.de, cam.a, curva(t)); if (t < 1) anda = true; }
-    const e = cam.e, j = cam.j; if (j && !j.casa) { cam.el.style.scale = e ? 1 + e * 1.15 : ''; cam.el.style.translate = e ? `${cam.dx * e}px ${cam.dy2 * e}px` : ''; }
-    const en = j && j.casa ? e : 0, W = casa.clientWidth, H = casa.clientHeight, [fx, fy] = pc.matches ? [.71, .55] : j && j.uno ? [.5, .33] : [.435, .27], k = (1 + .045 * cam.k) * (1 + (pc.matches ? 1.05 : 1.35) * en), X = mez(cam.x, W * fx, lim(en * 3)), Y = mez(cam.y, H * fy, lim(en * 3));
+    const e = cam.e, j = cam.j; if (j && !j.casa) { cam.el.style.scale = e ? 1 + e * .7 : ''; cam.el.style.translate = e ? `${cam.dx * e * .7}px ${cam.dy2 * e * .7}px` : ''; }
+    const en = j && j.casa ? e : 0, W = casa.clientWidth, H = casa.clientHeight, [fx, fy] = pc.matches ? [.71, .55] : j && (j.uno || cam.nexa) ? [.5, .33] : [.435, .27], k = (1 + .045 * cam.k) * (1 + (pc.matches ? 1.05 : 1.35) * en), X = mez(cam.x, W * fx, lim(en * 3)), Y = mez(cam.y, H * fy, lim(en * 3));
     for (const q of [ventana, ambiente]) { if (k === 1) { q.style.scale = q.style.translate = ''; continue; } const oy = q === ventana ? 0 : q.offsetHeight / 2; q.style.scale = k.toFixed(5); q.style.translate = `${((1 - k) * (X - q.offsetLeft - q.offsetWidth / 2) + (W / 2 - W * fx) * en).toFixed(2)}px ${((1 - k) * (Y - q.offsetTop - oy) + (H * .46 - H * fy) * en).toFixed(2)}px`; }
     velo.style.opacity = en ? 1 - .9 * en : ''; cuadroN.style.opacity = cam.nexa ? suave(lim(e * 2.6)) : 0; sombra.style.opacity = cam.nexa ? suave(lim(e * 2.6)) : 0;
     if (j && !cam.a && !e) { cam.j = null; cam.nexa = false; } return anda;
@@ -89,7 +89,7 @@
     const d = j.dedo, q = calma();
     if (d && !d.fijo) {
       d.quita *= Math.exp(-dt * 11); let r = d.desde + d.x - d.x0 + d.quita; const L = r < 0 ? j.Li : j.Ld, s = Math.sign(r), a = Math.abs(r) / L;
-      if (d.tope) r = r > 0 ? 30 * (1 - Math.exp(-r / 70)) : 0; else if (j.uno && r < 0) r = -7 * (1 - Math.exp(r / 40)); else if (a > 1) r = s * (L + 5 * (1 - Math.exp(-(a - 1) * L / 40))); else if (a > .72) r = s * L * mez(a, 1, suave(lim((a - .72) / .24)));
+      if (d.tope) r = r > 0 ? 30 * (1 - Math.exp(-r / 70)) : 0; else if (j.uno && r < 0) r = -7 * (1 - Math.exp(r / 40)); else if (a > 1) r = s * (L + 5 * (1 - Math.exp(-(a - 1) * L / 40))); else if (a > .78) r = s * L * mez(a, 1, suave(lim((a - .78) / .2)));
       j.v = (r - j.x) / Math.max(dt, .001); j.x = r; j.dy += (Math.tanh((d.y - d.y0) / 70) * (j.uno ? 8 : 12) * lim(d.lejos / 20) - j.dy) * (1 - Math.exp(-dt * 26)); j.vy = 0; j.on += (Math.min(2, Math.abs(j.v) * .0016) - j.on) * (1 - Math.exp(-dt * 10));
       const arm = !d.tope && Math.abs(j.x) >= L * .985; if (arm && !j.arm) { j.armT = ahora(); vibra(10); } j.arm = arm; if (arm && ahora() - j.armT > 420) pideTexto(j, 'Suelta para abrir'); else if (!arm && d.lejos > 8) pideTexto(j, '');
     } else {
@@ -97,8 +97,8 @@
       if (q && !j.abierto) { j.x = m; j.v = 0; } else [j.x, j.v] = j.abierto ? resorte(j.x, j.v, m, 260, 32, dt) : resorte(j.x, j.v, m, 150, 17, dt); if (j.abierto && (j.x - m) * Math.sign(m) > 0) { j.x = m; j.v = 0; } if (j.uno && j.x < -7) { j.x = -7; j.v = Math.abs(j.v) * .2; }
       [j.dy, j.vy] = resorte(j.dy, j.vy, 0, 420, 16, dt); j.on *= Math.exp(-dt * 3.4);
     }
-    j.fase += dt * 62; j.a = lim(j.x / largo(j), -1, 1); const f = Math.abs(j.a), b = j.abierto ? 1 : 0; j.giro = (j.giro || 0) + (b - (j.giro || 0)) * (1 - Math.exp(-dt * 11)); for (const o of j.ops) { const mia = j.uno ? 1 : o.tipo === 'web' ? lim(.5 + j.a * 2.2) : o.tipo === 'nexa' ? lim(.5 - j.a * 2.2) : 0, otro = j.uno ? 0 : 1 - suave(mia < .5 ? mia * 2 : 1); o.op = 1 - otro * .68 * suave(lim(f * 1.5)); if (o.tipo === 'pronto' && !j.uno) o.op = 1 - .55 * suave(lim(f * 1.5)); o.b.style.opacity = o.op.toFixed(3); }
-    if ((d && !d.fijo && !d.tope) || j.abierto) acompana(j, 1); const quieto = Math.abs(j.v) < 3 && Math.abs(j.vy) < 3 && Math.abs(j.dy) < .1 && j.on < .06 && !d && Math.abs(j.x - (j.abierto ? j.meta : j.sobre ? j.x : 0)) < .1 && Math.abs(b - j.giro) < .01; if (quieto) { j.on = j.dy = j.v = 0; } return !quieto;
+    let vivas = false; j.fase += dt * 62; j.a = lim(j.x / largo(j), -1, 1); const f = Math.abs(j.a), b = j.abierto ? 1 : 0; j.giro = (j.giro || 0) + (b - (j.giro || 0)) * (1 - Math.exp(-dt * 11)); for (const o of j.ops) { const mia = j.uno ? 1 : o.tipo === 'web' ? lim(.5 + j.a * 2.2) : o.tipo === 'nexa' ? lim(.5 - j.a * 2.2) : 0, otro = j.uno ? 0 : 1 - suave(mia < .5 ? mia * 2 : 1); const va = o.tipo === 'pronto' && !j.uno ? 1 - .5 * suave(lim(f * 1.5)) : 1 - otro * .58 * suave(lim(f * 1.5)); o.op = (o.op ?? 1) + (va - (o.op ?? 1)) * (1 - Math.exp(-dt * 15)); if (Math.abs(va - o.op) < .004) o.op = va; else vivas = true; o.b.style.opacity = o.op.toFixed(3); }
+    if ((d && !d.fijo && !d.tope) || j.abierto) acompana(j, 1); const quieto = Math.abs(j.v) < 3 && Math.abs(j.vy) < 3 && Math.abs(j.dy) < .1 && j.on < .06 && !vivas && !d && Math.abs(j.x - (j.abierto ? j.meta : j.sobre ? j.x : 0)) < .1 && Math.abs(b - j.giro) < .01; if (quieto) { j.on = j.dy = j.v = 0; } return !quieto;
   }
 
   // ═══ 1 · Hilo de luz ═══
