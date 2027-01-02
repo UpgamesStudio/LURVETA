@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Lurveta: prototipo de la home</title>
+<meta name="claude:search" content="Prototipo interactivo de una portada web. Una casa se recorre por salas, con video y pantallas reales; al bajar, su pared se vuelve arena y los granos forman cada parte: el marco de los videos, lo que se crea, cien marcas, seis arcos y la casa de noche. Botones que se deslizan y dos videos sin sonido. También: landing, página de inicio.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#07070A">
+<link rel="preload" href="m/serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="m/serif-i.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="m/outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="gestos.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<!-- Detrás de todo: una sola luz que cambia de color, la casa y la arena que sale de ella -->
+<canvas class="luz" id="luz" width="64" height="128" aria-hidden="true"></canvas>
+<div class="fondo" id="fondo" aria-hidden="true">
+  <canvas class="ambiente" width="64" height="40"></canvas>
+  <div class="ventana">
+    <picture><source media="(min-width:64rem)" srcset="m/d-entrada.webp"><img src="m/n-entrada.webp" alt="" width="936" height="1320" fetchpriority="high"></picture>
+    <video class="v-entrada" muted loop playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+    <video class="v-casa" muted playsinline preload="none" disablepictureinpicture tabindex="-1"></video>
+    <img class="fija" alt=""><img class="fija" alt="">
+  </div>
+  <div class="velo"></div>
+  <div class="cae"></div>
+</div>
+<canvas class="campo" id="campo" aria-hidden="true"></canvas>
+
+<header class="barra" id="barra">
+  <canvas class="bruma" id="bruma" width="64" height="20" aria-hidden="true"></canvas>
+  <a class="marca" href="#casa" aria-label="Lurveta, inicio"><svg viewBox="4 8.5 421.4 89.5" aria-hidden="true"><path class="aro" d="M74.37 49.97A29 29 0 1 1 52.03 27.63"/><circle cx="77" cy="25" r="10.5"/><path class="letras" d="M131.6 16.2V89H118.7V16.2Z M174.6 66.1V34.4H187.5V89H175V79.3H174.4Q172.6 83.9 168.4 86.8Q164.2 89.7 158 89.7Q152.6 89.7 148.6 87.3Q144.5 84.9 142.2 80.3Q139.9 75.7 139.9 69.2V34.4H152.7V67.2Q152.7 72.3 155.5 75.4Q158.4 78.5 163 78.5Q165.9 78.5 168.5 77.1Q171.2 75.7 172.9 73Q174.6 70.2 174.6 66.1Z M195.7 89V34.4H208.2V43.6H208.8Q210.2 38.8 213.9 36.2Q217.6 33.7 222.2 33.7Q223.3 33.7 224.6 33.8Q226 33.9 226.8 34V45.8Q226 45.5 224.2 45.3Q222.5 45.2 220.9 45.2Q217.3 45.2 214.5 46.7Q211.7 48.2 210.2 50.8Q208.6 53.5 208.6 57V89Z M280.9 34.4 261.4 89H247.2L227.8 34.4H241.5L254.1 75H254.7L267.3 34.4Z M307.1 90.1Q298.9 90.1 292.9 86.6Q287 83.2 283.8 76.9Q280.6 70.6 280.6 62Q280.6 53.6 283.8 47.2Q286.9 40.9 292.7 37.3Q298.5 33.7 306.3 33.7Q311.3 33.7 315.8 35.3Q320.3 36.9 323.8 40.3Q327.3 43.7 329.3 48.9Q331.3 54.1 331.3 61.3V65.3H286.6V56.6H324.9L318.9 59.2Q318.9 54.5 317.5 51.1Q316.1 47.6 313.3 45.7Q310.5 43.7 306.4 43.7Q302.2 43.7 299.3 45.7Q296.4 47.6 294.8 50.9Q293.3 54.2 293.3 58.3V64.3Q293.3 69.3 295.1 72.8Q296.8 76.4 299.9 78.2Q303.1 80.1 307.3 80.1Q310 80.1 312.3 79.3Q314.6 78.5 316.2 76.9Q317.8 75.3 318.7 73L330.7 74.4Q329.6 79.1 326.4 82.7Q323.3 86.2 318.4 88.1Q313.4 90.1 307.1 90.1Z M364.2 34.4V44.4H333V34.4ZM340.6 21.4H353.5V72.6Q353.5 75.8 354.9 77.4Q356.3 78.9 359.4 78.9Q360.2 78.9 361.2 78.7Q362.2 78.6 363.1 78.4L365.3 88.5Q363.2 89.1 361.1 89.4Q359 89.7 356.9 89.7Q349.3 89.7 345 85.7Q340.6 81.7 340.6 74.7Z M385.9 90.1Q380.6 90.1 376.5 88.2Q372.3 86.4 369.9 82.7Q367.5 79 367.5 73.7Q367.5 69.1 369.3 66.1Q371 63 373.9 61.2Q376.9 59.4 380.6 58.5Q384.3 57.5 388.2 57.1Q393.1 56.6 396.1 56.2Q399 55.8 400.4 54.9Q401.7 54 401.7 52.2V51.9Q401.7 48 399.4 45.8Q397 43.6 392.5 43.6Q387.8 43.6 385 45.6Q382.3 47.7 381.3 50.5L369.3 48.8Q370.8 43.8 374 40.4Q377.3 37.1 382 35.4Q386.7 33.7 392.4 33.7Q396.4 33.7 400.3 34.6Q404.2 35.5 407.4 37.7Q410.7 39.8 412.7 43.4Q414.6 47.1 414.6 52.5V89H402.3V81.5H401.9Q400.7 83.7 398.6 85.7Q396.4 87.7 393.3 88.9Q390.1 90.1 385.9 90.1ZM389.1 80.7Q393 80.7 395.9 79.1Q398.7 77.6 400.3 75Q401.8 72.4 401.8 69.4V63Q401.2 63.5 399.8 63.9Q398.4 64.3 396.5 64.7Q394.7 65 393 65.3Q391.3 65.5 390 65.7Q387.1 66.1 384.9 67Q382.6 67.9 381.3 69.4Q379.9 71 379.9 73.5Q379.9 77 382.5 78.8Q385.1 80.7 389.1 80.7Z"/></svg></a>
+  <nav aria-label="Secciones"><a href="#crear">Crear</a><a href="#ganar">Ganar</a><a href="#confianza">Confianza</a><a href="#preguntas">Preguntas</a><a href="https://lurveta.com/lurveta-new/">Lo nuevo</a></nav>
+  <a class="entrar" href="https://lurveta.com/login.html">Entrar</a>
+  <button class="abre" id="abre" type="button" aria-haspopup="dialog"><span>Menú</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16M4 15h16"/></svg></button>
+</header>
+
+<main id="contenido">
+
+<!-- 1 · La casa: una sola pantalla que se recorre por salas -->
+<div class="umbral">
+<section class="casa" id="casa" aria-label="Lurveta por dentro">
+  <div class="salas" aria-live="polite">
+    <article class="sala" data-sala="entrada">
+      <a class="nuevo" href="https://lurveta.com/lurveta-new/#hoy">Conoce lo más nuevo de Lurveta<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      <h1>Todo lo que se crea, <em>vive aquí.</em></h1>
+      <p class="lema">Descubre, descarga y publica juegos, mods y apps para PC y Android.<span class="solo-pc"> Nexa, nuestra IA, te ayuda a elegir.</span></p>
+      <div class="tres">
+        <a class="pri" href="https://lurveta.com/public/biblioteca.html">Abrir en la web</a>
+        <button class="sec" type="button" data-pronto aria-describedby="aviso"><span>Descargar Lurveta app</span><small>Muy pronto</small></button>
+        <a class="sec" href="https://lurveta.com/nexa/"><span>Descargar Nexa</span><small>Para Android</small></a>
+      </div>
+      <button class="sigue" type="button" data-ir="1">Pasa a Academy<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="aviso" id="aviso" role="status"></p>
+    </article>
+    <article class="sala" data-sala="biblioteca">
+      <h2>Encuentra algo <em>que no conocías.</em></h2>
+      <p>Juegos, mods y apps de creadores independientes, con capturas y reseñas. Los bajas aquí mismo, sin anuncios, y antes pasan por un antivirus.</p>
+      <div class="fila"><a class="pri" href="https://lurveta.com/public/biblioteca.html">Explorar la biblioteca</a><button class="sigue" type="button" data-ir="3">Pasa a Videos<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </article>
+    <article class="sala" data-sala="academy">
+      <h2>Aprende a programar, <em>programando.</em></h2>
+      <p>Escribes código y lo ejecutas en la misma lección, con Nexa de tutor y un certificado al terminar. Viene con Premium y Avanzado desde 30 días.</p>
+      <div class="fila"><a class="pri" href="https://lurveta.com/public/academy.html">Ver los cursos</a><button class="sigue" type="button" data-ir="2">Pasa a Biblioteca<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </article>
+    <article class="sala" data-sala="videos">
+      <h2>Muestra <em>cómo lo hiciste.</em></h2>
+      <p>Tutoriales, gameplays y reseñas de la comunidad. Sube los tuyos, y si alguien te apoya, el 90 % es para ti.</p>
+      <div class="fila"><a class="pri" href="https://lurveta.com/public/biblioteca.html?v3=video">Ir a Videos</a><button class="sigue" type="button" data-ir="4">Pasa a Blogs<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </article>
+    <article class="sala" data-sala="blogs">
+      <h2>Un sitio tuyo, <em>con tu dominio.</em></h2>
+      <p>Lo armas por bloques, sin saber de código. Empieza con una dirección gratis y, cuando quieras, le pones la tuya.</p>
+      <div class="fila"><a class="pri" href="https://lurveta.com/public/blog.html">Crear mi blog</a><button class="sigue" type="button" data-ir="5">Pasa a Chats<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </article>
+    <article class="sala" data-sala="chats">
+      <h2>Habla con quien <em>también crea.</em></h2>
+      <p>En privado con quienes te siguen, en grupos con tus amigos o en comunidades abiertas de toda Lurveta.</p>
+      <div class="fila"><a class="pri" href="https://lurveta.com/public/chats.html">Abrir los chats</a><button class="sigue" type="button" data-ir="6">Pasa a Business<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </article>
+    <article class="sala" data-sala="business">
+      <h2>Tu equipo y tus números, <em>en una mesa.</em></h2>
+      <p>Proyectos, archivos, miembros con su rol y las vistas y descargas de cada publicación. Para cuentas profesionales.</p>
+      <div class="fila"><a class="pri" href="https://lurveta.com/public/business.html">Conocer Business</a><button class="sigue" type="button" data-ir="7">Pasa a Nexa<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </article>
+    <article class="sala" data-sala="ia">
+      <h2>Nexa <em>lo hace por ti.</em></h2>
+      <p>En la web te recomienda y resuelve dudas. En tu Android le hablas y ella llama, escribe, lee la pantalla y te recuerda lo importante.</p>
+      <div class="fila"><a class="pri" href="https://lurveta.com/nexa/">Conocer a Nexa</a><button class="sigue" type="button" data-ir="0">Vuelve a la entrada<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+    </article>
+  </div>
+
+  <nav class="riel" aria-label="Salas de Lurveta">
+    <div class="riel-in">
+      <button type="button" data-ir="0" aria-current="true">Entrada</button><button type="button" data-ir="1">Academy</button><button type="button" data-ir="2">Biblioteca</button><button type="button" data-ir="3">Videos</button><button type="button" data-ir="4">Blogs</button><button type="button" data-ir="5">Chats</button><button type="button" data-ir="6">Business</button><button type="button" data-ir="7">Nexa</button>
+      <i class="bolita" aria-hidden="true"></i>
+    </div>
+  </nav>
+</section>
+
+</div>
+
+<!-- 2 · Su video de 36 segundos -->
+<section class="cinta plataforma" id="video" aria-labelledby="t-plataforma">
+  <div class="cinta-txt"><p class="chico">Lurveta en 36 segundos</p><h2 id="t-plataforma">Mira lo que puedes <em>crear aquí.</em></h2><p>Publica tu proyecto, escribe tu blog, sube tus videos y gana con tu comunidad.</p></div>
+  <div class="pantalla"><img src="m/plataforma-poster.webp" alt="" width="576" height="1024" loading="lazy" decoding="async"><video width="576" height="1024" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" aria-label="Video de presentación de Lurveta" aria-describedby="v-plataforma"><source src="m/plataforma.webm" type='video/webm; codecs="vp9"'></video><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span><span class="ui" aria-hidden="true"><b></b><u></u></span><button type="button" class="toque" aria-label="Pausar el video" hidden></button></div>
+  <p class="oculto" id="v-plataforma">Textos del video: Lurveta, la plataforma para crear y descubrir. Juegos y apps: descubre, descarga y publica los tuyos. Videos: tutoriales, gameplays y reseñas. Blogs: crea tu propio sitio. Chats: habla con tu gente, en privado o en grupo. Academy: aprende a programar, con certificado. Business: tu equipo y tus proyectos, juntos. Nexa, tu inteligencia artificial: le hablas y lo hace. Todo en un solo lugar. Con una sola cuenta. lurveta.com. Pantallas reales de la plataforma, con datos de ejemplo.</p>
+</section>
+
+<!-- 3 · Crear: la arena se ordena en lo que vas a hacer -->
+<section class="estancia crear" id="crear" aria-labelledby="t-crear">
+  <div class="escena" id="mundos"><div class="ficha" aria-hidden="true"><div class="fx"><b>orbita.apk</b><span>180 MB · Android</span><i></i><span class="ok">Antivirus: sin amenazas</span></div><div class="fx"><b>mi-app.zip</b><span>PC · instrucciones incluidas</span><i></i><span class="ok">Ficha y reseñas listas</span></div><div class="fx"><b>Escribir mundos pequeños</b><span>9 bloques</span><i></i><span class="ok">Publicado en tu dominio</span></div><div class="fx"><b>el-cielo-de-ceniza.mp4</b><span>8:24</span><i></i><span class="ok">Publicado en tu perfil</span></div></div></div>
+  <div class="texto">
+    <h2 id="t-crear">¿Qué mundo vas <em>a crear?</em></h2>
+    <div class="pila" aria-live="polite">
+      <div class="sala" data-sala="0"><p>Súbelo con capturas, video y su archivo. Un antivirus lo analiza y queda listo para descargar. También vale si es un mod.</p><a class="pri" href="https://lurveta.com/public/biblioteca.html?tab=publicar">Publicar mi juego</a></div>
+      <div class="sala" data-sala="1"><p>Para Android o para PC, con su ficha, sus instrucciones y las reseñas de quienes la prueban.</p><a class="pri" href="https://lurveta.com/public/biblioteca.html?tab=publicar">Publicar mi app</a></div>
+      <div class="sala" data-sala="2"><p>Guías, noticias o cuentos, en un blog que armas por bloques y que puede tener tu propio dominio.</p><a class="pri" href="https://lurveta.com/public/blog.html">Crear mi blog</a></div>
+      <div class="sala" data-sala="3"><p>Un tutorial, una reseña o cómo pintaste el cielo de tu juego. Lo subes y queda en tu perfil.</p><a class="pri" href="https://lurveta.com/public/biblioteca.html?v3=video">Subir mi video</a></div>
+    </div>
+  </div>
+  <nav class="riel" aria-label="Elige qué quieres crear"><div class="riel-in"><button type="button" data-n="0" aria-current="true">Un juego</button><button type="button" data-n="1">Una app</button><button type="button" data-n="2">Una historia</button><button type="button" data-n="3">Un video</button><i class="bolita" aria-hidden="true"></i></div></nav>
+</section>
+
+<!-- 4 · Su video de 46 segundos -->
+<section class="cinta orbita" id="orbita" aria-labelledby="t-orbita">
+  <div class="cinta-txt"><p class="chico">Tu proyecto</p><h2 id="t-orbita">Pon tu mundo <em>en órbita.</em></h2><p>Juegos, historias, apps y videos. Tu perfil es el centro, y todo lo que creas gira a su alrededor.</p></div>
+  <div class="pantalla"><img src="m/orbita-poster.webp" alt="" width="720" height="1280" loading="lazy" decoding="async"><video width="720" height="1280" muted loop playsinline disablepictureinpicture disableremoteplayback preload="none" aria-label="Video: pon tu mundo en órbita" aria-describedby="v-orbita"><source src="m/orbita.webm" type='video/webm; codecs="vp9"'></video><span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.2v13.6L19 12z"/></svg></span><span class="ui" aria-hidden="true"><b></b><u></u></span><button type="button" class="toque" aria-label="Pausar el video" hidden></button><a class="enlace" href="https://lurveta.com/login.html?registro=1" tabindex="-1" aria-hidden="true" hidden></a></div>
+  <p class="oculto" id="v-orbita">Textos del video: Creaste un mundo. Pero nadie sabe que existe. Ponlo en órbita. Juegos. Historias. Apps. Videos. Todos giran aquí. Todo lo que creas, en un solo lugar. Pantallas reales de la app con proyectos de ejemplo. De cada 100 Lurs de apoyo, 90 son para ti. Retiro desde US$10. Se aplican plazos de retención y condiciones. Pon tu mundo en órbita. Crea tu cuenta gratis. lurveta.com.</p>
+</section>
+
+<!-- 5 · Ganar: cien luces, noventa son tuyas -->
+<section class="estancia ganar" id="ganar" aria-labelledby="t-ganar">
+  <div class="escena" id="oro"><div class="cifra" aria-hidden="true"><div class="fx"><b>90<small>%</small></b><span>para ti</span></div><div class="fx"><b><small>US$</small>10</b><span>500 Lurs</span></div><div class="fx"><b>0</b><span>para empezar</span></div></div></div>
+  <div class="texto">
+    <h2 class="chico" id="t-ganar">Ganar con lo que creas</h2>
+    <div class="pila" aria-live="polite">
+      <article class="sala" data-sala="0"><h3>De cada apoyo, <em>el 90 % es tuyo.</em></h3><p>Tu comunidad te apoya con Lurs, la moneda de Lurveta, en tus publicaciones y en tu blog.</p><a class="pri" href="https://lurveta.com/login.html?registro=1">Crear mi cuenta gratis</a></article>
+      <article class="sala" data-sala="1"><h3>Con 500 Lurs <em>ya lo retiras.</em></h3><p>Son US$10, por PayPal o Mercado Pago. Necesitas 100 seguidores y tu correo confirmado. Cada apoyo espera 7 días, o hasta 120 si se pagó con Lurs comprados.</p><a class="pri" href="https://lurveta.com/login.html?registro=1">Crear mi cuenta gratis</a></article>
+      <article class="sala" data-sala="2"><h3>Empezar te cuesta <em>cero.</em></h3><p>Crear tu cuenta, publicar y tener tu blog es gratis. Premium es opcional.</p><a class="pri" href="https://lurveta.com/login.html?registro=1">Crear mi cuenta gratis</a></article>
+    </div>
+  </div>
+  <nav class="riel" aria-label="Cómo se gana"><div class="riel-in"><button type="button" data-n="0" aria-current="true">Recibir</button><button type="button" data-n="1">Retirar</button><button type="button" data-n="2">Empezar</button><i class="bolita" aria-hidden="true"></i></div></nav>
+</section>
+
+<!-- 6 · Confianza: seis arcos, uno detrás de otro -->
+<section class="estancia confianza" id="confianza" aria-labelledby="t-conf">
+  <div class="escena" id="cuarto" aria-hidden="true"><div class="pase"><div class="fx"><small>01 / 06 · Propiedad</small><b>Órbita</b><span>@marea</span><u>Tuya</u></div><div class="fx"><small>02 / 06 · Antivirus</small><b>orbita.apk</b><span>180 MB</span><u>Sin amenazas</u></div><div class="fx"><small>03 / 06 · Normas</small><b>Filtro automático</b><span>+ tus reportes</span><u>Revisado</u></div><div class="fx"><small>04 / 06 · Ingresos</small><b>Vistas repetidas</b><span>no pagan</span><u>Solo apoyos</u></div><div class="fx"><small>05 / 06 · Código</small><b>Bloques de Lurveta</b><span>código ajeno</span><u>Bloqueado</u></div><div class="fx"><small>06 / 06 · Cuenta</small><b>@marea</b><span>todo en una</span><u>Conectada</u></div></div></div>
+  <div class="texto">
+    <h2 class="chico" id="t-conf">Así cuidamos lo que encuentras aquí</h2>
+    <div class="pila" aria-live="polite">
+      <article class="sala" data-sala="0"><h3>Lo tuyo <em>sigue siendo tuyo.</em></h3><p>Eres el único dueño de tu obra. Lurveta solo puede mostrarla y promocionarla mientras esté publicada.</p></article>
+      <article class="sala" data-sala="1"><h3>Todo pasa por <em>un antivirus.</em></h3><p>El archivo está alojado en Lurveta y se analiza antes de que puedas bajarlo. No te mandamos a otra página.</p></article>
+      <article class="sala" data-sala="2"><h3>Un filtro <em>y tus reportes.</em></h3><p>Un filtro automático frena lo que incumple las normas. Si algo se le escapa, repórtalo desde su ficha.</p></article>
+      <article class="sala" data-sala="3"><h3>Inflar números <em>no paga.</em></h3><p>Aquí se gana con apoyos, no con clics. Repetir descargas o vistas no le da dinero a nadie.</p></article>
+      <article class="sala" data-sala="4"><h3>Blogs sin <em>código escondido.</em></h3><p>Se arman con bloques de Lurveta. Nadie puede meterles código propio para atacar a quien los lee.</p></article>
+      <article class="sala" data-sala="5"><h3>Una sola cuenta <em>para todo.</em></h3><p>Tu perfil, tus proyectos, tu blog, tus videos y tus chats. Crearla es gratis, desde los 18 años.</p></article>
+    </div>
+  </div>
+  <nav class="riel" aria-label="Controles"><div class="riel-in"><button type="button" data-n="0" aria-current="true">Tu obra</button><button type="button" data-n="1">Antivirus</button><button type="button" data-n="2">Filtros</button><button type="button" data-n="3">Sin trampas</button><button type="button" data-n="4">Código limpio</button><button type="button" data-n="5">Una cuenta</button><i class="bolita" aria-hidden="true"></i></div></nav>
+</section>
+
+<div class="afuera">
+<!-- 7 · Preguntas: los mismos textos que hoy lee Google -->
+<section class="preguntas" id="preguntas" aria-labelledby="t-preg">
+  <h2 id="t-preg">Preguntas <em>frecuentes</em></h2>
+  <div class="hilo"><i class="bolita" aria-hidden="true"></i>
+    <details name="preg" open><summary>¿Qué es Lurveta?</summary><p>Es una plataforma para descubrir y publicar juegos, mods y aplicaciones, hecha para jugadores, desarrolladores independientes y creadores de contenido. Con la misma cuenta también creas tu blog, subes videos y hablas con Nexa, la IA de Lurveta.</p></details>
+    <details name="preg"><summary>¿Es gratis?</summary><p>Sí. Crear tu cuenta, descargar, publicar y tener tu blog es gratis. Premium es opcional: te da el doble de uso de Nexa, más visibilidad y 10 GB para tus archivos en vez de 2.</p></details>
+    <details name="preg"><summary>¿Necesito cuenta para explorar?</summary><p>No. Puedes explorar, descargar y leer los blogs sin registrarte. La cuenta es para publicar, comentar, seguir creadores, usar Nexa y ganar. Para crearla debes tener 18 años o más.</p></details>
+    <details name="preg"><summary>¿Lurveta aloja los archivos?</summary><p>Sí. Los archivos se suben a Lurveta, y un antivirus los analiza antes de que se puedan descargar. No aceptamos enlaces de descarga a otras páginas. Ningún antivirus es infalible: si algo te parece raro, repórtalo desde su ficha.</p></details>
+    <details name="preg"><summary>¿Cómo gano dinero como creador?</summary><p>Para monetizar lo que creas, tu comunidad te apoya con Lurs, la moneda de Lurveta, y recibes el 90 %. Puedes retirar desde 500 Lurs ganados (US$10), por PayPal o Mercado Pago, cuando tengas 100 seguidores y tu correo confirmado. Cada apoyo espera 7 días antes del retiro, o hasta 120 si se pagó con Lurs comprados.</p></details>
+    <details name="preg"><summary>¿Puedo usar mi propio dominio?</summary><p>Sí. Tu blog empieza con una dirección gratis. Para usar tu dominio, agregas dos registros (CNAME y TXT) en la página donde lo compraste. Lurveta te muestra qué copiar.</p></details>
+  </div>
+</section>
+
+<!-- 8 · La casa de noche y los tres botones -->
+<section class="noche" id="entrar" aria-labelledby="t-noche">
+  <div class="noche-txt">
+    <h2 id="t-noche">Lo siguiente <em>lo creas tú.</em></h2>
+    <p>Elige por dónde entrar.</p>
+    <ul class="puertas3">
+      <li><a class="pri" href="https://lurveta.com/public/biblioteca.html">Abrir en la web</a><p>Sin instalar nada. Explorar no pide cuenta.</p></li>
+      <li><button class="sec" type="button" data-pronto aria-describedby="aviso2"><span>Descargar Lurveta app</span><small>Muy pronto</small></button><p>Para tener Lurveta en tu Android.</p></li>
+      <li><a class="sec" href="https://lurveta.com/nexa/"><span>Descargar Nexa</span><small>Para Android</small></a><p>La asistente a la que le hablas en español.</p></li>
+    </ul>
+    <p class="aviso" id="aviso2" role="status"></p>
+  </div>
+  <div class="agua" id="lago" aria-hidden="true"></div>
+  <footer class="pie">
+    <nav aria-label="Explora Lurveta"><a href="https://lurveta.com/nexa/">Nexa para Android</a><a href="https://lurveta.com/lurveta-new/">Lo nuevo de Lurveta y Nexa</a><a href="https://lurveta.com/public/blogs-guia.html">Guía de Lurveta Blogs</a><a href="https://lurveta.com/public/blog.html">Crea tu blog</a><a href="https://lurveta.com/public/terminos_condiciones.html">Términos</a><a href="https://lurveta.com/public/politica-privacidad.html">Privacidad</a></nav>
+    <p>Las descargas están alojadas en Lurveta y pasan por un antivirus. Lurveta no es un casino ni un sitio de apuestas. Las pantallas de los videos son reales, con datos de ejemplo.</p>
+  </footer>
+</section>
+</div>
+</main>
+
+<dialog class="menu" id="menu" aria-labelledby="menu-t">
+  <div class="menu-cab"><h2 id="menu-t">Lurveta</h2><button class="redondo" type="button" data-cierra aria-label="Cerrar el menú"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <nav aria-label="Salas"><button type="button" data-ir="1">Academy</button><button type="button" data-ir="2">Biblioteca</button><button type="button" data-ir="3">Videos</button><button type="button" data-ir="4">Blogs</button><button type="button" data-ir="5">Chats</button><button type="button" data-ir="6">Business</button><button type="button" data-ir="7">Nexa</button></nav>
+  <nav class="chica" aria-label="Más"><a href="#video">Lurveta en 36 segundos</a><a href="#crear">Crear</a><a href="#orbita">En órbita</a><a href="#ganar">Ganar</a><a href="#confianza">Confianza</a><a href="#preguntas">Preguntas</a><a href="https://lurveta.com/lurveta-new/">Lo nuevo</a></nav>
+  <div class="menu-pie"><button class="ver" id="quieto" type="button" aria-pressed="false">Pausar el movimiento</button><button class="ver" id="medir" type="button" aria-pressed="false">Medir la fluidez</button></div>
+</dialog>
+
+<script src="tonos.js"></script>
+<script src="campo.js"></script>
+<script src="app.js"></script>
+<script src="gestos.js"></script>
+<script src="medidor.js"></script>
+</body>
+</html>
