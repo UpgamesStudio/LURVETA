@@ -7,3 +7,6 @@ android/.gradle/
 android/local.properties
 *.keystore
 *.jks
+# La segunda revisión del nombre: se arma en cada compilación (herramientas/oido-texto.sh)
+android/app/src/main/jniLibs/
+android/app/src/main/assets/oido-texto/

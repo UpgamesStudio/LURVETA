@@ -37,6 +37,11 @@ jobs:
         run: node apps/nexa-android/pruebas/orbita/pantallas.cjs
         env:
           CAPTURAS: ${{ runner.temp }}/capturas-orbita
+      - name: ¿Se lee? (letra del 100 al 200 % y contraste)
+        if: always()
+        run: node apps/nexa-android/pruebas/orbita/legible.cjs
+        env:
+          CAPTURAS: ${{ runner.temp }}/capturas-orbita
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

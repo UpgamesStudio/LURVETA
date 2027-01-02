@@ -8,12 +8,23 @@ if [ -f "$S/Nexa-anterior.apk" ]; then
   timeout 60 $ADB wait-for-device || true
   encender_manos
   gancho "--es api http://10.0.2.2:8787 --es token prueba-anterior --es usuario mamita" 3
+  # 0.6.3: como en su teléfono, la anterior con «Despertar con Nexa» encendido y el micrófono permitido
+  $ADB shell pm grant com.lurveta.nexa android.permission.RECORD_AUDIO > /dev/null 2>&1 || true
+  gancho "--es escucha 1" 4
+  echo "versión anterior: $($ADB shell dumpsys package com.lurveta.nexa | grep -m1 versionName | tr -d ' ')"
   echo "instalar encima: $($ADB install -r "$S/Nexa-prueba.apk" 2>&1 | tail -n 1)"
   sleep 5
   $ADB logcat -c || true
   gancho "--es datos 1" 3
   echo "accesibilidad tras actualizar: $($ADB shell settings get secure enabled_accessibility_services)"
-  marca 'ACTUALIZAR' 'prueba: datos'
+  # Tras actualizar: el interruptor sigue como lo dejó y el oído propio abre el micrófono y se queda con él
+  gancho "--es oido_real 1" 2
+  espera_n 'escucha: el oído propio abre el micrófono' 1 60
+  sleep 12
+  gancho "--es estado_escucha tras-actualizar" 2
+  gancho "--es oido_real 0" 2
+  gancho "--es escucha 0" 4
+  marca 'ACTUALIZAR' 'prueba: datos|prueba: estado de la escucha|escucha: el oído propio'
 else
   echo "SIN APK ANTERIOR"
 fi
@@ -34,6 +45,8 @@ espera_n 'conversación: abierta' 2
 gancho "--es oido 'que hora es'" 1
 espera_n 'conversación: abierta' 3
 gancho "--es oido 'Gracias, eso es todo'" 4
+# Si el Android de prueba iba lento y los ocho segundos se acabaron antes de que llegara el «gracias», se repite esa parte una vez
+if ! $ADB logcat -d -s ManosNexa | grep -q 'conversación: cerrada por la persona'; then echo "el «gracias» llegó tarde, va otra vez"; decir 'nexa que hora es' 1; espera_n 'conversación: abierta' 4; gancho "--es oido 'Gracias, eso es todo'" 4; fi
 marca 'TRES ORDENES' 'paso:|fin ok|conversación:|panel: tono|panel: escuchando' 40
 
 # Nadie dice nada: se cierra sola a los 8 segundos, con el tono de fin
@@ -43,8 +56,34 @@ espera_n 'conversación: cerrada por silencio' 1 20
 sleep 2
 marca 'SILENCIO' 'paso:|fin ok|conversación:|panel: tono' 20
 
+# 0.6.10: con la conversación abierta, un ruido (un sonido suelto, una muletilla) no es un pedido: sigue oyendo callada y se cierra sola
+decir 'nexa sube el volumen' 1
+espera_n 'conversación: abierta' 1
+gancho "--es oido 'eh'" 1
+espera_n 'parece ruido, sigo oyendo en silencio' 1 20
+gancho "--es oido 'mm'" 1
+espera_n 'parece ruido, sigo oyendo en silencio' 2 20
+espera_n 'conversación: cerrada por silencio' 1 25
+sleep 2
+marca 'RUIDO CON LA CONVERSACION ABIERTA' 'paso:|fin ok|conversación:|panel: tono|panel: dice|parece ruido' 30
+
+# 0.6.11: tras «nexa» oye callada; si lo que viene es un ruido (un despertar falso), se cierra sin decir nada y sin sonido
+decir 'nexa' 1
+espera_n 'panel: escuchando' 1 20
+gancho "--es oido 'eh'" 1
+espera_n 'no vino nada claro, me cierro sin sonido' 1 20
+sleep 4
+marca 'INSISTE UNA VEZ' 'paso:|fin ok|conversación:|panel: tono|panel: dice|parece ruido|tampoco oí|panel: escuchando|oigo callada|no vino nada claro' 30
+
+# 0.6.10: una respuesta que termina con «¿Quieres que te ayude con algo más?»: se dice sin esa pregunta, y sigue oyendo como siempre
+decir 'nexa cuentame un dato curioso' 1
+espera_n 'panel: dice «El pulpo' 1 40
+espera_n 'conversación: abierta' 1 25
+gancho "--es oido 'gracias'" 3
+marca 'SIN PREGUNTA DE RELLENO' 'paso:|fin ok|conversación:|panel: dice' 20
+
 # Nexa pregunta y escucha sola la respuesta, sin tocar nada
-decir 'nexa apaga' 1
+decir 'nexa apágalo' 1
 espera_n 'panel: escuchando' 1
 gancho "--es oido 'la musica'" 6
 marca 'PREGUNTA Y RESPUESTA' 'paso:|fin ok|conversación:|panel: escuchando|panel: dice' 20
@@ -80,7 +119,8 @@ gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
 
 # Apagada en los ajustes de voz, todo vuelve a ser como en la 0.4: hay que decir «nexa» cada vez
 gancho "--es ajuste_voz conversa=0,sonidos=0"
-decir 'nexa sube el volumen' 9
+decir 'nexa sube el volumen' 1
+espera_n 'conversación: no queda abierta' 1 20         # se espera a que termine de hablar, sin adivinar el tiempo
 marca 'APAGADA' 'paso:|fin ok|conversación:|panel: tono|prueba: voz conversa' 20
 gancho "--es ajuste_voz conversa=1,sonidos=1"
 
@@ -187,7 +227,8 @@ foto e05-04-cuenta-atras
 gancho "--es oido 'cancela'" 5
 gancho "--es teclas 3" 1
 gancho "--es teclas 1" 5
-echo "tras cancelar dos veces: $(estado_llamada)"
+gancho "--es teclas 3" 1; sleep 1; decir 'nexa cancela' 5      # llamándola por su nombre, dentro de los segundos
+echo "tras cancelar tres veces: $(estado_llamada)"
 marca 'TRES TOQUES CANCELADOS' 'emergencia:|panel: dice' 20
 # …y si nadie la cancela, a los 3 segundos (los de verdad) pide ayuda
 gancho "--es sos_ventana 3000" 1
@@ -436,8 +477,11 @@ decir 'nexa que tengo manana' 1
 espera_n 'panel: escuchando' 1 25
 gancho "--es oido 'borra lo de la tarea'" 1
 espera_n 'panel: escuchando' 2 25
-gancho "--es oido 'deshacer'" 1
+# 0.6, pantalla 3-1 aprobada: antes de borrar pregunta «¿Lo borro?», y borra con el «sí»
+gancho "--es oido 'sí'" 1
 espera_n 'panel: escuchando' 3 25
+gancho "--es oido 'deshacer'" 1
+espera_n 'panel: escuchando' 4 25
 gancho "--es rec_cuantos 1" 1
 marca 'AGENDA' 'paso:|fin ok|panel: dice|recordatorios:|prueba: recordatorios' 20
 gancho "--es oido 'gracias'" 3; $ADB logcat -c || true
@@ -668,47 +712,38 @@ sleep 3
 marca 'TARJETA' 'panel: tarjeta|panel: botón|panel: dice|recordatorios:' 12
 gancho "--es rec_limpia 1" 1
 
-echo "=== 0.5 DIAL: la media luna del diseño sobre otra app ==="
-# Tocar la burbuja abre la media luna pegada a su lado, con el panel de siempre debajo, ya escuchando
+echo "=== 0.6.9 HORIZONTE: tocar la burbuja sobre otra app (reemplaza a la media luna de la 0.5) ==="
+# Tocar la burbuja es hablar: oye enseguida, sin «Dime», sin hoja y sin dial; debajo salen sus atajos
 sleep 12
 $ADB shell am start -a android.settings.SETTINGS > /dev/null 2>&1; sleep 3
 $ADB logcat -c || true
 gancho "--es dial abre" 1
-espera_n 'dial: abierto' 1 10
 espera_n 'panel: escuchando' 1 20
-foto emulador-05-dial
-read -r CX CY R <<< "$(timeout 10 $ADB logcat -d -s ManosNexa | grep -oE 'centro [0-9]+,[0-9]+, radio [0-9]+' | tail -n 1 | tr -cs '0-9' ' ')"
-CX=${CX:-1080}; CY=${CY:-1200}; R=${R:-493}
-X=$((CX - R * 3 / 5)); PASO=$((R * 75 / 178))
-echo "dial: centro $CX,$CY radio $R; toco en $X,$CY y giro de a $PASO px"
-# Girar con el dedo: subirlo un paso trae «Traducir» al punto; bajarlo, vuelve «Leer»
-$ADB shell input swipe $X $CY $X $((CY - PASO)) 600; sleep 2
-$ADB shell input swipe $X $CY $X $((CY + PASO)) 600; sleep 2
-# Tocar la elegida: lee la pantalla, y lo que resultó sale en la tarjeta negra, con la media luna todavía puesta
-$ADB shell input tap $X $CY
-espera_n 'panel: tarjeta «resultado»' 1 25
+sleep 1
+gancho "--es dial donde" 1
+foto emulador-05-horizonte-oye
+AXY=$(timeout 10 $ADB logcat -d -s ManosNexa | grep -oE 'atajo «Leer» en [0-9]+,[0-9]+' | tail -n 1 | grep -oE '[0-9]+,[0-9]+')
+echo "atajo «Leer» en: ${AXY:-no se supo}"
+# Tocar «Leer» con el dedo: lee la pantalla y lo dice en la lengüeta de la burbuja
+if [ -n "$AXY" ]; then $ADB shell input tap ${AXY%,*} ${AXY#*,}; fi
+espera_n 'fin ok' 1 25
+espera_n 'panel: dice' 1 20
 sleep 2
-foto emulador-05-dial-resultado
-# (un texto largo se queda esperando un «sigue»: aquí se cierra con un toque fuera de la media luna)
-$ADB shell input tap 60 300; sleep 3
-marca 'DIAL' 'dial:|panel: tarjeta|panel: escuchando|paso:|fin ok' 20
-# Con la burbuja a la izquierda, la media luna sale a la izquierda, y un toque fuera la cierra
+foto emulador-05-horizonte-leido
+sleep 6
+marca 'DIAL' 'horizonte|boton:|burbuja:|panel: dice|panel: escuchando|dial:|paso:|fin ok' 30
+# A la izquierda: los atajos salen a la izquierda. Y cada atajo es una acción con nombre para TalkBack
 gancho "--es dial izquierda" 1
 gancho "--es dial abre" 1
-espera_n 'dial: abierto a la izquierda' 1 10
-espera_n 'panel: escuchando' 1 20
-foto emulador-05-dial-izquierda
-$ADB shell input tap $((R * 2)) 300; sleep 2
-# Cada opción es también un botón con nombre: así la activa TalkBack, sin girar nada
-gancho "--es dial abre" 1
-espera_n 'dial: abierto a la izquierda' 2 10
 espera_n 'panel: escuchando' 2 20
-gancho "--es dial opcion:1" 1
-espera_n 'panel: tarjeta «resultado»' 1 25
-sleep 2
-$ADB shell input tap $((R * 2)) 300; sleep 3
+sleep 1
+gancho "--es dial donde" 1
+foto emulador-05-horizonte-izquierda
+gancho "--es dial atajo:leer" 1
+espera_n 'fin ok' 2 25
+sleep 8
 gancho "--es dial derecha" 1
-marca 'DIAL A LA IZQUIERDA' 'dial:|boton: llevado|panel: tarjeta|paso:|fin ok' 24
+marca 'DIAL A LA IZQUIERDA' 'horizonte|boton:|burbuja:|panel: dice|panel: escuchando|dial:|paso:|fin ok' 30
 $ADB shell input keyevent 3; sleep 2
 gancho "--es oido_prueba 0"
 echo "--- FIN DEL TRAMO 05 ---"

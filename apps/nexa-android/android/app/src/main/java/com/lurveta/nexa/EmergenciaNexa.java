@@ -16,7 +16,6 @@ import android.os.SystemClock;
 import android.provider.CallLog;
 import android.telephony.SmsManager;
 import android.telephony.TelephonyManager;
-import android.util.Log;
 import android.view.KeyEvent;
 
 import org.json.JSONArray;
@@ -52,6 +51,16 @@ final class EmergenciaNexa {
     private final List<String[]> avisados = new ArrayList<>();    // a quiénes ya se les escribió
     private int turno;
     private boolean activa, descolgado;
+    /** 0.6.10: hay una emergencia en curso (o su cuenta atrás): ni una despedida, ni el ruido, ni hablarle encima la cortan. */
+    static volatile boolean enCurso;
+    private static volatile long lineaHasta;       // ofreció la línea de emergencias y espera el «sí»
+    private boolean repetida;                      // ya preguntó dos veces
+    /** ¿Tiene que seguir oyendo aunque la pantalla se apague? Con la ayuda en marcha, y mientras espera el «sí» para la línea de emergencias. */
+    static boolean oyeAOscuras() { long t = android.os.SystemClock.uptimeMillis(); return enCurso && t - enCursoDesde < pruebaVence || t < lineaHasta; }
+    private static volatile long enCursoDesde;     // lo último que pasó en la emergencia: marcar, una llamada viva, pasar al siguiente
+    /** Mientras la ayuda se mueve no vence; quieta diez minutos, deja de contar para oír a oscuras. Solo las pruebas lo acortan. */
+    static int pruebaVence = 600000;
+    private static void sigueViva() { enCursoDesde = android.os.SystemClock.uptimeMillis(); }
     private long llamadaDesde;
     // tres toques al volumen
     private int ultimaTecla, toques;
@@ -173,27 +182,52 @@ final class EmergenciaNexa {
         }
         for (String[] k : guardados) { boolean ya = false; for (String[] o : orden) if (mismo(o[1], k[1])) ya = true; if (!ya) orden.add(k); }
         if (orden.isEmpty()) {
-            Log.i(TAG, "emergencia: sin contactos de emergencia");
+            Registro.i(TAG, "emergencia: sin contactos de emergencia");
             return null;
         }
-        Log.i(TAG, "emergencia: empieza, " + orden.size() + " por llamar y " + guardados.size() + " por avisar");
+        Registro.i(TAG, "emergencia: empieza, " + orden.size() + " por llamar y " + guardados.size() + " por avisar");
         ui.post(() -> {
             ui.removeCallbacksAndMessages(null);
             ventana = false;
-            activa = true;
+            activa = true; enCurso = true; enCursoDesde = SystemClock.uptimeMillis();
             cola.clear(); cola.addAll(orden);
             avisados.clear();
             turno = 0;
             avisar(guardados);
             llamar();
         });
-        return "Emergencia. Llamando a " + orden.get(0)[0] + ".";
+        boolean suyo = false; for (String[] k : guardados) suyo |= mismo(k[1], orden.get(0)[1]);
+        return "Emergencia. Llamo a " + orden.get(0)[0] + (suyo ? ", tu contacto de emergencia." : ".");
+    }
+
+    // ── «Ayuda, llame a la policía»: la línea va primero, y sus contactos se enteran al mismo tiempo ──────────────
+    private volatile boolean faltaLlamar;      // les escribió a sus contactos y ofreció la línea: si nadie contesta, los llama
+    private final Runnable rescate = this::llamaSiNadieContesta;
+    /** Les escribe a sus contactos, sin llamarlos: la llamada taparía la línea de emergencias. Devuelve lo que se dice antes de ofrecerla. */
+    String avisaYa() {
+        final List<String[]> l = contactos(s); if (activa || faltaLlamar || l.isEmpty()) return "";
+        boolean escribe = simulada || tiene(Manifest.permission.SEND_SMS); faltaLlamar = true;
+        Registro.i(TAG, "emergencia: la línea va primero; " + l.size() + " por avisar");
+        ui.post(() -> { avisados.clear(); avisar(l); ui.removeCallbacks(rescate); ui.postDelayed(rescate, 45000); });
+        return !escribe ? "" : l.size() == 1 ? "Le escribo a " + l.get(0)[0] + ", tu contacto de emergencia." : "Les escribo a tus contactos de emergencia.";
+    }
+    private void llamaSiNadieContesta() { if (faltaLlamar) sigueConContactos("No me contestaste."); }
+    /** Pidió ayuda y no dijo ni sí ni no a la línea: no se queda sin nadie, se llama a sus contactos. */
+    private void sigueConContactos(String antes) {
+        lineaLista(); final List<String[]> l = contactos(s); if (activa || l.isEmpty()) return;
+        String t = antes + " Llamo a " + l.get(0)[0] + ", tu contacto de emergencia."; Registro.i(TAG, "emergencia: nadie contestó lo de la línea, llama a sus contactos");
+        ui.post(() -> { activa = true; enCurso = true; sigueViva(); cola.clear(); cola.addAll(l); turno = 0; s.decirEnVoz(t); ui.postDelayed(this::llamar, 1500 + t.length() * 70L); });
+    }
+    /** Dijo que no ponga la línea. */
+    String sinLinea(String dicho) {
+        boolean escribi = faltaLlamar; lineaLista(); if (!escribi) return "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda.";
+        return Parecido.llano(dicho).matches(".*\\b(?:falsa alarma|estoy bien|ya paso)\\b.*") ? falsa() : "Listo, no marco. Ya les escribí a tus contactos. Si estás bien, di: falsa alarma.";
     }
 
     /** «Prueba de emergencia»: dice a quién llamaría y a quién le escribiría. No llama ni escribe. */
     String prueba() {
         List<String[]> l = contactos(s);
-        Log.i(TAG, "emergencia: prueba, sin llamar ni escribir");
+        Registro.i(TAG, "emergencia: prueba, sin llamar ni escribir");
         if (l.isEmpty()) return "Prueba de emergencia. No tienes contactos de emergencia: no llamaría a nadie. Di: nexa, agrega a mamá como contacto de emergencia.";
         StringBuilder b = new StringBuilder("Prueba de emergencia. Llamaría primero a " + l.get(0)[0]);
         for (int i = 1; i < l.size(); i++) b.append(i == l.size() - 1 ? " y después a " : ", después a ").append(l.get(i)[0]);
@@ -209,18 +243,19 @@ final class EmergenciaNexa {
 
     /** «Falsa alarma»: detiene lo que falte y les avisa a quienes ya se les escribió. */
     String falsa() {
+        if (cuidada != null) { cuidada = null; cuidaVez++; if (!activa && avisados.isEmpty() && !ventana) return "Listo, qué bueno que estás bien."; }
         if (!activa && avisados.isEmpty() && !ventana) return "No hay ninguna emergencia en curso.";
         final List<String[]> a = new ArrayList<>(avisados);
         // la llamada que Nexa empezó y sigue sonando también se corta
         final boolean cuelga = activa && enLlamada();
         ui.post(() -> {
             ui.removeCallbacksAndMessages(null);
-            if (cuelga) Log.i(TAG, "emergencia: cuelga la llamada en curso=" + s.colgarLlamada());
-            ventana = false; activa = false;
+            if (cuelga) Registro.i(TAG, "emergencia: cuelga la llamada en curso=" + s.colgarLlamada());
+            ventana = false; activa = false; enCurso = false;
             cola.clear(); avisados.clear();
-            if (!a.isEmpty()) sms(a, "Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las " + hora() + ".");
+            if (!a.isEmpty()) sms(a, "Falsa alarma: estoy bien. Disculpa el susto. Mensaje enviado por Nexa a las " + hora().replaceAll("\\.$", "") + ".");
         });
-        Log.i(TAG, "emergencia: falsa alarma, avisa a " + a.size());
+        Registro.i(TAG, "emergencia: falsa alarma, avisa a " + a.size());
         return a.isEmpty() ? "Listo, detuve la emergencia." : "Listo. Les avisé que fue una falsa alarma.";
     }
 
@@ -231,7 +266,7 @@ final class EmergenciaNexa {
     // ── Avisar por SMS, con la ubicación ───────────────────────────────────────────────────────────────────────
     private void avisar(final List<String[]> a) {
         if (a.isEmpty()) return;
-        String base = "Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las " + hora() + ".";
+        String base = "Necesito ayuda. Este mensaje lo envió Nexa, mi asistente, a las " + hora().replaceAll("\\.$", "") + ".";
         Location l = reciente();
         if (l != null) { sms(a, base + " Estoy aquí: " + mapa(l)); avisados.addAll(a); return; }
         boolean puede = tiene(Manifest.permission.ACCESS_FINE_LOCATION) || tiene(Manifest.permission.ACCESS_COARSE_LOCATION);
@@ -239,7 +274,7 @@ final class EmergenciaNexa {
         avisados.addAll(a);
         if (puede) ubicar(loc -> {
             if (avisados.isEmpty()) return;          // fue una falsa alarma: ya no se manda nada más
-            if (loc != null) sms(a, "Mi ubicación: " + mapa(loc)); else Log.i(TAG, "emergencia: la ubicación no llegó");
+            if (loc != null) sms(a, "Mi ubicación: " + mapa(loc)); else Registro.i(TAG, "emergencia: la ubicación no llegó");
         });
     }
 
@@ -279,8 +314,8 @@ final class EmergenciaNexa {
     }
 
     private void sms(List<String[]> a, String texto) {
-        if (simulada) { for (String[] k : a) Log.i(TAG, "emergencia: SMS simulado a " + k[0] + ": " + texto); return; }
-        if (!tiene(Manifest.permission.SEND_SMS)) { Log.i(TAG, "emergencia: sin permiso de SMS, no se escribió a nadie"); return; }
+        if (simulada) { for (String[] k : a) Registro.i(TAG, "emergencia: SMS simulado a " + k[0] + ": " + texto); return; }
+        if (!tiene(Manifest.permission.SEND_SMS)) { Registro.i(TAG, "emergencia: sin permiso de SMS, no se escribió a nadie"); return; }
         int enviados = 0;
         try {
             SmsManager m = Build.VERSION.SDK_INT >= 31 ? s.getSystemService(SmsManager.class) : SmsManager.getDefault();
@@ -289,26 +324,26 @@ final class EmergenciaNexa {
                 if (partes.size() > 1) m.sendMultipartTextMessage(k[1], null, partes, null, null); else m.sendTextMessage(k[1], null, texto, null, null);
                 enviados++;
             }
-        } catch (Exception e) { Log.w(TAG, "emergencia: fallo al enviar SMS", e); }
-        Log.i(TAG, "emergencia: SMS enviados a " + enviados + " de " + a.size());
+        } catch (Exception e) { Registro.w(TAG, "emergencia: fallo al enviar SMS", e); }
+        Registro.i(TAG, "emergencia: SMS enviados a " + enviados + " de " + a.size());
     }
 
     // ── Llamar, y seguir con el siguiente si no contesta ───────────────────────────────────────────────────────
     private void llamar() {
         if (!activa || turno >= cola.size()) return;
         final String[] k = cola.get(turno);
-        descolgado = false;
+        descolgado = false; sigueViva();
         llamadaDesde = System.currentTimeMillis();
         boolean sola = tiene(Manifest.permission.CALL_PHONE);
-        Log.i(TAG, "emergencia: llamando a " + k[0] + (sola ? "" : " (sin permiso para marcar sola: queda en el marcador)"));
+        Registro.i(TAG, "emergencia: llamando a " + k[0] + (sola ? "" : " (sin permiso para marcar sola: queda en el marcador)"));
         try {
             s.startActivity(new Intent(sola ? Intent.ACTION_CALL : Intent.ACTION_DIAL, Uri.fromParts("tel", k[1], null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (Exception e) {
-            Log.w(TAG, "emergencia: no se pudo abrir la llamada", e);
+            Registro.w(TAG, "emergencia: no se pudo abrir la llamada", e);
             siguiente(k[0] + " no se pudo llamar.");
             return;
         }
-        if (!sola) { activa = false; s.decirEnVoz("Dejé el número de " + k[0] + " en el marcador. Toca el botón de llamar."); return; }
+        if (!sola) { activa = false; enCurso = false; s.decirEnVoz("Dejé el número de " + k[0] + " en el marcador. Toca el botón de llamar."); return; }
         ui.postDelayed(() -> altavoz(1), 2500);
         ui.postDelayed(vigilar, 1500);
         // Si a los 20 segundos el teléfono ni siquiera empezó a marcar esta llamada, se pasa al siguiente
@@ -321,7 +356,7 @@ final class EmergenciaNexa {
         if (!activa || !enLlamada()) return;
         int r = s.tocarEnPantalla(true, "altavoz", "speaker", "altoparlante", "manos libres");
         if (r == 0 && intento < 5) ui.postDelayed(() -> altavoz(intento + 1), 1300);
-        else Log.i(TAG, "emergencia: altavoz=" + (r > 0));
+        else Registro.i(TAG, "emergencia: altavoz=" + (r > 0));
     }
 
     private boolean enLlamada() {
@@ -337,7 +372,7 @@ final class EmergenciaNexa {
         @Override public void run() {
             if (!activa) return;
             boolean en = enLlamada();
-            if (en) descolgado = true;
+            if (en) { descolgado = true; sigueViva(); }
             if (descolgado && !en) { ui.postDelayed(EmergenciaNexa.this::colgo, 1800); return; }     // el registro de llamadas tarda un momento
             ui.postDelayed(this, 1000);
         }
@@ -346,18 +381,55 @@ final class EmergenciaNexa {
     // La llamada terminó: con duración 0 nadie contestó; con duración, se pregunta (el buzón de voz también «contesta»)
     private void colgo() {
         if (!activa || turno >= cola.size()) return;
-        final String[] k = cola.get(turno);
+        final String[] k = cola.get(turno); sigueViva();
         int duro = duracion(k[1]);
-        if (pruebaDuracion > -2) { Log.i(TAG, "emergencia: (prueba) duración fijada en " + pruebaDuracion + " s; el registro del teléfono decía " + duro); duro = pruebaDuracion; }
-        Log.i(TAG, "emergencia: la llamada a " + k[0] + " terminó, duración " + (duro < 0 ? "desconocida" : duro + " s"));
+        if (pruebaDuracion > -2) { Registro.i(TAG, "emergencia: (prueba) duración fijada en " + pruebaDuracion + " s; el registro del teléfono decía " + duro); duro = pruebaDuracion; }
+        Registro.i(TAG, "emergencia: la llamada a " + k[0] + " terminó, duración " + (duro < 0 ? "desconocida" : duro + " s"));
         if (duro == 0) { siguiente(k[0] + " no contestó."); return; }
         PanelNexa.Tarjeta tj = new PanelNexa.Tarjeta("Ayuda en curso", "Llamé a " + k[0], "¿Pudiste hablar con " + k[0] + "?", "", new String[] { "Sí, ya hablé", "Llama al siguiente" }, new String[] { "sí", "no contestó" }, true, false);
         s.preguntarEnVoz("¿Pudiste hablar con " + k[0] + "?", dicho -> {
-            String l = Parecido.llano(dicho);
+            String l = Limites.deVerdad(Parecido.llano(dicho));      // «claro que no» es que no pudo hablar: se llama al siguiente
             if (!activa) return;
+            if (Socorro.cual(dicho) > 0) { activa = false; enCurso = false; cola.clear(); ofrecerLinea(""); return; }      // «no, llame a la policía»
             if (l.matches("^(?:si|claro|ya|listo|ya hable|si pude|pude|correcto|afirmativo)\\b.*")) fin("Listo. Si necesitas más ayuda, di: nexa, ayuda.");
             else siguiente(l.isEmpty() ? "No te escuché." : "");
         }, tj);
+    }
+
+    // ── «Llama a mi mamá, me caí y no puedo levantarme» ── Es una llamada corriente a quien pidió, no la emergencia completa. Solo se mira cómo
+    // termina: si no contestó, no llegó a sonar o no pudo hablar, se ofrece la línea. Por WhatsApp no se sabe si contestó: se pregunta
+    private volatile String[] cuidada; private boolean cuidaWa, cuidaSono; private volatile int cuidaVez;
+    void cuida(String nombre, String numero, boolean porWhatsApp) {
+        if (activa) return;
+        cuidada = new String[] { nombre, numero }; cuidaWa = porWhatsApp; cuidaSono = false; llamadaDesde = System.currentTimeMillis();
+        final int v = ++cuidaVez; Registro.i(TAG, "emergencia: miro cómo termina la llamada a " + nombre);
+        ui.postDelayed(() -> miraCuidada(v, 0), 1500);
+    }
+    /** Se abre o sigue un caso de ayuda: lo de una llamada de antes («¿Pudiste hablar con Camila?», «Camila no contestó. ¿Pongo el 123?») se borra ya, y lo que conteste es de este caso. */
+    void yaNoCuida() { cuidaVez++; cuidada = null; lineaLista(); s.sueltaPregunta(); }
+    private void miraCuidada(int v, int seg) {
+        if (v != cuidaVez || cuidada == null) return;
+        if (activa) { cuidada = null; return; }
+        boolean en = enLlamada();
+        if (!en && cuidaWa) try { AudioManager am = (AudioManager) s.getSystemService(Context.AUDIO_SERVICE); en = am != null && (am.getMode() == AudioManager.MODE_IN_COMMUNICATION || am.getMode() == AudioManager.MODE_IN_CALL); } catch (Exception ignorada) { /* sin audio que mirar */ }
+        if (en) cuidaSono = true;
+        if (cuidaSono && !en) { ui.postDelayed(() -> terminoCuidada(v), 1800); return; }      // el registro de llamadas tarda un momento
+        if (!cuidaSono && seg >= 20) { String n = cuidada[0]; cuidada = null; Registro.i(TAG, "emergencia: esa llamada no llegó a sonar"); ofrecerLinea("No pude llamar a " + n + "."); return; }
+        ui.postDelayed(() -> miraCuidada(v, seg + 1), 1000);
+    }
+    private void terminoCuidada(int v) {
+        if (v != cuidaVez || cuidada == null) return;
+        final String[] k = cuidada; cuidada = null; if (activa) return;
+        int duro = cuidaWa ? -1 : duracion(k[1]);
+        if (pruebaDuracion > -2 && !cuidaWa) duro = pruebaDuracion;
+        Registro.i(TAG, "emergencia: la llamada a " + k[0] + " terminó, duración " + (duro < 0 ? "desconocida" : duro + " s"));
+        if (duro == 0) { ofrecerLinea(k[0] + " no contestó."); return; }
+        s.preguntarEnVoz("¿Pudiste hablar con " + k[0] + "?", dicho -> {
+            String l = Limites.deVerdad(Parecido.llano(dicho));
+            if (activa) return;
+            if (Socorro.cual(dicho) == 0 && l.matches("^(?:si|claro|ya|listo|ya hable|si pude|pude|correcto|afirmativo|ya viene|viene para aca)\\b.*")) { s.decirEnVoz("Listo. Si necesitas más ayuda, di: nexa, ayuda."); return; }
+            ofrecerLinea(l.isEmpty() ? "No te oí." : "");
+        });
     }
 
     // Segundos que duró la última llamada saliente a ese número desde que empezó esta; -1 si no se puede saber
@@ -375,67 +447,117 @@ final class EmergenciaNexa {
 
     private void siguiente(String porque) {
         if (!activa) return;
-        turno++;
+        turno++; sigueViva();
         if (turno < cola.size()) {
             String t = (porque.isEmpty() ? "" : porque + " ") + "Llamo a " + cola.get(turno)[0] + ".";
-            Log.i(TAG, "emergencia: sigue con " + cola.get(turno)[0]);
+            Registro.i(TAG, "emergencia: sigue con " + cola.get(turno)[0]);
             s.decirEnVoz(t);
             ui.postDelayed(this::llamar, 1500 + t.length() * 70L);
             return;
         }
-        activa = false;
+        activa = false; enCurso = false;
         ofrecerLinea((porque.isEmpty() ? "" : porque + " ") + (cola.size() > 1 ? "Ya llamé a todos tus contactos de emergencia." : ""));
     }
 
     static final String SI_MARCA = "^(?:si|claro|dale|hazlo|hagale|ponlo|marca|marcalo|llama|ok|okay|listo|de una|por favor|adelante)\\b.{0,30}$";
 
+    static final String NO_MARCA = "^(?:no|nada|ninguno|ninguna|cancela|cancelar|olvidalo|dejalo|ya no|tranquila|falsa alarma|estoy bien|ya paso)\\b.*";
+    /** ¿Eso es un «sí» a poner la línea? Quien contesta «ayuda», «rápido» o «auxilio» también está diciendo que sí. */
+    static boolean siMarca(String l) { return l.matches(SI_MARCA) || l.matches("^(?:(?:nexa|por favor|ya|rapido|pero) )*(?:ayuda|ayudame|auxilio|socorro|urgente|rapido|apurate|pon|ponme|ponmelo|ese)(?: (?:por favor|ya|rapido|nexa|es urgente|mismo|el numero|el 123|el 112|el 911))*$"); }
+
     // Android no deja que una app marque sola a la línea de emergencias: Nexa pregunta y la deja en el marcador, a un toque
     String preguntaDeLinea(String antes) {
+        lineaHasta = android.os.SystemClock.uptimeMillis() + 45000; repetida = false;
         return (antes == null || antes.trim().isEmpty() ? "" : antes.trim() + " ") + "¿Pongo el " + numeroDeLinea() + " en el marcador?";
     }
 
     /** Deja la línea de emergencias en el marcador (nunca la marca sola). Devuelve lo que Nexa dice. */
     String marcador() {
+        lineaLista(); if (activa) { activa = false; enCurso = false; cola.clear(); }      // pidió la línea mientras se llamaba a sus contactos: no se sigue con el siguiente encima
         final String linea = numeroDeLinea();
-        if (simulada) Log.i(TAG, "emergencia: marcador con el " + linea + " (simulado)");
-        else {
-            try { s.startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", linea, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-            catch (Exception e) { return "No pude abrir el marcador. Marca el " + linea + " tú."; }
-        }
+        if (!pon(linea)) return "No pude abrir el marcador. Marca el " + linea + " tú.";
         // Encima del marcador, como en el diseño: falta un toque, y es de la persona
         s.proxima = new PanelNexa.Tarjeta("Falta un toque", "Ya puse el " + linea, "Toca el botón de llamar, abajo en el centro.", "Android no me deja marcarlo sola.", null, null, true, true);
         return "Ya está el " + linea + " en el marcador. Toca el botón verde de llamar.";
     }
 
-    // Cuando la pregunta sale sola (ya se llamó a todos y nadie contestó), sin que haya un pedido esperando respuesta
-    void ofrecerLinea(String antes) {
-        s.preguntarEnVoz(preguntaDeLinea(antes), dicho -> s.decirEnVoz(Parecido.llano(dicho).matches(SI_MARCA) ? marcador() : "Listo, no marco. Si necesitas ayuda, di: nexa, ayuda."));
+    /** Deja un número en el marcador; quien toca llamar es la persona. */
+    boolean pon(String linea) {
+        if (simulada) { Registro.i(TAG, "emergencia: marcador con el " + linea + " (simulado)"); return true; }
+        try { s.startActivity(new Intent(Intent.ACTION_DIAL, Uri.fromParts("tel", linea, null)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); return true; }
+        catch (Exception e) { return false; }
     }
 
-    // La línea de emergencias del país de la SIM
-    private String numeroDeLinea() {
-        String pais = "";
-        try {
-            TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE);
-            if (tm != null) pais = tm.getSimCountryIso() == null || tm.getSimCountryIso().isEmpty() ? String.valueOf(tm.getNetworkCountryIso()) : tm.getSimCountryIso();
-        } catch (Exception ignorada) { /* sin SIM */ }
-        if (pais == null || pais.isEmpty() || "null".equals(pais)) pais = Locale.getDefault().getCountry();
-        switch (pais.toLowerCase(Locale.ROOT)) {
-            case "co": return "123";
-            case "es": return "112";
-            case "pe": return "105";
-            case "cl": return "133";
-            case "br": return "190";
-            case "mx": case "us": case "ca": case "ar": case "ec": case "ve": case "bo": case "py": case "uy": case "pa": case "cr": case "do": case "sv": case "hn": case "gt": case "ni": case "pr": return "911";
-            default: return "112";
-        }
+    /** 0.7.1: «ayúdame» sola, dicho encima de otra cosa. */
+    void preguntaSiEs() {
+        s.preguntarEnVoz("¿Es una emergencia?", dicho -> {
+            String l = Limites.deVerdad(Parecido.llano(dicho)).trim(); if (l.isEmpty() || Callar.cancela(dicho)) return;
+            if (siMarca(l) && (l.startsWith("si") || Ordenes.entender(dicho) == null)) { s.pedirDeVoz("ayuda"); return; }
+            if (l.matches(NO_MARCA) && !Socorro.duda(l) && Socorro.cual(dicho) == 0) { s.decirEnVoz("Listo."); return; }
+            s.pedirDeVoz(dicho);
+        });
+    }
+
+    // Cuando la pregunta sale sola (ya se llamó a todos y nadie contestó), sin que haya un pedido esperando respuesta
+    void ofrecerLinea(String antes) { ofrecerLinea(antes, false); }
+
+    // Que nadie conteste no es un «no»: se pregunta otra vez en voz alta, una sola
+    private void ofrecerLinea(String antes, boolean otraVez) {
+        String pregunta = preguntaDeLinea(antes);
+        repetida = otraVez;
+        s.preguntarEnVoz(pregunta, dicho -> {
+            if (lineaHasta == 0) { Registro.i(TAG, "emergencia: la callaron, no pone la línea"); return; }      // «cállate» o «cancela» no es silencio: no insiste
+            String l = Limites.deVerdad(Parecido.llano(dicho)).trim();
+            if (siMarca(l) || Socorro.cual(dicho) > 0) { s.decirEnVoz(marcador()); return; }      // «no, llame a la ambulancia» también es que sí
+            boolean no = l.matches(NO_MARCA) && !Socorro.duda(l), nada = l.isEmpty();
+            if (!no && !nada && Ordenes.entender(dicho) != null) { lineaLista(); s.pedirDeVoz(dicho); return; }      // «llama a mi mamá»: eso es lo que quiere
+            if (!no && !otraVez) { Registro.i(TAG, "emergencia: " + (nada ? "nadie contestó" : "no fue ni sí ni no") + ", pregunta otra vez"); ofrecerLinea(nada ? "No te oí." : "No te entendí.", true); return; }
+            if (no) { s.decirEnVoz(sinLinea(dicho)); return; }
+            if (faltaLlamar) { sigueConContactos(nada ? "No te oí." : "No te entendí."); return; }
+            lineaLista();
+            s.decirEnVoz((nada ? "No te oí, no marqué." : "No te entendí, no marqué.") + " Si necesitas ayuda, di: nexa, ayuda.");
+        });
+    }
+
+    /** Pidió ayuda por voz y no contestó si pone la línea: se le pregunta otra vez. false si no era eso o ya se repitió. */
+    boolean insiste(boolean oyo) {
+        if (android.os.SystemClock.uptimeMillis() >= lineaHasta || repetida) return false;
+        Registro.i(TAG, "emergencia: " + (oyo ? "no fue ni sí ni no" : "nadie contestó") + ", pregunta otra vez");
+        ofrecerLinea(oyo ? "No te entendí." : "No te oí.", true);
+        return true;
+    }
+
+    boolean preguntoLaLinea() { return SystemClock.uptimeMillis() < lineaHasta; }
+    /** Ya contestó (sí o no): deja de contar como emergencia. */
+    void lineaLista() { lineaHasta = 0; faltaLlamar = false; ui.removeCallbacks(rescate); }
+
+    /** Solo en pruebas (lo fija PruebaOrden): { red, SIM, zona }, para ver qué número sale en cada país. */
+    static volatile String[] pruebaPais;
+    // La línea de emergencias de donde está el celular, no de donde es la SIM
+    private String numeroDeLinea() { return numeroDeLinea(s); }
+    /** { país de la red, país de la SIM, zona horaria }: dónde está el celular. */
+    static String[] donde(Context s) {
+        String[] p = pruebaPais; if (p != null) return p.clone();
+        String red = "", sim = ""; TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE);
+        try { if (tm != null) { red = tm.getNetworkCountryIso(); sim = tm.getSimCountryIso(); } } catch (Exception ignorada) { /* sin teléfono */ }
+        return new String[] { red, sim, java.util.TimeZone.getDefault().getID() };
+    }
+    static String numeroDeLinea(Context s) {
+        TelephonyManager tm = (TelephonyManager) s.getSystemService(Context.TELEPHONY_SERVICE); List<String[]> trae = new ArrayList<>();
+        String[] d = donde(s); String red = d[0], sim = d[1], zona = d[2], pais;
+        pais = Socorro.pais(red, sim, zona);
+        if (Build.VERSION.SDK_INT >= 29 && tm != null && s.checkSelfPermission(Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED) try {
+            for (List<android.telephony.emergency.EmergencyNumber> l : tm.getEmergencyNumberList().values()) for (android.telephony.emergency.EmergencyNumber n : l)
+                if (pais.equalsIgnoreCase(n.getCountryIso())) trae.add(new String[] { n.getNumber(), (n.isInEmergencyServiceCategories(android.telephony.emergency.EmergencyNumber.EMERGENCY_SERVICE_CATEGORY_POLICE) ? "p" : "") + (n.isInEmergencyServiceCategories(android.telephony.emergency.EmergencyNumber.EMERGENCY_SERVICE_CATEGORY_AMBULANCE) ? "a" : "") });
+        } catch (Exception ignorada) { /* la tabla basta */ }
+        String n = Socorro.numero(pais, trae); Registro.i(TAG, "emergencia: la línea es el " + n + " (red «" + red + "», SIM «" + sim + "», zona «" + zona + "», " + trae.size() + " de Android)"); return n;
     }
 
     private void fin(String dicho) {
-        activa = false;
+        activa = false; enCurso = false;
         ui.removeCallbacksAndMessages(null);
         cola.clear();
-        Log.i(TAG, "emergencia: terminó");
+        Registro.i(TAG, "emergencia: terminó");
         s.decirEnVoz(dicho);
     }
 
@@ -451,8 +573,8 @@ final class EmergenciaNexa {
         ultimaTecla = k; ultimoToque = t;
         if (toques < 3) return;
         toques = 0;
-        ventana = true;
-        Log.i(TAG, "emergencia: tres toques al volumen, 3 segundos para cancelar");
+        ventana = true; enCurso = true; enCursoDesde = SystemClock.uptimeMillis();
+        Registro.i(TAG, "emergencia: tres toques al volumen, 3 segundos para cancelar");
         vibrar(new long[] { 0, 180, 120, 180, 120, 180 });
         s.oirCorto("Emergencia en 3 segundos. Para detenerla toca el volumen o di «cancela».", pruebaVentana, dicho -> {
             if (ventana && Parecido.llano(dicho).matches(".*\\b(?:cancela|cancelar|cancelala|no|falsa alarma|para|detente|alto|detenla)\\b.*")) cancelar("la voz");
@@ -469,16 +591,24 @@ final class EmergenciaNexa {
     private void disparar() {
         if (!ventana) return;
         ventana = false;
-        Log.i(TAG, "emergencia: pasaron los 3 segundos, pide ayuda");
+        Registro.i(TAG, "emergencia: pasaron los 3 segundos, pide ayuda");
         String dicho = pedir(null, null);
+        enCurso = activa;
         if (dicho == null) ofrecerLinea("No tienes contactos de emergencia guardados."); else s.decirEnVoz(dicho);
     }
 
+    /** «Cancela» a secas, con la ayuda por salir o ya en marcha: frena la emergencia, no es callar a Nexa. */
+    boolean frena(String dicho) {
+        if (!ventana && !activa || dicho == null || !Parecido.llano(dicho).matches("^(?:nexa )?(?:ya )?(?:(?:cancel[ae](?:la|lo)?|cancelar)(?: (?:eso|todo|la llamada|ya))?|no llames(?: a nadie)?|detenla|deten eso)|^(?:nexa )?(?:para|alto|detente|falsa alarma)$")) return false;
+        if (ventana) { cancelar("la voz"); return true; } return false;
+    }
+    static final java.util.regex.Pattern DETIENE = java.util.regex.Pattern.compile("^(?:nexa )?(?:ya )?(?:(?:cancel[ae](?:la|lo)?|cancelar)(?: (?:eso|todo|la llamada|ya))?|no llames(?: a nadie)?|detenla|deten eso)$");
+
     private void cancelar(String como) {
-        ventana = false;
+        ventana = false; enCurso = activa;
         toques = 0;
         ui.removeCallbacks(disparo);
-        Log.i(TAG, "emergencia: cancelada con " + como);
+        Registro.i(TAG, "emergencia: cancelada con " + como);
         vibrar(new long[] { 0, 500 });
         s.decirEnVoz("Emergencia cancelada.");
     }
@@ -493,6 +623,6 @@ final class EmergenciaNexa {
 
     void apagar() {
         ui.removeCallbacksAndMessages(null);
-        activa = false; ventana = false;
+        activa = false; enCurso = false; ventana = false; lineaHasta = 0; faltaLlamar = false;
     }
 }

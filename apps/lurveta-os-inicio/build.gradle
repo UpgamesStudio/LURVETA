@@ -1,0 +1,9 @@
+apply plugin: 'com.android.library'
+
+// El inicio del celular de Lurveta OS. Va dentro de la app de Nexa, solo en la versión de prueba. Sin librerías y sin permisos
+android {
+    namespace = "com.lurveta.os.inicio"
+    compileSdk = 36
+    defaultConfig { minSdkVersion 24; consumerProguardFiles 'reglas.pro' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

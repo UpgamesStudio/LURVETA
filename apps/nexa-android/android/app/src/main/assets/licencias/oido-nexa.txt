@@ -1,0 +1,55 @@
+El oído propio de Nexa («nexa» sin tocar nada)
+==============================================
+
+Todo corre dentro del teléfono: no usa internet y no guarda el audio.
+
+Piezas que viajan en la app (carpeta oido-nexa):
+
+- melspectrogram.tflite y embedding_model.tflite
+  De openWakeWord (David Scripka), versión 0.5.1. Código y modelos con licencia Apache 2.0.
+  El modelo de rasgos de voz es el «speech_embedding» de Google, con licencia Apache 2.0.
+  https://github.com/dscripka/openWakeWord
+  sha256 96fa0adccb6e8cf95cb14465409a1a2898ee4a96a85bb9ed3c7eb0e68bf163e8 (melspectrogram.tflite original)
+  En la app, melspectrogram.tflite es ese mismo modelo con un solo cambio: su entrada empieza en 1760 muestras en vez
+  de 1, porque Android prepara el modelo al abrirlo y con 1 muestra no puede (sha256
+  e209d77cdcde4694245488774b0241ac22c4d26cd346aaff5759ba0ae5112aee). Da exactamente los mismos números.
+  sha256 c0aea21eb84a4ce90a08c870da41b7a7173b45269e6a3207c71d67c40f3a59d8 (embedding_model.tflite)
+
+- nexa.bin y verificador.bin
+  Dos clasificadores pequeños entrenados solo para «nexa» por el proyecto Lurveta, con el método de openWakeWord.
+
+Datos con los que se entrenaron (no viajan en la app):
+
+- Voces sintéticas de Kokoro-82M (hexgrad), licencia Apache 2.0.
+- Voces de Piper (rhasspy): es_MX-ald-medium (Unlicense), es_ES-davefx-medium (CC0) y
+  es_ES-sharvard-medium (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/).
+- Habla real del Multilingual LibriSpeech en español (Pratap y otros, 2020), licencia CC BY 4.0
+  (https://creativecommons.org/licenses/by/4.0/), como ejemplos de lo que no es «nexa».
+- Voces de espeak-ng, usado solo como herramienta para generar audio.
+
+Para medir (no se usaron al entrenar): Piper es_AR-daniela-high (CC BY-SA 4.0), Piper es_MX-claude-high
+(Apache 2.0), la voz em_santa de Kokoro y el conjunto de prueba del Multilingual LibriSpeech.
+
+Biblioteca para correr los modelos: TensorFlow Lite (Google), licencia Apache 2.0.
+
+La segunda revisión del nombre (carpeta oido-texto y liboido_texto*.so)
+------------------------------------------------------------------------
+
+Cuando el detector sospecha que la llamaron, Whisper escucha ahí mismo, dentro del teléfono, el trozo corto alrededor del nombre
+y solo la despierta si de verdad lo dijeron. Tampoco usa internet ni guarda el audio.
+
+- whisper.cpp y ggml, versión 1.9.6 (Copyright (c) 2023-2026 The ggml authors). Licencia MIT.
+  https://github.com/ggml-org/whisper.cpp
+- ggml-base-q4_0.bin: el modelo «base» de Whisper (Copyright (c) 2022 OpenAI), pasado al formato de ggml. Licencia MIT.
+  https://github.com/openai/whisper
+
+Licencia MIT, para las dos piezas:
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files
+(the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge,
+publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so,
+subject to the following conditions: The above copyright notice and this permission notice shall be included in all copies or
+substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE
+FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

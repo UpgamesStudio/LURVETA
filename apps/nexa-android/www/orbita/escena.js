@@ -77,6 +77,9 @@
       if (pantalla.entra) pantalla.entra();
     }
 
-    return { nodo: capa, ir, mide, get actual() { return actual; } };
+    /** Lectura clara: la misma Órbita con más contraste, letra más firme y bordes que se ven (.ob-clara). */
+    const clara = si => { capa.classList.toggle('ob-clara', !!si); };
+
+    return { nodo: capa, ir, mide, clara, get actual() { return actual; } };
   };
 })(window.Orbita);

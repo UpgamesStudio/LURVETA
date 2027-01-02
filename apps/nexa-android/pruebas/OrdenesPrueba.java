@@ -27,6 +27,40 @@ public class OrdenesPrueba {
         es("Abre WhatsApp, toca Buscar, escribe mamá y envía", "[{\"tipo\":\"abrir_app\",\"app\":\"WhatsApp\"},{\"tipo\":\"tocar\",\"texto\":\"Buscar\"},{\"tipo\":\"escribir\",\"texto\":\"mamá\"},{\"tipo\":\"enviar\"}]");
         es("toca el botón «Enviar»", "[{\"tipo\":\"tocar\",\"texto\":\"Enviar\"}]");
         es("escribe pan y leche", "[{\"tipo\":\"escribir\",\"texto\":\"pan y leche\"}]");
+        // 0.7: preguntas sobre lo que hay a la vista: se miran en la pantalla y no quedan en la charla
+        es("qué cuesta eso en mi pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"qué cuesta eso en mi pantalla\"}]");
+        es("cuánto vale lo que estoy viendo", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuánto vale lo que estoy viendo\"}]");
+        es("a cómo está esto", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"a cómo está esto\"}]");
+        es("quién sale en la pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"quién sale en la pantalla\"}]");
+        es("cuántas estrellas tiene lo que estoy viendo", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuántas estrellas tiene lo que estoy viendo\"}]");
+        es("hay algún botón de pagar en la pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"hay algún botón de pagar en la pantalla\"}]");
+        es("cuál es el precio de esta publicación", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuál es el precio de esta publicación\"}]");
+        es("de qué trata esta página", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"de qué trata esta página\"}]");
+        es("cuánto cuesta esa camisa", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"cuánto cuesta esa camisa\"}]");
+        es("con quién estoy hablando en esta pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"pregunta\",\"pregunta\":\"con quién estoy hablando en esta pantalla\"}]");
+        es("apaga la pantalla", "[{\"tipo\":\"bloquear\"}]");
+        // 0.7.2: en «bájele todo el volumen» manda el verbo: «todo» dice cuánto, no hacia dónde
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"0\"}]", "bájele todo el volumen", "bájale todo el volumen", "baja todo el volumen", "bájele el volumen todo", "bájale el volumen del todo", "bájele el volumen por completo", "baja el volumen hasta abajo", "bájale el volumen hasta el fondo", "quítale todo el volumen", "quítele todo el sonido", "bájele todo el volumen a la música", "baje el volumen al máximo", "bájele al máximo el volumen", "bájele el volumen lo más que pueda", "pon el volumen en cero", "deja el volumen en nada");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"100\"}]", "súbele todo el volumen", "súbale todo el volumen", "suba el volumen del todo", "sube el volumen hasta arriba", "póngale todo el volumen", "todo el volumen", "pon todo el volumen");
+        varias("[{\"tipo\":\"brillo\",\"nivel\":\"1\"}]", "bájele todo el brillo", "baja todo el brillo", "quítale todo el brillo", "bájele el brillo del todo", "baja al máximo el brillo");
+        varias("[{\"tipo\":\"brillo\",\"nivel\":\"100\"}]", "súbale el brillo todo", "súbele todo el brillo", "suba el brillo hasta arriba");
+        // …y un nivel dicho con «hasta» es un nivel, no una hora; «todo el sonido» es también el timbre
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"50\"}]", "baja el volumen hasta la mitad", "bájele el volumen hasta la mitad por favor", "sube el volumen hasta la mitad", "bájale el volumen a la mitad");
+        es("baja el volumen hasta el 30", "[{\"tipo\":\"volumen\",\"nivel\":\"30\"}]");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"0\"}]", "póngale volumen cero", "ponle volumen cero", "deje el volumen en cero", "volumen cero", "apaga el sonido", "apague el sonido", "quítele el sonido");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"0\",\"todo\":\"si\",\"musica\":\"si\"}]", "apague todo el sonido", "apaga todo el sonido del celular");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"0\",\"segun\":\"ultimo\"}]", "bájele todo", "bájale todo", "bájele todo a la música", "bájale hasta el fondo");
+        varias("[{\"tipo\":\"volumen\",\"nivel\":\"100\",\"segun\":\"ultimo\"}]", "súbale todo", "súbele todo");
+        varias(null, "no apague todo el sonido", "no le baje todo", "apaga todo", "apague el sonido del teclado", "bájame todo lo de ayer");
+        for (String f : new String[] { "baja el volumen hasta las 7", "quita el sonido hasta mañana", "baja el volumen hasta el lunes", "apaga el sonido hasta el mediodía" })
+            ok("«" + f + "»: silencio, y dice cuándo devolverlo", String.valueOf(Ordenes.entender(f)).contains("\"todo\":\"si\"") && Ordenes.entender(f).contains("lo devuelves tú"));
+        es("bájele un poquito a todo el volumen", "[{\"tipo\":\"volumen\",\"direccion\":\"bajar\",\"poco\":\"1\"}]");
+        varias(null, "no le baje todo el volumen", "no le suba todo el volumen", "vaya a dormir", "vaya que calor", "quiero ver los ajustes de WhatsApp");
+        // 0.7.2: «los», «mis» y «la app de» no son parte del nombre de la app
+        varias("[{\"tipo\":\"abrir_app\",\"app\":\"ajustes\"}]", "métete a los ajustes", "métase a los ajustes", "métete en los ajustes", "métete a ajustes", "entra a los ajustes", "éntrele a los ajustes", "ve a los ajustes", "vaya a los ajustes", "ingrese en los ajustes", "muéstrame los ajustes", "llévame a los ajustes", "quiero entrar a los ajustes", "métete a los ajustes del celular", "métete a la app de ajustes");
+        varias("[{\"tipo\":\"abrir_app\",\"app\":\"configuración\"}]", "métete a la configuración", "lléveme a la configuración del celular", "entra en la configuración del teléfono");
+        es("métete a mis contactos", "[{\"tipo\":\"abrir_app\",\"app\":\"contactos\"}]");
+        es("abre la app de Bancolombia", "[{\"tipo\":\"abrir_app\",\"app\":\"Bancolombia\"}]");
         es("ve al inicio", "[{\"tipo\":\"inicio\"}]");
         es("atrás", "[{\"tipo\":\"atras\"}]");
         es("abre las notificaciones", "[{\"tipo\":\"notificaciones\"}]");
@@ -70,7 +104,7 @@ public class OrdenesPrueba {
         es("busca videos de gatos en TikTok", "[{\"tipo\":\"buscar\",\"texto\":\"videos de gatos\",\"donde\":\"tiktok\"}]");
         es("busca Soda Stereo en Spotify", "[{\"tipo\":\"buscar\",\"texto\":\"Soda Stereo\",\"donde\":\"spotify\"}]");
         es("busca WhatsApp en la Play Store", "[{\"tipo\":\"buscar\",\"texto\":\"WhatsApp\",\"donde\":\"play store\"}]");
-        es("busca juegos de terror en Lurveta", null);
+        es("busca juegos de terror en Lurveta", "[{\"tipo\":\"lurveta\",\"que\":\"buscar\",\"texto\":\"juegos de terror\"}]");      // 0.7: ya no pasa por el chat; busca en el catálogo
         es("pon videos de recetas en YouTube", "[{\"tipo\":\"video\",\"texto\":\"recetas\",\"app\":\"youtube\"}]");
         es("pon el tráiler de Dune en YouTube", "[{\"tipo\":\"musica\",\"texto\":\"el tráiler de Dune\",\"app\":\"youtube\"}]");
         es("pon bailes en tiktok", "[{\"tipo\":\"video\",\"texto\":\"bailes\",\"app\":\"tiktok\"}]");
@@ -93,6 +127,31 @@ public class OrdenesPrueba {
         es("¿tengo internet?", "[{\"tipo\":\"info\",\"que\":\"red\"}]");
         es("en cuánto está el volumen", "[{\"tipo\":\"info\",\"que\":\"volumen\"}]");
         es("prende la linterna", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
+        // 0.6, punto 40: «foto» es la cámara; «captura» y «pantallazo» son la pantalla
+        varias("[{\"tipo\":\"foto\"}]", "toma una foto", "tómame una foto", "saca una foto", "sácame una fotico", "hazme una foto", "tómale una foto a esto", "foto", "otra foto");
+        varias("[{\"tipo\":\"foto\",\"lado\":\"frente\"}]", "tómame una selfie", "una selfie", "selfie", "toma una foto con la cámara de adelante", "tómame una foto a mí");
+        es("toma una foto en 5 segundos", "[{\"tipo\":\"foto\",\"espera\":\"5\"}]");
+        es("una selfie con temporizador", "[{\"tipo\":\"foto\",\"lado\":\"frente\",\"espera\":\"5\"}]");
+        varias("[{\"tipo\":\"foto\",\"modo\":\"girar\"}]", "cambia a la cámara de adelante", "cambia de cámara", "gira la cámara", "pasa a la frontal");
+        varias("[{\"tipo\":\"abrir_app\",\"app\":\"camara\"}]", "cámara", "la cámara");
+        es("abre la cámara", "[{\"tipo\":\"abrir_app\",\"app\":\"cámara\"}]");
+        varias("[{\"tipo\":\"captura\"}]", "toma una captura", "toma un pantallazo", "tómale captura a esto");
+        // 0.6, punto 9: la app no es parte del nombre de quien envió el audio
+        es("pon el audio que envio mamita en whatsapp business", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"app\":\"whatsapp business\"}]");
+        es("reproduce el audio de nati por whatsapp", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"nati\",\"app\":\"whatsapp\"}]");
+        es("pon el audio que me mando mi hermana", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"hermana\"}]");
+        // 0.6, punto 19: preguntarle por su oído
+        varias("[{\"tipo\":\"info\",\"que\":\"oido\"}]", "me oyes", "si me escuchas", "por que no me oyes", "por que no me respondias cuando te llamaba", "como esta tu oido");
+        // 0.6, punto 37 (su reporte): «reproduzca el audio en el chat» es el audio del chat abierto, no música
+        varias("[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"aqui\":\"si\"}]", "reproduce el audio en el chat", "reproduzca el audio en el chat", "reproduce el audio del chat", "reproduce el ultimo audio de este chat", "escucha el audio que me mandaron");
+        es("reproduce el audio", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\"}]");
+        es("reproduce el audio de mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\"}]");
+        es("pon musica", "[{\"tipo\":\"musica\"}]");
+        // 0.6, punto 24: el interruptor de lo privado con el celular bloqueado, dicho en voz alta
+        varias("[{\"tipo\":\"privado\",\"estado\":\"encender\"}]", "permite leer mensajes con el celular bloqueado", "deja leer mis mensajes con el celular bloqueado", "permite lo privado con la pantalla bloqueada", "no me pidas desbloquear");
+        varias("[{\"tipo\":\"privado\",\"estado\":\"apagar\"}]", "pide desbloquear", "pide desbloquear para lo privado", "no leas mensajes con el celular bloqueado", "quita lo privado con el celular bloqueado");
+        es("bloquea el celular", "[{\"tipo\":\"bloquear\"}]");
+        es("desbloquea el celular", "[{\"tipo\":\"despertar\"}]");
         es("apaga la linterna", "[{\"tipo\":\"linterna\",\"estado\":\"apagar\"}]");
         es("activa el wifi", "[{\"tipo\":\"ajuste\",\"cual\":\"wifi\",\"estado\":\"encender\"}]");
         es("apaga el bluetooth", "[{\"tipo\":\"ajuste\",\"cual\":\"bluetooth\",\"estado\":\"apagar\"}]");
@@ -101,7 +160,7 @@ public class OrdenesPrueba {
         es("¿qué es una batería de litio y cómo se cuida?", null);
         es("qué porcentaje de batería tengo", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
         es("cómo voy de batería", "[{\"tipo\":\"info\",\"que\":\"bateria\"}]");
-        es("¿qué hay nuevo en Lurveta?", null);
+        es("¿qué hay nuevo en Lurveta?", "[{\"tipo\":\"lurveta\",\"que\":\"novedades\"}]");
         es("organiza mis fotos de ayer en un álbum", null);
         if (!Ordenes.esPregunta("¿qué hay nuevo en Lurveta?") || !Ordenes.esPregunta("cómo van mis publicaciones") || Ordenes.esPregunta("organiza mis fotos de ayer")) { mal++; System.out.println("  ✗ esPregunta"); } else bien++;
         // Abrir un chat sin escribir ni enviar (el fallo del sticker empezó porque esto no era una orden directa)
@@ -172,7 +231,7 @@ public class OrdenesPrueba {
         es("busca juegos de pc en la play store", "[{\"tipo\":\"buscar\",\"texto\":\"juegos de pc\",\"donde\":\"play store\"}]");
         es("busca arepas", "[{\"tipo\":\"buscar\",\"texto\":\"arepas\"}]");
         es("googlea el clima de Bogotá", "[{\"tipo\":\"buscar\",\"texto\":\"el clima de Bogotá\"}]");
-        es("busca juegos de carros en Lurveta", null);                 // el catálogo de Lurveta lo busca Nexa en el servidor
+        es("busca juegos de carros en Lurveta", "[{\"tipo\":\"lurveta\",\"que\":\"buscar\",\"texto\":\"juegos de carros\"}]");
         es("pon Soda Stereo en Spotify", "[{\"tipo\":\"musica\",\"texto\":\"Soda Stereo\",\"app\":\"spotify\"}]");   // el camino que ya funciona en su teléfono: no se toca
         es("busca De música ligera en Spotify", "[{\"tipo\":\"buscar\",\"texto\":\"De música ligera\",\"donde\":\"spotify\"}]");
         es("busca juesgos de oc en YouTube", "[{\"tipo\":\"buscar\",\"texto\":\"juesgos de oc\",\"donde\":\"youtube\"}]");
@@ -205,6 +264,7 @@ public class OrdenesPrueba {
         varias("[{\"tipo\":\"info\",\"que\":\"hora\"}]", "¿qué hora es?", "dime la hora", "qué horas son", "la hora");
         varias("[{\"tipo\":\"media\",\"tecla\":\"pausa\"}]", "pausa", "pausa la música", "para la música", "detén la canción", "quita la música");
         varias("[{\"tipo\":\"media\",\"tecla\":\"siguiente\"}]", "siguiente", "siguiente canción", "pon la siguiente", "pasa la canción", "cambia de canción");
+        varias("[{\"tipo\":\"llamar\",\"contacto\":\"nati\"}]", "ponme a hablar con nati", "pásame con nati", "ponme en contacto con nati", "comunícame con nati");
         varias("[{\"tipo\":\"llamar\",\"contacto\":\"mamá\"}]", "llama a mamá", "llama a mi mamá", "márcale a mamá", "llámale a mamá", "hazle una llamada a mamá");
         varias("[{\"tipo\":\"whatsapp\",\"contacto\":\"mamá\",\"app\":\"whatsapp\",\"texto\":\"ya voy\"}]", "envíale a mamá por WhatsApp que ya voy", "dile a mamá por WhatsApp que ya voy", "mándale un mensaje a mi mamá por WhatsApp que diga ya voy", "escríbele a mamá por WhatsApp ya voy");
         varias("[{\"tipo\":\"captura\"}]", "toma una captura", "toma un pantallazo", "haz una captura de pantalla", "saca un screenshot");
@@ -216,11 +276,69 @@ public class OrdenesPrueba {
         es("sube la luz de la pantalla", "[{\"tipo\":\"brillo\",\"direccion\":\"subir\"}]");
         es("no veo nada", "[{\"tipo\":\"brillo\",\"direccion\":\"subir\"}]");
         es("pon luz de luna en spotify", "[{\"tipo\":\"musica\",\"texto\":\"luz de luna\",\"app\":\"spotify\"}]");
+        // 0.6.3: «pon mi música de Spotify» abrió YouTube buscando «música de Spotify». La app nombrada manda siempre,
+        // con «de» igual que con «en», y «mi música» son sus canciones, no una búsqueda
+        es("pon mi música de Spotify", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"spotify\"}]");
+        // 0.6.4: su captura del 24 de diciembre: «reproduce el audio que ella envió» terminó en YouTube. Audios y mensajes
+        // de WhatsApp y Business dichos como habla la gente, con «ella/él», cuál, de qué día, sobre qué y si es suyo
+        es("reproduce el audio que ella envió", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"quien\":\"pronombre\"}]");
+        es("reprodusca el audio que ella envio", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"quien\":\"pronombre\"}]");
+        es("reproduce el audio que él mandó", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"quien\":\"pronombre\"}]");
+        es("reproduce el audio que mando", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\"}]");
+        es("ponme lo que me dijo", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"oir\":\"si\",\"quien\":\"pronombre\"}]");
+        es("ponme lo que me dijo mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"mamita\",\"oir\":\"si\"}]");
+        es("lee en voz alta el mensaje", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]");
+        es("qué dice el mensaje", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\"}]");
+        es("lee lo que ella escribió", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"quien\":\"pronombre\"}]");
+        es("pon los audios de mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"todos\":\"si\"}]");
+        es("pon el penúltimo audio de mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"cual\":\"2\"}]");
+        es("reproduce el audio de ayer de nati", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"nati\",\"dia\":\"ayer\"}]");
+        es("léeme el mensaje de mamita que habla del almuerzo", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"mamita\",\"sobre\":\"almuerzo\"}]");
+        es("pon el segundo audio de nati", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"nati\",\"orden\":\"2\"}]");
+        es("pon el audio que le mandé a mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"mio\":\"si\"}]");
+        es("reproduce el audio del grupo familia", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"grupo familia\"}]");
+        es("pon el audio de mamita en whatsapp business", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"mamita\",\"app\":\"whatsapp business\"}]");
+        es("escucha la nota de voz", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\"}]");
+        es("dale play al audio de nati", "[{\"tipo\":\"mensajes\",\"modo\":\"audio\",\"de\":\"nati\"}]");
+        es("pon el audio de la canción despacito", "[{\"tipo\":\"musica\",\"texto\":\"despacito\"}]");
+        es("reproduce el video que me mandó mamita", "[{\"tipo\":\"mensajes\",\"modo\":\"otro\",\"que\":\"video\",\"de\":\"mamita\"}]");
+        es("léeme los mensajes cuando lleguen", "[{\"tipo\":\"avisos\",\"modo\":\"leer\"}]");
+        es("léeme los mensajes de WhatsApp apenas lleguen", "[{\"tipo\":\"avisos\",\"modo\":\"leer\"}]");
+        es("ya no me leas los mensajes", "[{\"tipo\":\"avisos\",\"modo\":\"apagar\"}]");
+        es("lee el mensaje anterior de nati", "[{\"tipo\":\"mensajes\",\"modo\":\"leer\",\"de\":\"nati\",\"cual\":\"2\"}]");
+        es("pon un video de gatos", "[{\"tipo\":\"video\",\"texto\":\"gatos\"}]");
+        // 0.6.5 (punto 45): leer la pantalla por partes, en cualquier app; «la letra de una canción» no es esto
+        es("qué dice ahí", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("q dise ahi", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("leme esto", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("cuál es esa letra", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"letra\"}]");
+        es("cual es sa letra", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"letra\"}]");
+        es("leme el titulo", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"titulo\"}]");
+        es("lee lo de arriba", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"arriba\"}]");
+        es("lee el segundo párrafo", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"parrafo\",\"n\":2}]");
+        es("lee desde donde dice llegan mañana", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"desde\",\"texto\":\"llegan mañana\"}]");
+        es("lee lo que dice mi pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("lee lo que dice esta pantalla", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]");
+        es("lee lo que dice Nati", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"de\",\"texto\":\"Nati\"}]");
+        es("cuánto cuesta esto", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"precio\"}]");
+        es("lee todo", "[{\"tipo\":\"pantalla\",\"modo\":\"leer\",\"parte\":\"todo\"}]");
+        es("habla más despacio", "[{\"tipo\":\"voz\",\"ritmo\":\"menos\"}]");
+        es("velocidad normal", "[{\"tipo\":\"voz\",\"ritmo\":\"normal\"}]");
+        es("pon despacito", "[{\"tipo\":\"musica\",\"texto\":\"despacito\"}]");
+        es("ponme mi música en Spotify", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"spotify\"}]");
+        es("abre Spotify y pon mi música", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"Spotify\"}]");
+        es("pon música en espotifai", "[{\"tipo\":\"musica\",\"app\":\"spotify\"}]");
+        es("pon música de Spotify", "[{\"tipo\":\"musica\",\"app\":\"spotify\"}]");
+        es("pon mi playlist de Spotify", "[{\"tipo\":\"musica\",\"mias\":\"si\",\"app\":\"spotify\"}]");
+        es("pon mis canciones", "[{\"tipo\":\"musica\",\"mias\":\"si\"}]");
+        es("pon música", "[{\"tipo\":\"musica\"}]");
+        es("busca música de Spotify en YouTube", "[{\"tipo\":\"buscar\",\"texto\":\"música de Spotify\",\"donde\":\"youtube\"}]");
+        es("pon Bohemian Rhapsody de Spotify", "[{\"tipo\":\"musica\",\"texto\":\"Bohemian Rhapsody\",\"app\":\"spotify\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "describe lo que hay en mi pantalla", "describe la pantalla", "qué hay en la pantalla", "dime qué hay en mi pantalla", "qué ves en la pantalla", "explícame lo que hay en la pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "lee la pantalla", "léeme la pantalla", "qué dice la pantalla", "lee lo que dice en mi pantalla");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "traduce la pantalla", "traduce lo que dice mi pantalla", "tradúceme la pantalla", "traduce lo que hay en la pantalla");
         // La pantalla, como pregunta la gente (nadie dice «descripción de pantalla»)
-        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "nexa que estoy viendo?", "¿qué estoy viendo?", "qué veo", "qué hay aquí", "qué es esto", "qué me salió", "qué salió aquí", "en qué estoy", "qué tengo abierto", "en qué app estoy", "qué pasó aquí");
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "nexa que estoy viendo?", "¿qué estoy viendo?", "qué veo", "qué hay aquí", "qué me salió", "qué salió aquí", "en qué estoy", "qué tengo abierto", "en qué app estoy", "qué pasó aquí");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "qué dice ahí", "qué dice aquí", "léeme eso", "lee esto", "léeme lo que dice ahí", "dime qué dice aquí", "léelo");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"traducir\"}]", "tradúceme esto", "traduce esto", "qué dice en español", "traduce lo que dice ahí");
         es("traduce esto al inglés", "[{\"tipo\":\"pantalla\",\"modo\":\"traducir\",\"idioma\":\"inglés\"}]");
@@ -356,7 +474,48 @@ public class OrdenesPrueba {
         es("préndeme la linterna un momentico", "[{\"tipo\":\"linterna\",\"estado\":\"encender\"}]");
         varias("[{\"tipo\":\"pantalla\",\"modo\":\"leer\"}]", "oye, ¿qué dice ahí en la pantalla?", "léeme eso que salió");
         es("tómale una captura a eso", "[{\"tipo\":\"captura\"}]");
-        ok("tomar una foto no es una captura de pantalla", Ordenes.entender("tómale foto a esto") == null);
+        // Punto 44 (su reporte del 23 dic): pedir la cámara para un billete o para mirar algo nunca describe la pantalla
+        es("abre la cámara para ver un billete", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
+        es("mira con la cámara qué billete tengo", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
+        // Su reporte del 23 dic (punto 44): «cuando digo mira no funciona». Con «mira» y algo a la mano, o un objeto, es la cámara
+        es("mira esto", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira esto\"}]");
+        es("mira esto que tengo", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira esto que tengo\"}]");
+        es("mira lo que tengo", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira lo que tengo\"}]");
+        es("mira aquí", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira aquí\"}]");
+        es("mira esta moneda", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira esta moneda\"}]");
+        es("qué moneda es esta", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"qué moneda es esta\"}]");
+        es("cuánto suman estas monedas", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"cuánto suman estas monedas\"}]");
+        es("mira esta pastilla", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira esta pastilla\"}]");
+        es("mira qué es esto", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira qué es esto\"}]");
+        es("mira lo que te muestro", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira lo que te muestro\"}]");
+        es("mira bien esto", "[{\"tipo\":\"camara\",\"modo\":\"frente\",\"pregunta\":\"mira bien esto\"}]");
+        // «Y este», «otra vez»: lo mismo que la última vez (la cámara, solo si fue lo último; si no, el plan de siempre)
+        varias("[{\"tipo\":\"mirar\",\"modo\":\"otra\"}]", "y este", "y esta", "y ahora", "mira otra vez", "y este otro", "y este qué es", "mira de nuevo");
+        // «¿Qué es esto?» o «mira» solos: la cámara si está delante o se acaba de usar; si no, pregunta «¿Miro por la cámara o la pantalla?»
+        varias("[{\"tipo\":\"mirar\",\"modo\":\"duda\"}]", "mira", "qué es esto", "qué es eso", "y esto qué es", "¿qué es esto?");
+        // 0.6, punto 32: el tono del alma por voz; «la serie» no es «seria»
+        varias("[{\"tipo\":\"tono\",\"modo\":\"seria\"}]", "más seria", "ponte seria", "habla más seria por favor", "al grano", "sin adornos");
+        varias("[{\"tipo\":\"tono\",\"modo\":\"tierna\"}]", "más tierna", "sé más tierna", "vuelve a ser tierna", "más cariñosa");
+        es("ponme la serie de netflix", "[{\"tipo\":\"musica\",\"texto\":\"la serie de netflix\"}]");
+        // 0.6, pantallas 2-5 y 3-4: lo aprendido de cada persona, por voz
+        es("olvida que a mamita le hablo de tú", "[{\"tipo\":\"olvidar\",\"que\":\"trato\",\"contacto\":\"mamita\"}]");
+        es("olvida por cuál app le escribo a nati", "[{\"tipo\":\"olvidar\",\"que\":\"app\",\"contacto\":\"nati\"}]");
+        varias("[{\"tipo\":\"aprendido\"}]", "qué has aprendido de mí", "qué sabes de mí", "qué aprendiste de mí");
+        // «Mira» con la pantalla dicha es la pantalla
+        varias("[{\"tipo\":\"pantalla\",\"modo\":\"describir\"}]", "mira mi pantalla", "mira este chat", "mira lo que hay en la pantalla", "mira la pantalla", "mira esta página");
+        // Un billete que no es dinero en la mano no abre la cámara; y «mira» en otras órdenes sigue como antes
+        es("pásame el billete de lotería de mamá", null);
+        es("dame el billete de avión", null);
+        es("mira el mensaje de mamá", null);
+        es("mira qué hora es", "[{\"tipo\":\"info\",\"que\":\"hora\"}]");
+        es("mira este billete", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
+        es("mira si este billete es falso", "[{\"tipo\":\"decir\",\"texto\":\"No puedo saber si un billete es auténtico: solo leo de cuánto es. Si quieres, pregúntame «¿de cuánto es este billete?».\"}]");
+
+        es("ayúdame con este billete", "[{\"tipo\":\"camara\",\"modo\":\"billete\"}]");
+        es("abre la cámara y mira qué tengo al frente", "[{\"tipo\":\"camara\",\"modo\":\"frente\"}]");
+        es("lee este papel con la cámara", "[{\"tipo\":\"camara\",\"modo\":\"leer\"}]");
+        es("dile a mamita que ya tengo el billete", "[{\"tipo\":\"whatsapp\",\"contacto\":\"mamita\",\"texto\":\"ya tengo el billete\"}]");
+                ok("tomar una foto no es una captura de pantalla", "[{\"tipo\":\"foto\"}]".equals(Ordenes.entender("tómale foto a esto")));   // 0.6: ahora es la cámara (antes no se entendía)
         // Con la pantalla apagada: «prende el celular» y lo que siga
         varias("[{\"tipo\":\"despertar\"}]", "prende el celular", "enciende la pantalla", "prende la pantalla", "desbloquea el celular", "desbloquea el teléfono", "despierta el celular", "enciende el teléfono", "Nexa, prende el celular");
         es("prende el celular y abre TikTok", "[{\"tipo\":\"despertar\"},{\"tipo\":\"abrir_app\",\"app\":\"TikTok\"}]");
@@ -367,6 +526,17 @@ public class OrdenesPrueba {
         ok("PIN dicho con números", "1234".equals(Ordenes.digitos("12 34")) && "908172".equals(Ordenes.digitos("9 0 8 1 7 2")));
         ok("PIN dentro de una frase", "4071".equals(Ordenes.digitos("mi pin es cuatro cero siete uno")));
         ok("muy pocos dígitos no son un PIN", Ordenes.digitos("uno dos").isEmpty() && Ordenes.digitos("hola").isEmpty() && Ordenes.digitos("").isEmpty() && Ordenes.digitos(null).isEmpty());
+        // 0.6.1: «dile a Nati que se apure»: el «que» se queda si sigue una orden (así sale «Apúrate»); si no, se quita
+        ok("«escríbele a nati que se apure» deja «que se apure»", Ordenes.entender("escríbele a nati que se apure").contains("\"texto\":\"que se apure\""));
+        ok("«dile a mamita que me llame» deja «que me llame»", Ordenes.entender("dile a mamita que me llame").contains("\"texto\":\"que me llame\""));
+        ok("«dile a mamita que ya voy» queda «ya voy»", Ordenes.entender("dile a mamita que ya voy").contains("\"texto\":\"ya voy\""));
+        ok("«escríbele a juan que llego tarde» queda «llego tarde»", Ordenes.entender("escríbele a juan que llego tarde").contains("\"texto\":\"llego tarde\""));
+        ok("…y «que se apure» se escribe «Apúrate»", "Apúrate".equals(Redaccion.recado("que se apure", "tu").texto));
+        // 0.6.1: el registro corto de la escucha, para mandarlo cuando «nexa» no la despierta
+        for (String f : new String[] { "copia el registro de la escucha", "cópiame el registro del oído", "pásame el registro de la escucha", "dame el diario de la escucha", "copia el historial del micrófono" })
+            ok("«" + f + "» copia el registro de la escucha", "[{\"tipo\":\"diario_escucha\"}]".equals(Ordenes.entender(f)));
+        for (String[] x : new String[][] { { "escribele a nati ya voy", "nati", "ya voy" }, { "mandale a mamita ya llegue", "mamita", "ya llegué" }, { "dile a juan david ya llegué", "juan david", "ya llegué" }, { "mandale un mensaje a nati hola como estas", "nati", "hola como estas" }, { "dile a nati no puedo ir", "nati", "no puedo ir" }, { "todos los dias a las 6 de la tarde escribele a nati ya voy", "nati", "ya voy" } }) {
+            String r = String.valueOf(Ordenes.entender(x[0])).replace("\\", ""); ok("sin «que»: " + x[0] + " → " + r, r.contains("\"contacto\":\"" + x[1] + "\",\"texto\":\"" + x[2] + "\"")); }
         System.out.println(bien + " bien · " + mal + " mal");
         System.exit(mal == 0 ? 0 : 1);
     }

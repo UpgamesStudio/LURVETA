@@ -11,7 +11,6 @@ import android.location.LocationManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Looper;
-import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -157,7 +156,7 @@ final class UbicacionNexa {
                 x.nombre = o.optString("nombre"); x.direccion = o.optString("direccion"); x.lat = o.optDouble("lat", 0); x.lng = o.optDouble("lng", 0); x.punto = o.optBoolean("punto");
                 if (!x.nombre.isEmpty()) l.add(x);
             }
-        } catch (Exception e) { Log.w(TAG, "ubicación: la lista de lugares no se pudo leer"); }
+        } catch (Exception e) { Registro.w(TAG, "ubicación: la lista de lugares no se pudo leer"); }
         return l;
     }
 
@@ -177,7 +176,7 @@ final class UbicacionNexa {
             if (ya != null) l.remove(ya);
             l.add(nuevo);
             escribir(c, l);
-            Log.i(TAG, "ubicación: lugar " + (ya != null ? "cambiado" : "guardado") + " (" + (nuevo.punto ? "con punto" : "solo la dirección") + "), van " + l.size());
+            Registro.i(TAG, "ubicación: lugar " + (ya != null ? "cambiado" : "guardado") + " (" + (nuevo.punto ? "con punto" : "solo la dirección") + "), van " + l.size());
             return ya != null;
         }
     }
@@ -189,7 +188,7 @@ final class UbicacionNexa {
             if (ya == null) return null;
             l.remove(ya);
             escribir(c, l);
-            Log.i(TAG, "ubicación: lugar borrado, quedan " + l.size());
+            Registro.i(TAG, "ubicación: lugar borrado, quedan " + l.size());
             return ya;
         }
     }
@@ -198,7 +197,7 @@ final class UbicacionNexa {
     /** Abre la ruta guiada. Devuelve con qué: "maps", "otra" (otra app de mapas, sin guía de voz asegurada) o null si no hay ninguna. */
     static String abrirRuta(Context c, Lugares.L lugar, String texto, String modo) {
         String uri = Lugares.ruta(lugar, texto, modo);
-        if (pruebaRuta) { Log.i(TAG, "ubicación: ruta de prueba " + uri); return "maps"; }
+        if (pruebaRuta) { Registro.i(TAG, "ubicación: ruta de prueba " + uri); return "maps"; }
         try {
             Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(uri)).setPackage(MAPS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);

@@ -1,0 +1,28 @@
+apply plugin: 'com.android.library'
+
+// «Cámara con la mano», de Lurveta OS. Aparte del inicio y en su propio proceso: pide la cámara y trae una librería, y el inicio no.
+// Solo para la versión de prueba de Nexa
+android {
+    namespace = "com.lurveta.os.mano"
+    compileSdk = 36
+    defaultConfig { minSdkVersion 24; consumerProguardFiles 'reglas.pro' }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation project(':inicio')       // el dibujo de Órbita y el puente
+    // Encuentra la mano en la imagen, dentro del celular (MediaPipe, de Google; Apache 2.0)
+    implementation 'com.google.mediapipe:tasks-vision:0.10.33'
+}
+
+// El modelo de la mano (7,8 MB, Apache 2.0) no va en el repositorio: se baja una vez al compilar y se revisa su huella
+def modelo = file('src/main/assets/mano.task')
+tasks.register('modeloMano') {
+    outputs.file(modelo); onlyIf { !modelo.exists() }
+    doLast {
+        modelo.parentFile.mkdirs(); def t = file("${modelo}.parte"); new URL('https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task').withInputStream { i -> t.withOutputStream { it << i } }
+        def huella = java.security.MessageDigest.getInstance('SHA-256').digest(t.bytes).encodeHex().toString()
+        if (huella != 'fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1') { t.delete(); throw new GradleException('El modelo de la mano no es el esperado') }
+        t.renameTo(modelo)
+    }
+}
+preBuild.dependsOn 'modeloMano'
