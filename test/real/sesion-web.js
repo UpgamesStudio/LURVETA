@@ -38,7 +38,7 @@ async function servidor(uri, extra = {}) {
   const errores = [];
   const entrar = async (S, usuario, como = {}) => {
     const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', ...como });
-    await ctx.route(/unpkg\.com/, r => r.abort());   // ionicons: a medio descargar lanza «Failed to fetch» y la prueba dependía de su red
+    await ctx.route(u => u.hostname === 'unpkg.com', r => r.abort());   // ionicons: a medio descargar lanza «Failed to fetch» y la prueba dependía de su red
     const p = await ctx.newPage();
     const fallidas = [];   // diagnóstico: un «Failed to fetch» sin más no dice qué petición se cortó
     p.on('requestfailed', r => fallidas.push(`${r.method()} ${r.url().replace(S.url, '')} (${r.failure()?.errorText}) en ${p.url().replace(S.url, '')}`));
