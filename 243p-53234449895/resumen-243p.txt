@@ -1,0 +1,34 @@
+✓ h1 en el chat, 400 letras «» contando
+✓ h2 en el chat, 400 letras «espera» contando
+✓ h3 en el chat, 400 letras «no» leyendo
+✓ h4 en el chat, 800 letras «cancela» contando
+✓ h5 en el chat, 800 letras «» contando
+✓ h6 en el chat, 950 letras «» preguntando
+✓ h7 en el chat, 950 letras «no» preguntando
+✓ h8 en el chat, 950 letras «sí» preguntando
+✓ g1 programado de 420 letras «espera» contando
+✓ g2 programado de 420 letras «no» leyendo
+✓ g3 programado de 800 letras «» contando
+✓ g4 programado de 1300 letras «espera» contando
+✓ g5 rutina de 420 letras «espera» contando
+✓ g6 rutina de 420 letras «no» leyendo
+✗ g7 rutina de 420 letras «» contando
+✓ se probaron todas
+✓ Nexa no se reinició sola
+h1 cuenta: en el chat, 400 letras «» contando · esperado 1 · muy largo 0 · partido 0 · preguntó 1 · salió 1
+h2 cuenta: en el chat, 400 letras «espera» contando · esperado 0 · muy largo 0 · partido 0 · preguntó 1 · salió 0
+h3 cuenta: en el chat, 400 letras «no» leyendo · esperado 0 · muy largo 0 · partido 0 · preguntó 1 · salió 0
+h4 cuenta: en el chat, 800 letras «cancela» contando · esperado 0 · muy largo 0 · partido 0 · preguntó 1 · salió 0
+h5 cuenta: en el chat, 800 letras «» contando · esperado 1 · muy largo 0 · partido 0 · preguntó 1 · salió 1
+h6 cuenta: en el chat, 950 letras «» preguntando · esperado 0 · muy largo 1 · partido 0 · preguntó 3 · salió 0
+h7 cuenta: en el chat, 950 letras «no» preguntando · esperado 0 · muy largo 1 · partido 0 · preguntó 3 · salió 0
+h8 cuenta: en el chat, 950 letras «sí» preguntando · esperado 1 · muy largo 1 · partido 0 · preguntó 3 · salió 1
+g1 cuenta: programado de 420 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+g2 cuenta: programado de 420 letras «no» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+g3 cuenta: programado de 800 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 1
+g4 cuenta: programado de 1300 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+g5 cuenta: rutina de 420 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+g6 cuenta: rutina de 420 letras «no» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+g7 cuenta: rutina de 420 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 0
+CIERRES de más: 0
+TRAMO 243p: 16 bien · 1 mal
