@@ -19,33 +19,33 @@
     const w = b.offsetWidth, h = b.offsetHeight; if (!w) return; const q = quien(b), [g, p] = GR[q], { d, linea, pasa, punto } = partes.get(b), o = g / 2 + 1, W = w - 2 * o, H = h - 2 * o, r = Math.min(H / 2, 34), c = capsula(o, o, W, H, r);
     const largo = 2 * (W - 2 * r) + 2 * (H - 2 * r) + 2 * Math.PI * r, hueco = (p / 2 + g * 1.15 + 1.5) / largo * 100;
     for (const x of [linea, pasa]) { x.setAttribute('d', c); x.style.strokeWidth = g; }
-    linea.style.strokeDashoffset = -hueco; linea.style.strokeDasharray = q === 'pronto' ? `${62 - hueco} 200` : q === 'nexa' ? `${(100 - 2 * hueco) / 4 - 3} 3`.replace(/ 3$/, ' 3 ').repeat(3) + `${(100 - 2 * hueco) / 4} 200` : `${100 - 2 * hueco} 200`;
+    linea.style.strokeDashoffset = -hueco; linea.style.strokeDasharray = q === 'pronto' ? `${62 - hueco} 200` : q === 'nexa' ? (([a, b]) => `${a - 2 * hueco} ${2 * hueco} ${b - 2 * hueco} ${2 * hueco} ${a - 2 * hueco} ${2 * hueco} ${b - 2 * hueco} 200`)([(Math.PI * r / 2 + H - 2 * r) / largo * 100, (Math.PI * r / 2 + W - 2 * r) / largo * 100]) : `${100 - 2 * hueco} 200`;
     d.style.setProperty('--d', p + 'px'); punto.style.offsetPath = `path('${c}')`; if (q === 'pronto') punto.style.offsetDistance = '64%';
   }
   const mide = new ResizeObserver(es => { if (raiz.dataset.b === '2') es.forEach(e => aro(e.target)); });
   casaBt.forEach(b => mide.observe(b));
 
   // ── La casa responde: un eco de luz mientras tocas y un paso al abrir. Nunca se espera a la animación: el enlace abre de una vez ──
-  const eco = nuevo('div', 'eco', document.body); eco.setAttribute('aria-hidden', 'true'); let fin = 0;
+  const ecos = [nuevo('div', 'eco'), nuevo('div', 'eco')]; ecos.forEach(e => e.setAttribute('aria-hidden', 'true')); document.body.prepend(ecos[0]); document.querySelector('.luz').after(ecos[0]); document.querySelector('.casa .velo').after(ecos[1]); let fin = 0; const eco = { ve: v => ecos.forEach(e => e.classList.toggle('ve', v)) };
   function toca(b) {
     clearTimeout(b._t); const r = b.getBoundingClientRect(); b._t0 = performance.now(); b.classList.add('toca');
-    raiz.style.setProperty('--ex', r.left + r.width / 2 + 'px'); raiz.style.setProperty('--ey', r.top + r.height * .6 + 'px'); clearTimeout(fin); if (!calma()) eco.classList.add('ve');
+    raiz.style.setProperty('--ex', r.left + r.width / 2 + 'px'); raiz.style.setProperty('--ey', r.top + r.height * .6 + 'px'); clearTimeout(fin); if (!calma()) eco.ve(true);
   }
-  function suelta(b) { if (!b.classList.contains('toca')) return; const falta = Math.max(0, 430 - (performance.now() - b._t0)); b._t = setTimeout(() => b.classList.remove('toca'), falta); clearTimeout(fin); fin = setTimeout(() => eco.classList.remove('ve'), falta); }
+  function suelta(b) { if (!b.classList.contains('toca')) return; const falta = Math.max(0, 430 - (performance.now() - b._t0)); b._t = setTimeout(() => b.classList.remove('toca'), falta); clearTimeout(fin); fin = setTimeout(() => eco.ve(false), falta); }
   for (const b of casaBt) {
     b.addEventListener('pointerdown', e => { if (e.button === 0) toca(b); }); for (const t of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(t, () => suelta(b));
     b.addEventListener('keydown', e => { if (e.key === 'Enter' || (e.key === ' ' && b.tagName === 'BUTTON')) toca(b); }); b.addEventListener('keyup', () => suelta(b)); b.addEventListener('blur', () => suelta(b));
     b.addEventListener('click', () => { if (calma()) return; if (b.tagName === 'A') cruza(b); else if (b.matches('.sigue') && raiz.dataset.b === '2') vuela(b); });
   }
-  addEventListener('pageshow', () => { casaBt.forEach(b => b.classList.remove('toca')); document.querySelectorAll('.paso').forEach(p => p.remove()); eco.classList.remove('ve'); });
+  addEventListener('pageshow', () => { casaBt.forEach(b => b.classList.remove('toca')); document.querySelectorAll('.paso').forEach(p => p.remove()); eco.ve(false); });
   const SALE = 'cubic-bezier(.5,0,.2,1)';
   function cruza(b) {
     const n = raiz.dataset.b, vw = innerWidth, vh = innerHeight;
     if (n === '1') {   // la puerta que tocaste crece hasta que pasas por ella
-      const t = b.matches('.tres *,.puertas3 *') ? partes.get(b).d : b.matches('.entrar') ? b : partes.get(b).d.children[0], r = t.getBoundingClientRect(), p = nuevo('div', 'paso', document.body), noche = b.matches('.sec');
-      Object.assign(p.style, { left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', borderRadius: '50vw 50vw 2px 2px', transformOrigin: '50% 78%', background: noche ? 'radial-gradient(circle at 50% 45%,#6d78d0,#262c63 42%,#0d1030)' : 'radial-gradient(circle at 50% 45%,#ffe3b5,#e0914a 36%,#7a3517 68%,#2a120a)' });
-      const k = Math.max(vw, vh) * 3.2 / Math.min(r.width, r.height);
-      p.animate([{ transform: 'none', opacity: 0 }, { opacity: 1, offset: .18 }, { transform: `scale(${k})`, opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.55,0,.35,1)', fill: 'forwards' }); p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 760, fill: 'forwards' }).finished.then(() => p.remove(), () => {});
+      const t = b.matches('.tres *,.puertas3 *') ? partes.get(b).d : b.matches('.entrar') ? b : partes.get(b).d.children[0], r = t.getBoundingClientRect(), p = nuevo('div', 'paso umbralon' + (b.matches('.sec') ? ' noche' : ''), document.body), i = nuevo('i', '', p), R = r.width / 2;
+      const marco = (a, b_, c, d, e) => `inset(${a}px ${b_}px ${c}px ${d}px round ${e}px ${e}px 0 0)`;
+      p.animate([{ clipPath: marco(r.top, vw - r.right, vh - r.bottom, r.left, R) }, { clipPath: marco(-vw * .7, -vw * .3, -vh * .2, -vw * .3, vw * .8) }], { duration: 560, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards' }); i.animate([{ transform: 'scale(.5)' }, { transform: 'scale(1.9)' }], { duration: 1050, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' });
+      p.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 760, fill: 'forwards' }).finished.then(() => p.remove(), () => {});
     } else if (n === '2') {   // el aro del botón crece hasta ser el marco de la pantalla, con su punto adelante
       const r = b.getBoundingClientRect(), s = document.createElementNS(SVG, 'svg'), l = document.createElementNS(SVG, 'path'), c = document.createElementNS(SVG, 'circle'); s.setAttribute('class', 'paso'); s.append(l, c); document.body.append(s); c.setAttribute('fill', '#F2A65A'); c.setAttribute('stroke', 'none'); l.setAttribute('pathLength', 100); l.style.strokeLinecap = 'round'; const t0 = performance.now();
       const f = t => { const p = Math.min(1, (t - t0) / 640), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, m = (x, y) => x + (y - x) * e, x = m(r.left, 7), y = m(r.top, 7), w = m(r.width, vw - 14), h = m(r.height, vh - 14), R = Math.min(w / 2, h / 2, m(r.height / 2, 44)); l.setAttribute('d', capsula(x, y, w, h, R)); l.style.strokeWidth = m(5, 8); l.style.strokeDasharray = '93 200'; l.style.strokeDashoffset = -3.5; const P = l.getPointAtLength(l.getTotalLength() * (e % 1)); c.setAttribute('cx', P.x); c.setAttribute('cy', P.y); c.setAttribute('r', m(7, 13)); if (p < 1) requestAnimationFrame(f); else s.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, delay: 200, fill: 'forwards' }).finished.then(() => s.remove(), () => {}); }; requestAnimationFrame(f);
@@ -63,9 +63,9 @@
   // ── Probador: solo en el prototipo ──
   const N = [['Puertas', 'Tócalas y se abren'], ['Aro', 'El de tu logo, con su punto'], ['Sol', 'Luz que entra por la ventana']], prueba = nuevo('button', 'probador', document.body), cartel = nuevo('div', 'cartel', document.body); prueba.type = 'button'; cartel.setAttribute('role', 'status'); let tc = 0;
   function pon(i, dilo) {
-    raiz.dataset.b = i + 1; try { localStorage.setItem('botones', i); } catch { /* sin guardar */ } prueba.innerHTML = `Botones<u aria-hidden="true">${N.map((_, k) => `<s${k === i ? ' class="ve"' : ''}></s>`).join('')}</u>`; prueba.setAttribute('aria-label', `Probar otros botones. Ahora: ${N[i][0]}, ${i + 1} de 3`);
+    raiz.dataset.b = i + 1; try { localStorage.setItem('botones', i); } catch { /* sin guardar */ } prueba.innerHTML = `<span>Botones</span><u aria-hidden="true">${N.map((_, k) => `<s${k === i ? ' class="ve"' : ''}></s>`).join('')}</u>`; prueba.setAttribute('aria-label', `Probar otros botones. Ahora: ${N[i][0]}, ${i + 1} de 3`);
     if (i === 1) casaBt.forEach(aro); if (dilo) { cartel.innerHTML = `${i + 1} · ${N[i][0]}<small>${N[i][1]}</small>`; cartel.classList.add('ve'); clearTimeout(tc); tc = setTimeout(() => cartel.classList.remove('ve'), 1300); }
   }
   let ini = 0; try { ini = +localStorage.getItem('botones') || 0; } catch { /* sin guardar */ } prueba.onclick = () => pon(+raiz.dataset.b % 3, true); pon(ini % 3);
-  window.__botones = { pon, toca: (s, v) => { const b = [...document.querySelectorAll(s)].find(x => x.offsetWidth && getComputedStyle(x).visibility !== 'hidden'); b.classList.toggle('toca', v); if (v) toca(b); else { b.classList.remove('toca'); eco.classList.remove('ve'); } }, cruza: s => cruza(document.querySelector(s)) };
+  window.__botones = { pon, toca: (s, v) => { const b = [...document.querySelectorAll(s)].find(x => x.offsetWidth && getComputedStyle(x).visibility !== 'hidden'); b.classList.toggle('toca', v); if (v) toca(b); else { b.classList.remove('toca'); eco.ve(false); } }, cruza: s => cruza(document.querySelector(s)) };
 })();
