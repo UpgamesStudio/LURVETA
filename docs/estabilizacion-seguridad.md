@@ -39,7 +39,7 @@ pestaña y la caché de API, y el panel recarga limpio al cerrar sesión (sin da
 
 Ya existe una fuente central por página: `window.UG_CONFIG.API_URL` (definida en el `<head>` de cada HTML con la
 regla de `localhost`). Todos los scripts la leen y solo usan la dirección de Railway como respaldo; la portada
-(`public/lurveta-portada.js`) era la única que la ignoraba y ya la usa. Lo que sigue escrito a mano y debe cambiarse
+era la única que la ignoraba y ya la usa (desde enero de 2027 su código, `public/lurveta-home.js`, no llama a la API). Lo que sigue escrito a mano y debe cambiarse
 junto si se adopta `api.lurveta.com`: el bloque `UG_CONFIG` de cada HTML, `connect-src` de las CSP, los
 `preconnect`, `isApiRequest()` del service worker y `API_URL_SELF`/`APP_URL` en Railway. No se cambió el endpoint de
 producción.

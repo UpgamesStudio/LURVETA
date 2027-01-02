@@ -124,10 +124,10 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
         return { url: location.pathname, h1: h?.innerText.replace(/\s+/g, ' ').trim(), h1Visible: !!hr && hr.width > 100 && hr.height > 10 && hr.top < innerHeight,
           lib: !!document.getElementById('main-view'), sobra: document.documentElement.scrollWidth - innerWidth,
           ctas: [...document.querySelectorAll('a[href="login.html?registro=1"]')].filter(a => a.getBoundingClientRect().width > 0).length,
-          tira: document.querySelectorAll('#lp-tira a[href]').length, tiraOculta: document.querySelector('.v3l-tira-sec')?.hidden === true, faq: document.querySelectorAll('#preguntas details').length };
+          tres: [...document.querySelectorAll('.casa .sala.ve .tres .bt')].filter(a => a.getBoundingClientRect().bottom <= innerHeight).map(a => a.innerText.split('\n')[0].trim()).sort().join(' · '), faq: document.querySelectorAll('#preguntas details').length };
       });
       C.prueba(`${n}: portada independiente en / con H1 visible al cargar`, r.url === '/' && r.h1Visible && r.h1 === 'Todo lo que se crea, vive aquí.' && !r.lib, JSON.stringify(r));
-      C.prueba(`${n}: llamadas a crear cuenta y preguntas; sin API, la tira de proyectos queda oculta y sin publicaciones viejas`, r.ctas >= 2 && r.tira === 0 && r.tiraOculta && r.faq >= 4, JSON.stringify(r));
+      C.prueba(`${n}: los tres botones a la vista, llamadas a crear cuenta y preguntas`, r.tres === 'Abrir en la web · Descargar Lurveta app · Descargar Nexa' && r.ctas >= 2 && r.faq >= 4, JSON.stringify(r));
       const explorar = p.locator('#ug-explorar-biblioteca');
       await explorar.focus();
       await Promise.all([p.waitForURL('**/public/biblioteca.html', { waitUntil: 'domcontentloaded' }), p.keyboard.press('Enter')]);
@@ -167,7 +167,7 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
       await x.abrir('/', 'portada');
       let l = await x.lista();
       C.prueba('portada: sale lo borrado, sigue lo vigente y entra lo recién aprobado (como texto, sin HTML)', l.length === 2 && l[0] === `/?id=${NUEVA}|Recién <b>aprobada</b>` && l[1].includes(VIVA) && !l.join().includes(MUERTA) && await x.p.locator('.lp-explora a[href="/public/u/creador.html"]').count() === 1, JSON.stringify(l));
-      if (CAPT) await x.p.locator('.v3l-pie').screenshot({ path: path.join(CAPT, 'vigentes-pie.png') });
+      if (CAPT) await x.p.locator('.pie').screenshot({ path: path.join(CAPT, 'vigentes-pie.png') });
       await x.abrir('/public/p/viva.html', 'ficha-viva');
       C.prueba('ficha vigente: igual que antes e indexable; la relacionada borrada y su título se quitan', await x.p.evaluate(() => document.querySelector('h1').textContent === 'Video vivo' && !!document.querySelector('a.btn[href*="?id="]') && !document.querySelector('meta[name="robots"]') && !document.querySelector('.rel') && ![...document.querySelectorAll('h2')].some(h => /interesar/.test(h.textContent))));
       await x.abrir('/public/p/muerta.html', 'ficha-borrada');
@@ -188,79 +188,57 @@ function tamJpg(buf) { let i = 2; while (i < buf.length) { if (buf[i] !== 0xFF) 
         await y.ctx.close();
       }
     }
-    // Videos de presentación (bajo la portada y antes de «Para creadores»): no se descargan hasta que asoman, van en bucle y sin mandos; el sonido entra con el primer toque y sale con el video
+    // Los dos videos: no se descargan hasta que asoman, andan solos, en bucle y sin sonido (los archivos no traen audio), y un toque los pausa
+    const limpio = async o => { const ctx = await b.newContext({ serviceWorkers: 'block', ...o }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort()); return ctx; };
     for (const [id, archivo] of [['lp-video', 'plataforma'], ['lp-video2', 'orbita']])
-    for (const [disp, vp, reducedMotion] of [['móvil', { width: 390, height: 844 }, 'no-preference'], ['escritorio', { width: 1440, height: 900 }, 'no-preference'], ['móvil con reducir movimiento', { width: 390, height: 844 }, 'reduce']]) {
-      const n = `${disp} · ${archivo}`, marco = `.v3l-pres-marco:has(#${id})`, toque = `${marco} .v3l-pres-toque`;
-      const ctx = await b.newContext({ viewport: vp, reducedMotion, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
+    for (const [disp, viewport, reducedMotion] of [['móvil', { width: 390, height: 844 }, 'no-preference'], ['escritorio', { width: 1440, height: 900 }, 'no-preference'], ['móvil con reducir movimiento', { width: 390, height: 844 }, 'reduce']]) {
+      const n = `${disp} · ${archivo}`, marco = `.pantalla:has(#${id})`, toque = `${marco} .toque`, ctx = await limpio({ viewport, reducedMotion });
       const p = await ctx.newPage(), pedidos = []; p.on('request', q => { if (q.url().includes(`/${archivo}.webm`)) pedidos.push(q.url()); });
       await p.goto(web.url + '/', { waitUntil: 'load' }); await espera(700);
       const alCargar = pedidos.length, estado = () => p.evaluate(([id, marco, toque]) => { const v = document.getElementById(id), m = document.querySelector(marco).getBoundingClientRect();
-        return { anda: !v.paused && v.currentTime > 0, suena: !v.paused && !v.muted && v.volume > .95, callado: v.paused || v.muted || v.volume === 0, pausa: v.paused, loop: v.loop, controls: v.controls, nombre: document.querySelector(toque).getAttribute('aria-label'),
-          botones: [...document.querySelectorAll('.v3l-pres button')].map(x => x.innerText.trim()).join(''), prop: +(m.width / m.height).toFixed(2), alto: m.height, ventana: innerHeight }; }, [id, marco, toque]);
+        return { anda: !v.paused && v.currentTime > 0, pausa: v.paused, mudo: v.muted && !v.webkitAudioDecodedByteCount, loop: v.loop, controls: v.controls, nombre: document.querySelector(toque).getAttribute('aria-label'), prop: +(m.width / m.height).toFixed(2), alto: m.height, ventana: innerHeight }; }, [id, marco, toque]);
       const hasta = async f => { let q; for (let i = 0; i < 60; i++) { q = await estado(); if (f(q)) break; await espera(250); } return q; };   // sin waitForFunction: la CSP de la portada no deja evaluar texto
       const ir = () => p.evaluate(s => document.querySelector(s).scrollIntoView({ block: 'center', behavior: 'instant' }), marco);
       await ir();
       if (reducedMotion === 'reduce') { await espera(1200); let q = await estado();
-        C.prueba(`${n}: el video de presentación no arranca solo ni se descarga`, !q.anda && !pedidos.length && q.nombre === 'Reproducir el video con sonido', JSON.stringify({ q, pedidos }));
-        await p.locator(toque).click(); q = await hasta(x => x.suena); C.prueba(`${n}: tocarlo lo reproduce con sonido`, q.suena, JSON.stringify(q));
+        C.prueba(`${n}: el video no arranca solo ni se descarga`, !q.anda && !pedidos.length && q.nombre === 'Reproducir el video', JSON.stringify({ q, pedidos }));
+        await p.locator(toque).click(); q = await hasta(x => x.anda); C.prueba(`${n}: tocarlo lo reproduce, sin sonido`, q.anda && q.mudo, JSON.stringify(q));
         await p.locator(toque).click(); q = await hasta(x => x.pausa); C.prueba(`${n}: tocarlo otra vez lo pausa`, q.pausa, JSON.stringify(q)); await ctx.close(); continue; }
       let e = await hasta(x => x.anda);
-      C.prueba(`${n}: el video de presentación se descarga al asomar y arranca solo, en bucle y sin mandos`, alCargar === 0 && pedidos.length > 0 && e.anda && e.loop && !e.controls && e.botones === '', JSON.stringify({ alCargar, e }));
+      C.prueba(`${n}: se descarga al asomar y anda solo, en bucle, sin mandos y sin sonido`, alCargar === 0 && pedidos.length > 0 && e.anda && e.loop && !e.controls && e.mudo && e.nombre === 'Pausar el video', JSON.stringify({ alCargar, e }));
       C.prueba(`${n}: el video vertical se ve entero`, e.prop === 0.56 && e.alto <= e.ventana, JSON.stringify(e));
-      await p.mouse.click(5, 20); e = await hasta(x => x.suena);
-      C.prueba(`${n}: el primer toque en la página activa el sonido`, e.suena && e.nombre === 'Silenciar el video', JSON.stringify(e));
-      await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); e = await hasta(x => x.pausa);
-      C.prueba(`${n}: fuera de la vista se calla y se pausa`, e.pausa && e.callado, JSON.stringify(e));
-      await ir(); e = await hasta(x => x.suena); C.prueba(`${n}: al volver suena otra vez`, e.suena, JSON.stringify(e));
-      await p.locator(toque).click(); e = await hasta(x => x.callado); C.prueba(`${n}: tocar el video lo silencia sin pararlo`, e.callado && !e.pausa && e.nombre === 'Activar el sonido del video', JSON.stringify(e));
-      await p.locator(toque).press('Enter'); e = await hasta(x => x.suena); C.prueba(`${n}: con el teclado vuelve el sonido`, e.suena, JSON.stringify(e));
+      await p.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: 'instant' })); e = await hasta(x => x.pausa); C.prueba(`${n}: fuera de la vista se pausa`, e.pausa, JSON.stringify(e));
+      await ir(); e = await hasta(x => x.anda); C.prueba(`${n}: al volver sigue`, e.anda, JSON.stringify(e));
+      await p.locator(toque).click(); e = await hasta(x => x.pausa); C.prueba(`${n}: un toque lo pausa`, e.pausa && e.nombre === 'Reproducir el video', JSON.stringify(e));
+      await p.locator(toque).press('Enter'); e = await hasta(x => x.anda); C.prueba(`${n}: con el teclado vuelve a andar`, e.anda, JSON.stringify(e));
       await ctx.close();
-    }
-    { // Con los dos ya sonando alguna vez, saltar de uno al otro: nunca suenan a la vez, y silenciar uno vale para los dos
-      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
-      const p = await ctx.newPage(); await p.goto(web.url + '/', { waitUntil: 'load' });
-      const saltar = id => p.evaluate(async id => { const vs = ['lp-video', 'lp-video2'].map(x => document.getElementById(x)), suena = v => !v.paused && !v.muted && v.volume > 0; let juntos = 0, q;
-        document.getElementById(id).scrollIntoView({ block: 'center', behavior: 'instant' });
-        for (let i = 0; i < 250; i++) { await new Promise(r => setTimeout(r, 20)); if (vs.every(suena)) juntos++; q = vs.map(v => suena(v) && v.volume > .95); }
-        return { juntos, primero: q[0], segundo: q[1], anda: !document.getElementById(id).paused }; }, id);
-      await p.mouse.click(5, 20); const a = await saltar('lp-video'), c = await saltar('lp-video2'), d = await saltar('lp-video');
-      C.prueba('los dos videos: suena el que se ve y nunca los dos a la vez', a.primero && !a.segundo && c.segundo && !c.primero && d.primero && !d.segundo && !(a.juntos + c.juntos + d.juntos), JSON.stringify([a, c, d]));
-      await p.locator('.v3l-pres-marco:has(#lp-video) .v3l-pres-toque').click(); const e = await saltar('lp-video2');
-      C.prueba('los dos videos: silenciar uno deja callado el otro', e.anda && !e.primero && !e.segundo, JSON.stringify(e)); await ctx.close();
     }
     { // Navegador que no abre WebM: queda la imagen, sin botones ni descargas
-      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
-      const p = await ctx.newPage(), pedidos = []; p.on('request', q => { if (/(plataforma|orbita)\.webm/.test(q.url())) pedidos.push(q.url()); });
+      const ctx = await limpio({ viewport: { width: 390, height: 844 } }), p = await ctx.newPage(), pedidos = []; p.on('request', q => { if (/(plataforma|orbita)\.webm/.test(q.url())) pedidos.push(q.url()); });
       await p.addInitScript(() => { HTMLMediaElement.prototype.canPlayType = () => ''; }); await p.goto(web.url + '/', { waitUntil: 'load' }); const r = [];
-      for (const id of ['lp-video', 'lp-video2']) { await p.locator(`.v3l-pres-marco:has(#${id})`).scrollIntoViewIfNeeded(); await espera(700);
-        r.push(await p.evaluate(id => { const v = document.getElementById(id), m = v.closest('.v3l-pres-marco'), i = m.querySelector('img'); return { video: getComputedStyle(v).display, boton: m.querySelector('.v3l-pres-toque').hidden, imagen: i.complete && i.naturalWidth > 0 && getComputedStyle(i).opacity === '1' }; }, id)); }
+      for (const id of ['lp-video', 'lp-video2']) { await p.evaluate(id => document.getElementById(id).closest('.pantalla').scrollIntoView({ block: 'center', behavior: 'instant' }), id); await espera(900);
+        r.push(await p.evaluate(id => { const v = document.getElementById(id), m = v.closest('.pantalla'), i = m.querySelector('img'); return { video: getComputedStyle(v).display, boton: m.querySelector('.toque').hidden, imagen: i.complete && i.naturalWidth > 0 && getComputedStyle(i).opacity === '1' }; }, id)); }
       C.prueba('sin WebM: quedan las dos imágenes fijas, sin botones ni descargas', !pedidos.length && r.every(x => x.video === 'none' && x.boton && x.imagen), JSON.stringify({ r, pedidos })); await ctx.close();
     }
-    { // Primera visita sin tocar nada: el navegador bloquea el sonido y el video no puede quedarse parado. Sin p.evaluate, que cuenta como gesto: la página baja sola y cuenta su estado por la consola
-      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
-      const p = await ctx.newPage(); let q = null; p.on('console', m => { if (m.text().startsWith('VIDEO ')) q = JSON.parse(m.text().slice(6)); });
-      await p.addInitScript(() => addEventListener('load', () => { setTimeout(() => document.querySelector('.v3l-pres-marco').scrollIntoView({ block: 'center', behavior: 'instant' }), 500);
-        setInterval(() => { const v = document.getElementById('lp-video'); console.log('VIDEO ' + JSON.stringify({ t: v.currentTime, pausa: v.paused, muted: v.muted, vol: v.volume, gesto: navigator.userActivation.hasBeenActive })); }, 200); }));
-      await p.goto(web.url + '/', { waitUntil: 'load' }); for (let i = 0; i < 60 && !(q && q.t > 1.5); i++) await espera(250);
-      C.prueba('sin tocar nada: el video anda, y en silencio si el navegador bloquea el sonido', q && !q.gesto && !q.pausa && q.t > 1.5, JSON.stringify(q));
-      await p.mouse.click(195, 400); await espera(1800); C.prueba('sin tocar nada: el primer toque, aunque sea en el video, activa el sonido', q && !q.pausa && !q.muted && q.vol > .95, JSON.stringify(q));
-      await ctx.close();
+    // La casa: se pasa de sala con el menú, y los botones abren al deslizarlos o con dos toques, nunca con uno solo
+    for (const [n, o] of [['móvil', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }], ['escritorio', { viewport: { width: 1440, height: 900 } }], ['móvil con reducir movimiento', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' }], ['sin gráficos 3D', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
+      const ctx = await limpio(o), p = await ctx.newPage(), err = []; p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e) && e.message !== 'undefined') err.push(e.message); });
+      if (n === 'sin gráficos 3D') await p.addInitScript(() => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (t, ...a) { return /webgl/.test(t) ? null : g.call(this, t, ...a); }; });
+      await p.goto(web.url + '/', { waitUntil: 'load' }); await espera(1500);
+      await p.locator('.casa .riel button', { hasText: 'Biblioteca' }).click(); let sala = ''; for (let i = 0; i < 40 && sala !== 'biblioteca'; i++) { await espera(250); sala = await p.evaluate(() => document.querySelector('.salas .sala.ve')?.dataset.sala); }
+      C.prueba(`${n}: el menú pasa a la Biblioteca`, sala === 'biblioteca', sala);
+      await p.locator('.casa .riel button', { hasText: 'Entrada' }).click(); for (let i = 0; i < 40 && sala !== 'entrada'; i++) { await espera(250); sala = await p.evaluate(() => document.querySelector('.salas .sala.ve')?.dataset.sala); } await espera(900);
+      await p.locator('.casa .sala.ve [data-pronto]').click(); await espera(500); const aviso = await p.locator('#aviso').innerText();
+      C.prueba(`${n}: «Descargar Lurveta app» avisa que viene en camino y no lleva a ninguna parte`, /en camino/.test(aviso) && new URL(p.url()).pathname === '/', aviso);
+      const bot = p.locator('#ug-explorar-biblioteca'); await bot.click(); await espera(1000); const uno = new URL(p.url()).pathname;
+      if (o.isMobile) { await bot.click(); } else { const c = await bot.boundingBox(); await p.mouse.move(c.x + 50, c.y + c.height / 2); await p.mouse.down(); for (let i = 1; i <= 12; i++) { await p.mouse.move(c.x + 50 + c.width * .07 * i, c.y + c.height / 2); await espera(20); } await p.mouse.up(); }
+      await p.waitForURL('**/public/biblioteca.html', { timeout: 6000 }).catch(() => {}); C.prueba(`${n}: un toque enseña cómo se abre y ${o.isMobile ? 'el segundo' : 'deslizarlo'} abre la biblioteca`, uno === '/' && /biblioteca\.html$/.test(new URL(p.url()).pathname), `${uno} → ${p.url()}`);
+      C.prueba(`${n}: sin errores`, !err.length, err.join(' | ')); await ctx.close();
     }
-    // La tira «Ya se descubren en Lurveta» solo aparece con 4 proyectos con portada o más, y un catálogo pequeño no es un error
-    for (const [n, cant] of [['catálogo de 6', 6], ['catálogo de 2', 2]]) {
-      const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' }); const avisos = [];
-      await ctx.route(/fonts\.(googleapis|gstatic)\.com|unpkg\.com|railway\.app/, r => r.abort());
-      await ctx.route(u => u.hostname === 'api.lurveta.com', r => { const u = new URL(r.request().url());
-        if (u.pathname === '/errores/cliente') { avisos.push(r.request().postData() || ''); return r.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*' } }); }
-        if (u.pathname === '/items') return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' },
-          body: JSON.stringify(Array.from({ length: cant }, (_, i) => ({ _id: String(i + 1).padStart(24, 'a'), title: `Proyecto ${i + 1}`, category: 'Mod', image: `https://res.cloudinary.com/demo/image/upload/p${i}.jpg`, descargasEfectivas: 10 - i }))) });
-        return r.abort(); });
-      const p = await ctx.newPage(); await p.goto(web.url + '/', { waitUntil: 'load' }); await espera(1500);
-      const t = await p.evaluate(() => ({ oculta: document.querySelector('.v3l-tira-sec')?.hidden === true, n: document.querySelectorAll('#lp-tira a[href]').length }));
-      if (cant >= 4) C.prueba(`${n}: la tira aparece con sus proyectos`, !t.oculta && t.n === cant, JSON.stringify(t));
-      else C.prueba(`${n}: la tira sigue oculta y no manda un aviso de error`, t.oculta && t.n === 0 && !avisos.some(x => /tira de proyectos/.test(x)), JSON.stringify({ t, avisos }));
-      await ctx.close();
+    { // Bajar toda la página: cada parte aparece, la arena no se cae y nada se sale de la pantalla
+      const ctx = await limpio({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }), p = await ctx.newPage(), err = []; p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e) && e.message !== 'undefined') err.push(e.message); });
+      await p.goto(web.url + '/', { waitUntil: 'load' }); await espera(1200); const r = await p.evaluate(async () => { const alto = document.documentElement.scrollHeight; for (let y = 0; y < alto; y += 260) { scrollTo({ top: y, behavior: 'instant' }); await new Promise(k => setTimeout(k, 60)); } return { sobra: document.documentElement.scrollWidth - innerWidth, final: getComputedStyle(document.querySelector('#t-noche')).visibility, rotas: [...document.images].filter(i => i.src && i.complete && !i.naturalWidth).map(i => i.src) }; });
+      C.prueba('bajar toda la portada: sin errores, sin desborde y con todas las imágenes', !err.length && r.sobra <= 1 && !r.rotas.length, JSON.stringify({ r, err })); await ctx.close();
     }
     const nav = async (ruta, prep) => { const ctx = await b.newContext({ serviceWorkers: 'block' }); await ctx.route(/fonts\.|unpkg\.com|railway\.app|api\.lurveta\.com/, r => r.abort());
       if (prep) await ctx.addInitScript(prep); const p = await ctx.newPage(); await p.goto(web.url + ruta).catch(() => {}); await espera(1200);
