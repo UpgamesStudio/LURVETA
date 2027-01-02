@@ -1,58 +1,59 @@
-/* Los botones que se deslizan (data-b en <html>): 1 Hilo de luz · 2 Cristal grabado. «Entrar», «Menú» y «Pasa a…» siguen siendo de toque.
-   Filas de alto fijo: nombre (--hp), hilo (--hl) y detalle (--hd). Nada cambia de sitio ni de tamaño mientras se mueve la luz. */
-.juego{--hp:2.3rem;--hl:1.9rem;--hd:1.5rem;position:relative;isolation:isolate;display:grid;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab}
-.juego:active{cursor:grabbing}.juego *{-webkit-tap-highlight-color:transparent}
-.sala .trio{margin-top:1rem;grid-template-columns:1fr 1fr;gap:0;justify-items:stretch}
-.cajon{width:max-content;max-width:100%;min-width:min(17rem,78vw)}.fila .cajon{display:inline-grid;vertical-align:top}.texto .cajon{margin-top:1.1rem}.texto .cajon .pri{margin-top:0}
-.juego>[aria-hidden]{pointer-events:none}
-[data-b] .juego .bt{position:relative;z-index:1;display:grid;grid-template-rows:var(--hp) var(--hl) var(--hd);justify-content:start;align-items:center;gap:0;min-height:0;margin:0;padding:0;background:none;box-shadow:none;border-radius:.6rem;color:var(--cr);text-align:left;font-weight:400;transition:none;transform:none;touch-action:pan-y;cursor:inherit}
-[data-b] .dia .juego .bt{color:var(--tinta)}
-.bt .tx,.bt .lit{grid-area:1/1;align-self:end;white-space:nowrap;font:400 clamp(1.5rem,6.75vw,1.72rem)/1.25 Instrumento,Georgia,serif;letter-spacing:-.005em}
-.bt .det{grid-area:3/1;align-self:start;margin:0!important;font:400 1rem/1.35 Outfit,sans-serif!important;opacity:.86!important;white-space:nowrap;transition:opacity .3s .16s}
-.bt .lit{display:none}
-.trio [data-tipo=web]{grid-area:1/2;justify-content:end!important;justify-items:end}.trio [data-tipo=nexa]{grid-area:1/1}
-[data-b] .trio .bt[data-tipo=pronto]{grid-area:2/1/3/3;justify-self:center;display:flex;flex-direction:row;align-items:baseline;gap:.55rem;min-height:2.75rem;padding:.55rem .8rem 0;cursor:pointer}
-.trio [data-tipo=pronto] .tx{font:500 1rem/1.35 Outfit,sans-serif;letter-spacing:0;align-self:auto}.trio [data-tipo=pronto] .det{align-self:auto;color:var(--am);opacity:1!important}.dia .trio [data-tipo=pronto] .det{color:#8A3410}
-.pide{position:absolute;z-index:1;left:50%;top:calc(var(--hp) + var(--hl));translate:-50% 0;white-space:nowrap;font:500 1rem/1.35 Outfit,sans-serif;color:var(--cr);opacity:0;transition:opacity .16s}.dia .pide{color:var(--tinta)}.uno .pide{left:0;translate:none}
-.pidiendo .pide{opacity:1;transition:opacity .3s .16s}.pidiendo .bt:not([data-tipo=pronto]) .det,.uno.pidiendo .det{opacity:0!important;transition:opacity .16s}
-.uno:not(:has(.det)){--hd:0rem}.puertas3 .juego{--hd:1.6rem!important}
-[data-b] .juego .bt:focus-visible{outline:3px solid var(--am);outline-offset:4px}.dia .juego .bt:focus-visible{outline-color:#B4512A!important}
-.hebra{position:absolute;left:-34px;z-index:0;max-width:none}
-[data-b="1"] :is(.vidrio,.gota),[data-b="2"] .hebra{display:none}
-@media(min-width:64rem){.juego{--hp:3rem;--hl:2.1rem;--hd:1.7rem}.sala .trio{margin-top:1.9rem;width:33rem;max-width:100%}.bt .tx,.bt .lit{font-size:2.15rem}.bt .det,.pide{font-size:1.0625rem!important}.trio [data-tipo=pronto] .tx{font-size:1.0625rem}.cajon{min-width:19rem}.sala .fila{align-items:flex-start}.sala .fila .sigue{margin-top:.6rem}}
-@media(max-height:44rem) and (max-width:41.99rem){.juego{--hp:2.1rem;--hl:1.7rem}.sala .trio{margin-top:.7rem}}
+/* Los botones de la home son puertas corredizas: un bloque macizo que se corre y deja ver la casa encendida.
+   Colores para probar (data-b en <html>): 1 Cobalto · 2 Violeta · 3 Lima. «Entrar», «Menú» y «Pasa a…» siguen siendo de toque. */
+:root{--hoja:#2338F2;--hoja2:#16208F;--filo:#8794FF;--sobre:#FFFDF8;--hueco:#C9702F}
+[data-b="2"]{--hoja:#6A22E8;--hoja2:#3E1191;--filo:#B98CFF}
+[data-b="3"]{--hoja:#C6F12D;--hoja2:#2E4A08;--filo:#F0FFB0;--sobre:#131A04}
+.puerta{--alto:5.5rem;position:relative;display:grid;width:100%;height:var(--alto);isolation:isolate;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab;text-align:left}
+.puerta:active{cursor:grabbing}.puerta *{-webkit-tap-highlight-color:transparent}.puerta [aria-hidden]{pointer-events:none}
+/* El vano: lo que hay detrás de la puerta */
+.marco{position:absolute;inset:0;overflow:hidden;border-radius:.4rem;background:var(--hueco);box-shadow:0 1.6rem 2.6rem -1.7rem #000c}
+.vano{position:absolute;left:0;top:0;max-width:none;will-change:transform}
+.marco::after{content:'';position:absolute;inset:0;z-index:3;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 .35rem .5rem -.3rem #0009}
+.luzpiso{position:absolute;z-index:-1;left:-3rem;bottom:-2.6rem;width:14rem;height:5.2rem;background:radial-gradient(closest-side,#ffb063b0,#f08a3a4d 45%,transparent);opacity:0;will-change:opacity,transform}.izq .luzpiso{left:auto;right:-3rem}
+/* La hoja es el enlace */
+.puerta .bt{position:absolute;inset:0;z-index:1;display:block;min-height:0;margin:0;padding:0;border-radius:.3rem;background:var(--hoja);color:var(--sobre);box-shadow:none;text-align:left;text-decoration:none;font-weight:500;transition:none;transform:none;touch-action:pan-y;cursor:inherit;will-change:transform}
+.dia .puerta .bt{background:var(--hoja);color:var(--sobre)}
+@media(hover:hover){.puerta .bt:hover,.dia .puerta .bt:hover{background:var(--hoja)}}
+.puerta .bt::before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 #ffffff47,inset 0 -2px 0 #0000002e}
+.sombra{position:absolute;top:0;bottom:0;right:100%;width:2.4rem;background:linear-gradient(to left,#0009,#0003 35%,transparent)}
+.canto{position:absolute;top:0;bottom:0;left:0;width:.3rem;border-radius:.3rem 0 0 .3rem;background:var(--filo)}
+.tirador{position:absolute;left:1.05rem;top:50%;width:.5rem;height:46%;translate:0 -50%;border-radius:.25rem;background:#00000059;box-shadow:inset 0 2px 3px #0008,0 1px 0 #ffffff40}
+.tirador::after{content:'';position:absolute;inset:0;border-radius:inherit;background:#FFB469;opacity:var(--lleno,0)}
+.letra{position:absolute;left:2.6rem;top:0;bottom:0;display:grid;align-content:center;justify-items:start;white-space:nowrap;transition:opacity .2s}
+.bt .tx{font:400 2.3rem/1.06 Instrumento,Georgia,serif;letter-spacing:-.008em}
+.bt .det,.pide{font:500 1rem/1.3 Outfit,sans-serif!important;margin:0!important;opacity:1;letter-spacing:0;transition:opacity .22s .12s}
+.fin{display:grid;justify-items:start}.fin>*{grid-area:1/1}.pide{opacity:0;transition:opacity .14s}
+.pidiendo .pide{opacity:1;transition:opacity .22s .12s}.pidiendo .det{opacity:0;transition:opacity .14s}
+.sola .letra>*{grid-area:1/1;align-self:center}.sola .tx{transition:opacity .22s .12s}.sola.pidiendo .tx{opacity:0;transition:opacity .14s}.sola .pide{font-size:1.125rem!important}
+.flecha{position:absolute;right:1.1rem;top:50%;width:2.1rem;height:1.2rem;translate:0 -50%;stroke-width:2;will-change:transform}
+/* La que se corre a la izquierda es la misma, en espejo */
+.izq .sombra{right:auto;left:100%;background:linear-gradient(to right,#0009,#0003 35%,transparent)}.izq .canto{left:auto;right:0;border-radius:0 .3rem .3rem 0}.izq .tirador{left:auto;right:1.05rem}.izq .letra{left:auto;right:2.4rem;justify-items:end;text-align:right}.izq .fin{justify-items:end}.izq .flecha{right:auto;left:1rem;scale:-1 1}
+/* Cerrada: todavía no hay nada detrás */
+.cerrada .bt,.dia .cerrada .bt,.cerrada .bt:hover{background:var(--hoja2);color:#FFFDF8}.cerrada .det{color:#FFC68A}.cerrada .letra{left:1rem}.cerrada .luzpiso,.cerrada .canto,.cerrada .sombra{display:none}
+.segunda{--hoja:var(--hoja2)}.segunda .bt{color:#FFFDF8!important}
+.puerta:has(.bt:focus-visible){outline:3px solid #FFC68A;outline-offset:4px;border-radius:.5rem}.dia .puerta:has(.bt:focus-visible){outline-color:#25120B}.puerta .bt:focus-visible{outline:none}
+/* Entrada: la grande arriba; abajo, las otras dos */
+.sala .tres{display:grid;grid-template-columns:1.32fr 1fr;gap:.5rem;margin-top:1rem;width:100%}
+.tres .p-web{grid-column:1/-1}.tres .p-nexa{grid-row:2;grid-column:1}.tres .p-pronto{grid-row:2;grid-column:2}
+.tres .chica{--alto:5.1rem}.chica .tx{font-size:1.65rem;line-height:1.02}.chica .tx small{display:block;font:500 1rem/1.15 Outfit,sans-serif;letter-spacing:0;opacity:1}
+.cajon{display:block;width:min(21rem,100%)}.cajon .puerta{--alto:4.6rem}.cajon .tx{font-size:1.72rem}
+.fila{align-items:center}.fila .cajon{flex:none}.texto .cajon{margin-top:1.2rem}
+@media(min-width:64rem){.puerta{--alto:6.4rem}.sala .tres{width:34rem;max-width:100%;gap:.65rem;margin-top:1.8rem}.tres .p-web .tx{font-size:2.9rem}.tres .p-web .letra{left:3.1rem}.tres .chica{--alto:5.9rem}.chica .tx{font-size:1.95rem}.bt .det,.pide,.chica .tx small{font-size:1.0625rem!important}.cajon{width:23rem}.cajon .puerta{--alto:5.2rem}.cajon .tx{font-size:2rem}.tirador{left:1.25rem}.izq .tirador{right:1.25rem}}
+@media(max-height:44rem) and (max-width:41.99rem){.puerta{--alto:4.9rem}.tres .chica{--alto:4.7rem}.bt .tx{font-size:2.1rem}.chica .tx{font-size:1.5rem}.sala .tres{margin-top:.7rem}}
+/* Final */
+.puertas3{text-align:left}.puertas3 .cajon{width:100%}.puertas3 li{width:min(22rem,100%);margin:0 auto}
+@media(min-width:48rem){.puertas3 .tx{font-size:1.72rem}}
+@media(max-width:47.99rem){.puertas3{gap:1.3rem}}
 
-/* ───────── 2 · Cristal: una lámina delgada con las letras grabadas; la luz entra por el canto de abajo ───────── */
-[data-b="2"] .juego{--hp:3.5rem;--hl:.55rem}
-.vidrio{position:absolute;inset:0 0 auto;height:var(--hp);z-index:0;border-radius:.85rem .85rem .3rem .3rem;overflow:hidden;background:linear-gradient(#1a1416b8,#0c090bd9);box-shadow:inset 0 1px 0 #ffffff2e,inset 1px 0 0 #ffffff12,inset -1px 0 0 #ffffff12}
-.vidrio::before{content:'';position:absolute;inset:0;background:linear-gradient(112deg,#ffffff14,transparent 26%,transparent 70%,#ffffff0a)}
-.foco{position:absolute;left:-7rem;bottom:-3.2rem;width:14rem;height:6.4rem;background:radial-gradient(closest-side,#F2A65ACC,#d97f3366 38%,#8a45201f 72%,transparent);will-change:transform,opacity}.foco.nexa{background:radial-gradient(closest-side,#A9B1FACC,#5c67c966 38%,#2b316826 72%,transparent)}
-.filo{position:absolute;inset:auto 0 0;height:2px;background:#f7f1e83d;overflow:hidden}.filo b{position:absolute;left:-5rem;top:0;width:10rem;height:2px;background:linear-gradient(90deg,transparent,#FFD9A3 35%,#FFF3DF 50%,#FFD9A3 65%,transparent);will-change:transform}
-.vidrio svg{position:absolute;left:-1.5rem;bottom:.3rem;width:3rem;height:1.5rem;fill:none;stroke:#F7F1E8;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.uno .vidrio .izq{display:none}.uno .vidrio svg{left:auto;right:.25rem;bottom:calc(50% - .75rem)}
-.gota{position:absolute;z-index:2;left:-.42rem;top:calc(var(--hp) - .5rem);width:.84rem;height:.84rem;border-radius:50%;background:radial-gradient(#FFF6E6,#FFD9A3 40%,#F2A65A);box-shadow:0 0 1.1rem .15rem #f2a65a99;will-change:transform}
-[data-b="2"] .juego .bt:not(.trio [data-tipo=pronto]){color:#CFC6BC!important}[data-b="2"] .juego .bt .tx{align-self:center}[data-b="2"] .juego .bt .lit{display:block;align-self:center;color:#FFF8EC;-webkit-mask-image:radial-gradient(circle var(--lr,60px) at var(--lx,0) 110%,#000 30%,transparent);mask-image:radial-gradient(circle var(--lr,60px) at var(--lx,0) 110%,#000 30%,transparent)}
-[data-b="2"] .trio [data-tipo=pronto] .lit{display:none!important}
-[data-b="2"] .trio :is([data-tipo=web],[data-tipo=nexa]){padding:0 1rem}[data-b="2"] .trio :is([data-tipo=web],[data-tipo=nexa]) .det{margin:0 -.9rem!important}[data-b="2"] .uno .bt{padding:0 2.9rem 0 1.1rem}[data-b="2"] .uno .det{margin-left:-1.1rem!important}
-[data-b="2"] .trio .bt :is(.tx,.lit){font-size:clamp(1.32rem,5.9vw,1.5rem)}[data-b="2"] .juego.trio [data-tipo=pronto] .tx{font-size:1rem;align-self:auto}
-[data-b="2"] .juego .det{color:var(--cr)}[data-b="2"] .dia .juego .det{color:var(--tinta)}[data-b="2"] .trio [data-tipo=pronto] .det{color:var(--am)}[data-b="2"] .dia .trio [data-tipo=pronto] .det{color:#8A3410}
-[data-b="2"] .uno:has([data-tipo=pronto]) .gota{background:none;box-shadow:inset 0 0 0 2px var(--am);background:#1a100b}
-@media(min-width:64rem){[data-b="2"] .juego{--hp:4.1rem;--hl:.7rem}[data-b="2"] .trio .bt :is(.tx,.lit){font-size:1.85rem}[data-b="2"] .trio [data-tipo=pronto] .tx{font-size:1.0625rem}}
+/* Al soltar, el vano crece hasta ser la pantalla y entras */
+.paso,.jamba{position:fixed;inset:0;z-index:60;overflow:hidden;visibility:hidden;pointer-events:none;will-change:clip-path}
+.jamba{z-index:59;background:linear-gradient(90deg,var(--hoja2),var(--hoja) 50%,var(--hoja2))}[data-b="3"] .jamba{background:linear-gradient(90deg,#8DB312,var(--hoja) 50%,#8DB312)}
+.paso{background:var(--hueco)}.paso img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform}
+.abierta .letra,.abierta .flecha,.abierta .tirador{opacity:0;transition:opacity .2s}
 
-/* Final: cada uno con lo suyo */
-.puertas3 li{justify-items:stretch;width:min(19rem,100%);margin:0 auto;text-align:left;gap:.1rem}.puertas3 .cajon{width:100%;min-width:0}.puertas3 li p{transition:opacity .3s .16s}.puertas3 .cajon:not(:has(.det))+p{margin-top:-1.55rem}.puertas3 .cajon.pidiendo:not(:has(.det))+p{opacity:0;transition:opacity .16s}@media(max-width:47.99rem){.puertas3{gap:1.5rem}}@media(min-width:48rem){.puertas3 .bt :is(.tx,.lit){font-size:1.72rem!important}}
-
-/* La luz que acompaña: una mancha ya pintada que solo se mueve */
-.brillo{position:fixed;left:0;top:0;z-index:-1;width:0;height:0;pointer-events:none;visibility:hidden;will-change:transform}.casa .brillo{position:absolute;z-index:auto}.brillo i{position:absolute;left:-60vmax;top:-46vmax;width:120vmax;height:92vmax;opacity:0;background:radial-gradient(closest-side,#f2a65a5c,#f2a65a2b 38%,#f2a65a0d 68%,transparent);will-change:opacity}.brillo i.nexa{background:radial-gradient(closest-side,#8d98ff5c,#8d98ff2b 38%,#8d98ff0d 68%,transparent)}.dia .brillo i{background:radial-gradient(closest-side,#fff3dc80,#fff3dc38 40%,transparent)}.dia .brillo i.nexa{background:radial-gradient(closest-side,#c9cfff80,#c9cfff38 40%,transparent)}
-/* Al soltar, todo lo escrito se aparta y la cámara entra */
-.ventana .cuadro-nexa{position:absolute;inset:0;z-index:3;width:100%;height:100%;object-fit:cover;object-position:50% 0;opacity:0}.sala-nexa{position:absolute;inset:0;background:#211914;opacity:0;pointer-events:none}
-.salas,.casa .riel,.barra,.probador,.texto>*,.noche-txt>*{transition:opacity .5s}.va :is(.salas,.riel,.texto>*,.noche-txt>*),.entrando :is(.barra,.probador){opacity:0!important;transition:opacity .38s}
-.preguntas>*,.pie{transition:opacity .5s}.entrando :is(.preguntas>*,.pie){opacity:0!important;transition:opacity .38s}
-.va .escena,.va .agua{z-index:0}.agua{transition:opacity .6s}.va .agua{animation:none}.va .agua canvas{transition-duration:.5s}
-
-/* Solo en el prototipo: cambiar de diseño */
-.probador{position:fixed;right:0;top:25%;z-index:22;width:2.75rem;padding:.95rem 0;border-radius:.9rem 0 0 .9rem;background:#0b090ad6;color:#F7F1E8;font-size:1rem;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:.7rem;box-shadow:inset 0 0 0 1px #f7f1e838}
-.probador span{writing-mode:vertical-rl;transform:rotate(180deg)}.probador u{display:grid;gap:.35rem;text-decoration:none}.probador s{width:.45rem;height:.45rem;border-radius:50%;background:#f7f1e859}.probador s.ve{background:var(--am)}
-.probador{transition:width .3s,background-color .3s,opacity .4s}.probador span{transition:opacity .2s}.probador::before{content:'';position:absolute;inset:0 0 0 -1.6rem}
-@media(max-width:63.99rem){.probador.lejos{width:1.15rem;background:#0b090a99}.probador.lejos span{display:none}}
-.cartel{position:fixed;left:50%;top:28%;z-index:30;translate:-50% 0;padding:1rem 1.8rem;border-radius:1rem;background:#0b090ae6;color:#F7F1E8;text-align:center;font:400 2.4rem/1.05 Instrumento,Georgia,serif;pointer-events:none;opacity:0;transition:opacity .3s}
-.cartel small{display:block;font:400 1.0625rem/1.35 Outfit,sans-serif;margin-top:.35rem;color:#E5DACD}.cartel.ve{opacity:1}
+/* Solo en el prototipo: cambiar de color */
+.probador{position:fixed;right:0;top:25%;z-index:22;width:2.75rem;padding:.95rem 0;border-radius:.9rem 0 0 .9rem;background:#0b090ad6;color:#F7F1E8;font-size:1rem;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:.7rem;box-shadow:inset 0 0 0 1px #f7f1e838;transition:width .3s,background-color .3s,opacity .4s}
+.probador span{writing-mode:vertical-rl;transform:rotate(180deg);transition:opacity .2s}.probador u{display:grid;gap:.4rem;text-decoration:none}.probador s{width:.85rem;height:.85rem;border-radius:.15rem;opacity:.5}.probador s.ve{opacity:1;box-shadow:0 0 0 2px #F7F1E8}
+.probador s:nth-child(1){background:#2338F2}.probador s:nth-child(2){background:#6A22E8}.probador s:nth-child(3){background:#C6F12D}.probador::before{content:'';position:absolute;inset:0 0 0 -1.6rem}
+@media(max-width:63.99rem){.probador.lejos{width:1.35rem;background:#0b090a99}.probador.lejos span{display:none}}
+.cartel{position:fixed;left:50%;top:28%;z-index:30;translate:-50% 0;padding:1rem 1.8rem;border-radius:.5rem;background:#0b090ae6;color:#F7F1E8;text-align:center;font:400 2.4rem/1.05 Instrumento,Georgia,serif;pointer-events:none;opacity:0;transition:opacity .3s}.cartel.ve{opacity:1}
