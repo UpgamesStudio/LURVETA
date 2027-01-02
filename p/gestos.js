@@ -13,11 +13,11 @@
     el.classList.add('juego', bs.length > 1 ? 'trio' : 'uno'); const j = { el, uno: bs.length === 1, casa: casa.contains(el), sala: el.closest('.sala'), ve: false, x: 0, v: 0, px: 0, py: 0, vx: 0, vy: 0, M: 84 };
     j.ops = bs.map(b => {
       $('i', b)?.remove(); const tx = nuevo('span', 'tx'); tx.append(...b.childNodes); const en = nuevo('span', 'en'); en.setAttribute('aria-hidden', 'true'); b.append(tx, en); b.classList.add('bt'); b.draggable = false;
-      const tipo = b.matches('[data-pronto]') ? 'pronto' : /\/nexa\//.test(b.href) ? 'nexa' : 'web'; b.dataset.tipo = tipo; return { b, tx, en, tipo, nombre: tx.textContent.trim() };
+      const tipo = b.matches('[data-pronto]') ? 'pronto' : /\/nexa\//.test(b.href) ? 'nexa' : 'web'; b.dataset.tipo = tipo; return { b, tx, en, tipo, nombre: ($('span', tx) || tx).textContent.trim() };
     });
     const capa = (c, p = el) => { const e = nuevo('span', c, p); e.setAttribute('aria-hidden', 'true'); return e; };
     j.pista = capa('pista'); j.relleno = capa('relleno'); for (const o of j.ops) if (o.tipo !== 'pronto' || j.uno) { o.copia = capa('copia', j.relleno); o.copia.textContent = o.nombre; } j.suelta = capa('copia', j.relleno); j.suelta.textContent = 'Suelta para abrir';
-    j.mando = capa('mando'); j.mando.innerHTML = '<svg viewBox="0 0 48 48"><path class="izq" d="M18 17l-7 7 7 7"/><path class="der" d="M30 17l7 7-7 7"/></svg>'; j.origen = capa('origen'); for (const o of j.ops) o.meta = capa('meta', o.b);
+    j.mando = capa('mando'); j.mando.innerHTML = '<svg viewBox="0 0 48 48"><path class="izq" d="M18 17l-7 7 7 7"/><path class="der" d="M30 17l7 7-7 7"/><circle cx="24" cy="24" r="2.6"/></svg>'; j.origen = capa('origen'); for (const o of j.ops) o.meta = capa('meta', o.b);
     j.lienzo = nuevo('canvas', 'lienzo'); j.lienzo.setAttribute('aria-hidden', 'true'); el.prepend(j.lienzo); j.cx = j.lienzo.getContext('2d'); el._j = j; juegos.push(j); oye(j); return j;
   }
 
@@ -82,7 +82,7 @@
     el.addEventListener('contextmenu', e => { if (ahora() - ultimo < 1500 && (!j.dedo || !j.dedo.raton)) e.preventDefault(); }); el.addEventListener('dragstart', e => e.preventDefault());
     el.addEventListener('focusin', e => { if (!e.target.matches(':focus-visible')) return; j.sobre = j.ops.find(q => q.b === e.target); G[modo()].encima?.(j, j.sobre); pide(); }); el.addEventListener('focusout', () => { j.sobre = null; G[modo()].encima?.(j, null); pide(); });
   }
-  const resorte = (x, v, meta, k, c, dt) => { v += (k * (meta - x) - c * v) * dt; return [x + v * dt, v]; };
+  const resorte = (x, v, meta, k, c, dt) => { const n = Math.ceil(dt / .007), h = dt / n; for (let i = 0; i < n; i++) { v += (k * (meta - x) - c * v) * h; x += v * h; } return [x, v]; };   // pasos cortos: se siente igual en un celular lento
 
   // ═══ 1 · Deslizar ═══
   const desliza = {
@@ -144,7 +144,7 @@
         if (b.auto) { b.auto += dt; b.T = lim(b.T + dt / .3); if (b.T >= 1) this.revienta(j, o, r * .3, -r * .3); }
         if (d && !b.H) {
           tx = d.x - d.x0; ty = d.y - d.y0; const m = Math.hypot(tx, ty), lleva = pr ? 46 : tope * 1.25, e = m ? lleva * (1 - Math.exp(-m / lleva)) / m : 0; tx *= e; ty *= e;
-          b.sos = (b.sos || 0) + dt; const T = pr ? .3 * lim(m / 60) : lim(b.sos < .14 ? 0 : (b.sos - .14) / (j.uno ? .5 : .62)) + lim(m / tope) ** 1.5; b.T = Math.max(b.T - dt, Math.min(1, T)); const paso = b.T > .8 ? 2 : b.T > .5 ? 1 : 0; if (paso > b.sonado) { b.sonado = paso; vibra(5 + paso * 3); }
+          b.sos = (b.sos || 0) + dt; const T = pr ? .3 * lim(m / 60) : lim((b.sos - .14) / (j.uno ? .5 : .62)) * (1 - .75 * lim(m / 26)) + lim(m / tope) ** 1.5; b.T = Math.max(b.T - dt, Math.min(1, T)); const paso = b.T > .8 ? 2 : b.T > .5 ? 1 : 0; if (paso > b.sonado) { b.sonado = paso; vibra(5 + paso * 3); }
           if (!pr) { const R = caja(o.b), C = caja(casa); luzEn(R.left + c.w / 2 + tx, R.top + c.h / 2 + ty, b.T * .9, o.tipo); camara(j, R.left + c.w / 2 - C.left, R.top + c.h / 2 - C.top, b.T * .8); }
           if (T >= 1 && !pr) this.revienta(j, o, d.x - caja(o.b).left - c.w / 2, d.y - caja(o.b).top - c.h / 2); b.D[0] += (tx - b.D[0]) * (1 - Math.exp(-dt * 60)); b.D[1] += (ty - b.D[1]) * (1 - Math.exp(-dt * 60)); b.vD = [0, 0]; vivo = true;
         } else { b.sos = 0; if (!b.H) { b.T = Math.max(0, b.T - dt / 1.1); for (const i of [0, 1]) [b.D[i], b.vD[i]] = resorte(b.D[i], b.vD[i], 0, 380, q ? 40 : 11, dt); if (Math.hypot(...b.D) > .3) vivo = true; } }
@@ -154,7 +154,7 @@
         o.tx.style.transform = o.en.style.transform = `translate3d(${(b.D[0] * .5 + jx).toFixed(2)}px,${(b.D[1] * .5 + jy).toFixed(2)}px,0) scale(${(b.H ? 1 : .9 + b.s * .1 - b.T * .03).toFixed(3)})`; o.b.style.opacity = b.H ? lim(1 - b.H / 90) : lim(b.s * 1.6 - .5);
         if (b.s > .03 && b.H < c.w * 2.2) lista.push({ c: [c.x + j.M + jx, c.y + j.M + jy], med, r: rr, D: b.D, g: [gx + b.D[0] / mm * rr * .55, b.D[1] / mm * rr * .55], T: b.T, q: b.q * .12 + (q ? 0 : Math.sin(t * 1.3 + b.sem * 2) * (j.uno ? .004 : .012)), eje: b.eje, H: b.H, hc: b.h || [0, 0], sem: b.sem, cuerpo: pr ? (dia ? .16 : .42) : .93, dia: dia && pr ? 1 : 0, halo: o.tipo === 'web' && !dia ? .3 : o.tipo === 'nexa' ? .12 : 0, tA: rgb(TONO[o.tipo][dia][0]), tB: rgb(TONO[o.tipo][dia][1]) });
       }
-      if (peli && peli.viva()) { const [, , w, h] = peli.pinta(L.w, L.h, L.k, lista, t % 900); L.cx.drawImage(peli.lz, 0, 0, w, h, 0, 0, w / L.k, h / L.k); }
+      lista.sort((a, b) => a.T - b.T); if (peli && peli.viva()) { const [, , w, h] = peli.pinta(L.w, L.h, L.k, lista, t % 900); L.cx.drawImage(peli.lz, 0, 0, w, h, 0, 0, w / L.k, h / L.k); }
       else for (const b of lista) { if (b.H) continue; L.cx.beginPath(); L.cx.roundRect(b.c[0] - b.med[0], b.c[1] - b.med[1], 2 * b.med[0], 2 * b.med[1], b.r); const g = L.cx.createLinearGradient(0, b.c[1] - b.med[1], 0, b.c[1] + b.med[1]), f = x => `rgba(${x.map(n => n * 255 | 0)},${b.cuerpo})`; g.addColorStop(0, f(b.tA)); g.addColorStop(1, f(b.tB)); L.cx.fillStyle = g; L.cx.fill(); L.cx.strokeStyle = '#fff3df99'; L.cx.stroke(); }
       for (const o of j.ops) { const b = o.bu; if (!b.H) continue; const c = centro(j, o.b), T = (ahora() - b.nace) / 1000; for (const g of b.gotas) { const s = T - g.t0; if (s < 0 || s > g.vida) continue; const f = (1 - Math.exp(-s * 5)) / 5, x = c.x + j.M + g.x + g.vx * f, y = c.y + j.M + g.y + g.vy * f + 330 * s * s, a = 1 - s / g.vida; L.cx.globalAlpha = a; L.cx.fillStyle = o.tipo === 'nexa' ? '#B9C0FF' : dia ? '#7A431F' : '#FFD9A3'; L.cx.beginPath(); L.cx.arc(x, y, g.r, 0, 7); L.cx.fill(); L.cx.fillStyle = '#fffaf0'; L.cx.beginPath(); L.cx.arc(x - g.r * .3, y - g.r * .35, g.r * .35, 0, 7); L.cx.fill(); } L.cx.globalAlpha = 1; }
       return vivo ? (j.dedo || lista.some(b => b.H || b.T > .02 || Math.abs(b.D[0]) > 1) ? 2 : 1) : 0;
@@ -163,10 +163,10 @@
 
   // ═══ 3 · Lanzar ═══
   const lanza = {
-    mide(j) { j.o = centro(j, j.origen); for (const o of j.ops) { o.m = centro(j, o.meta); o.ang = Math.atan2(j.o.y - o.m.y, j.o.x - o.m.x); o.g ??= o.ang; o.f ??= 0; } },
+    mide(j) { j.o = centro(j, j.origen); for (const o of j.ops) { if (!j.uno && o.tipo === 'pronto') { o.m = null; continue; } o.m = centro(j, o.meta); o.ang = Math.atan2(j.o.y - o.m.y, j.o.x - o.m.x); o.g ??= o.ang; o.f ??= 0; } },
     baja(j, d) { this.mide(j); const r = caja(j.el); j.coge = Math.hypot(d.x - r.left - j.o.x - j.px, d.y - r.top - j.o.y - j.py) < 46; if (j.coge) d.o = j.ops.find(o => o.tipo !== 'pronto') || d.o; j.vx = j.vy = 0; },
     apunta(j, x, y) {   // empujar hacia el aro, o tensar hacia atrás como una honda: los dos sirven
-      const m = Math.hypot(x, y); if (m < 11) return null; let mejor = null, c = .5; for (const o of j.ops) { const dx = o.m.x - j.o.x, dy = o.m.y - j.o.y, n = Math.hypot(dx, dy), k = (x * dx + y * dy) / m / n, a = Math.abs(k); if (a > c && (k > 0 || o.tipo !== 'pronto')) { c = a; mejor = { o, honda: k < 0 }; } } return mejor;
+      const m = Math.hypot(x, y); if (m < 11) return null; let mejor = null, c = .5; for (const o of j.ops) { if (!o.m) continue; const dx = o.m.x - j.o.x, dy = o.m.y - j.o.y, n = Math.hypot(dx, dy), k = (x * dx + y * dy) / m / n, a = Math.abs(k); if (a > c && (k > 0 || o.tipo !== 'pronto')) { c = a; mejor = { o, honda: k < 0 }; } } return mejor;
     },
     mueve(j, d) {
       if (!j.coge) return; let x = d.x - d.x0, y = d.y - d.y0; const A = this.apunta(j, x, y), m = Math.hypot(x, y), tope = A && A.honda ? 54 : 1e4, e = m > tope * .5 && tope < 1e4 ? (tope * .5 + tope * .5 * (1 - Math.exp(-(m - tope * .5) / (tope * .5)))) / m : 1; x *= e; y *= e;
@@ -178,7 +178,7 @@
     en: (C, t) => { const u = 1 - t; return { x: u * u * C.a.x + 2 * u * t * C.c.x + t * t * C.b.x, y: u * u * C.a.y + 2 * u * t * C.c.y + t * t * C.b.y }; },
     vuela(j, o) { j.hacia = null; if (calma()) return o.tipo === 'pronto' ? clic(o) : this.llega(j, o); const C = this.curva(j, o); j.vuelo = { o, C, t: 0, dura: lim(.2 + C.n * .0011, .24, .46), rastro: [] }; },
     llega(j, o) { j.vuelo = null; if (o.tipo === 'pronto') { vibra(8); j.px = o.m.x - j.o.x; j.py = o.m.y - j.o.y; const n = Math.hypot(j.px, j.py); j.vx = -j.px / n * 420; j.vy = -j.py / n * 420; o.golpe = 1; return clic(o); } j.dentro = o; o.cae = ahora(); o.pulso = 1; const r = caja(j.el); setTimeout(() => j.dentro === o && abre(j, o, { r: o.m.w / 2, x: r.left + o.m.x, y: r.top + o.m.y }), calma() ? 0 : 130); },
-    solo(j, o) { this.mide(j); this.vuela(j, o); }, ensena(j, o) { this.mide(j); const dx = o.m.x - j.o.x, dy = o.m.y - j.o.y, n = Math.hypot(dx, dy); if (!calma()) { j.vx = dx / n * 560; j.vy = dy / n * 560; } o.pulso = 1; }, niega(j, o) { o.golpe = 1; }, encima(j, o) { j.mira = o; },
+    solo(j, o) { this.mide(j); this.vuela(j, o); }, ensena(j, o) { this.mide(j); const dx = o.m.x - j.o.x, dy = o.m.y - j.o.y, n = Math.hypot(dx, dy); if (!calma()) { j.vx = dx / n * 560; j.vy = dy / n * 560; } o.pulso = 1; }, niega(j, o) { if (o.m) o.golpe = 1; }, encima(j, o) { j.mira = o && o.m !== null ? o : null; },
     limpia(j) { j.px = j.py = j.vx = j.vy = 0; j.hacia = j.dentro = j.vuelo = null; j.nace = ahora(); j.ops.forEach(o => { o.cae = 0; }); },
     cuadro(j, dt, t) {
       this.mide(j); const { cx } = lienzo(j), M = j.M, q = calma(), dia = esDia(j), tinta = dia ? '37,18,11' : '247,241,232', am = dia ? '#C4601A' : '#F2A65A'; let rapido = false; cx.save(); cx.translate(M, M); cx.lineCap = 'round';
@@ -186,6 +186,7 @@
       else if (!j.dedo && !j.dentro) { [j.px, j.vx] = resorte(j.px, j.vx, 0, q ? 900 : 260, q ? 60 : 15, dt); [j.py, j.vy] = resorte(j.py, j.vy, 0, q ? 900 : 260, q ? 60 : 15, dt); if (Math.hypot(j.px, j.py) > .2 || Math.hypot(j.vx, j.vy) > 3) rapido = true; else j.px = j.py = 0; }
       const H = j.vuelo ? { o: j.vuelo.o } : j.hacia || (j.mira && !j.dentro ? { o: j.mira } : null);
       for (const o of j.ops) {
+        if (!o.m) { o.b.style.opacity = H || j.dentro ? .4 : 1; continue; }
         const yo = H && H.o === o && o.tipo !== 'pronto' || j.dentro === o, f = o.f += ((yo ? 1 : 0) - o.f) * (q ? 1 : 1 - Math.exp(-dt * 13)); if (Math.abs((yo ? 1 : 0) - f) > .01) rapido = true; o.pulso = Math.max(0, (o.pulso || 0) - dt * 2.2); o.golpe = Math.max(0, (o.golpe || 0) - dt * 2.5); if (o.pulso || o.golpe) rapido = true;
         const caido = o.cae ? lim((ahora() - o.cae) / 420) : 0, R = o.m.w * .36 * (1 + .1 * f + .14 * Math.sin(o.pulso * Math.PI) * o.pulso), gz = o.m.w * .125 * (1 + .12 * f), x = o.m.x + Math.sin(o.golpe * 26) * o.golpe * 4, y = o.m.y, otro = H && !yo ? .42 : 1, luz = o.tipo === 'nexa' ? '141,152,255' : '242,166,90';
         const g0 = H && H.o === o && !o.cae ? Math.atan2(j.o.y + j.py - y, j.o.x + j.px - x) : o.ang; if (!o.cae && !j.vuelo) { let dg = g0 - o.g; dg = Math.atan2(Math.sin(dg), Math.cos(dg)); o.g += dg * (1 - Math.exp(-dt * 12)); } const giro = o.cae ? mez(o.g, -Math.PI / 4 + (o.g > Math.PI * .75 ? Math.PI * 2 : 0), suave(caido)) : o.g;
@@ -213,8 +214,8 @@
   // ── Un solo reloj: 60 cuadros mientras hay dedo o resorte, 30 en reposo, cero si no se ve ──
   let pedido = 0, antes = 0; const pide = () => { pedido ||= requestAnimationFrame(late); }, visible = j => j.ve && !document.hidden && (!j.sala || j.sala.classList.contains('ve')) && (!j.casa || +casa.style.opacity !== 0);
   function late(t) {
-    pedido = 0; const dt = antes ? Math.min(.034, (t - antes) / 1000) : 1 / 60; antes = t; let sigue = ambienta(dt);
-    for (const j of juegos) { if (!visible(j)) continue; j.ac = (j.ac || 0) + dt; if (j.paso1 && !j.dedo && j.ac < .029) { sigue = true; continue; } let n = 0; const m = Math.max(1, Math.ceil(j.ac / .018)); if (modo() === 1) { for (let i = 0; i < m; i++) n = G[1].cuadro(j, j.ac / m, t / 1000); } else n = G[modo()].cuadro(j, Math.min(.034, j.ac), t / 1000); j.ac = 0; j.paso1 = n === 1; if (n) sigue = true; }
+    pedido = 0; const dt = antes ? Math.min(.12, (t - antes) / 1000) : 1 / 60; antes = t; let sigue = ambienta(dt);
+    for (const j of juegos) { if (!visible(j)) continue; j.ac = (j.ac || 0) + dt; if (j.paso1 && !j.dedo && j.ac < .029) { sigue = true; continue; } const n = G[modo()].cuadro(j, j.ac, t / 1000); j.ac = 0; j.paso1 = n === 1; if (n) sigue = true; }
     if (sigue) pide(); else antes = 0;
   }
   const mira = new IntersectionObserver(es => { es.forEach(e => { e.target._j.ve = e.isIntersecting; }); pide(); }), mide = new ResizeObserver(es => { es.forEach(e => { const j = e.target._j; if (modo() === 1) desliza.mide(j); }); pide(); });
