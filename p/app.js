@@ -50,7 +50,7 @@
   let corre = 0, ultimo = 0;
   function paso(t) {
     corre = 0; const f = fuente();
-    if (f === v && !v.paused && v.currentTime >= SALAS[act].t) v.pause();
+    if (f === v && !v.paused && v.currentTime >= SALAS[act].t) { v.pause(); if (v.currentTime > SALAS[act].t + .3) v.currentTime = SALAS[act].t; }   // un celular lento puede pasarse de la sala
     if (t - ultimo > 32) { ultimo = t; pintaPared(f); }
     if (f !== img && !f.paused) corre = requestAnimationFrame(paso);
   }

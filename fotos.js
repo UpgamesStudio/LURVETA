@@ -8,7 +8,7 @@ const log = []; const di = x => { log.push(x); console.log(x); };
   const b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
   const caso = async (n, o) => { const c = await b.newContext({ locale: 'es-CO', ...o }), p = await c.newPage(); p.on('pageerror', e => di(`${n} ERROR ${e.message}`)); p.on('console', m => m.type() === 'error' && di(`${n} consola ${m.text()}`)); p.on('requestfailed', q => di(`${n} fallo ${q.url().slice(-40)} ${q.failure().errorText}`));
     await p.goto(url); await p.waitForTimeout(3500); let k = 0; const foto = async x => { await p.screenshot({ path: `${sale}/${n}-${String(k++).padStart(2, '0')}-${x}.jpg`, type: 'jpeg', quality: 84 }); };
-    await foto('entrada');
+    await foto('entrada'); await p.click('[data-pronto]'); await p.waitForTimeout(500); await foto('pronto');
     for (let i = 1; i < 8; i++) { await p.evaluate(i => window.__casa.ir(i), i); await p.waitForTimeout(1100); if (i === 1) await foto('camino'); await p.waitForFunction(() => document.querySelector('.sala.ve') && document.querySelector('.v-casa').paused, null, { timeout: 16000 }).catch(() => di(n + ' sala ' + i + ' no llegó')); await p.waitForTimeout(900); await foto('sala' + i); }
     di(`${n} video ${await p.evaluate(() => { const v = document.querySelector('.v-casa'); return [v.currentSrc.slice(-9), v.currentTime, v.readyState, v.error && v.error.message].join(' '); })}`);
     for (const [sel, x] of [['#crear', 'crear'], ['#ganar', 'ganar'], ['#confianza', 'confianza'], ['#preguntas', 'preguntas'], ['#entrar', 'noche']]) {

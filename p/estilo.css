@@ -39,6 +39,10 @@ svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.8;st
 @media(hover:hover){.dia .sec:hover{background:#2a12073d}}
 .aviso{font-size:1rem;min-height:1.5rem;margin-top:.7rem}
 
+.nuevo{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;font-size:1rem;font-weight:500;text-decoration:none;margin-bottom:.1rem}.nuevo svg{width:1.15rem;height:1.15rem;transition:transform .3s var(--sale)}.nuevo:hover svg{transform:translateX(.25rem)}
+@media(max-height:44rem) and (max-width:41.99rem){.nuevo{display:none}}
+@media(min-width:64rem){.nuevo{font-size:1.125rem;margin-bottom:.8rem}}
+
 /* Barra */
 .barra{position:fixed;inset:0 0 auto;z-index:20;display:flex;align-items:center;gap:.5rem;padding:.75rem var(--lado);transition:color .5s,background-color .4s}
 .barra.dia{color:var(--tinta)}

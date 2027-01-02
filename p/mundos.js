@@ -5,7 +5,7 @@ window.Mundos = (lienzo, { lista, alTocar, anillo }) => {
   if (!gl) { lienzo.hidden = true; return null; }
   const DATOS = {  // luz del borde, inclinación, apertura de la textura (grados)
     juegos: { atm: [.25, .65, 1], tilt: .12, L: 56, brillo: 1.45 }, apps: { atm: [.28, .72, 1], tilt: .1, L: 56, brillo: 1.9 },
-    historias: { atm: [.72, .46, 1], tilt: .1, L: 54, brillo: 1.25 }, videos: { atm: [1, .52, .42], tilt: 0, L: 52, brillo: 1.25 }, lurs: { atm: [1, .66, .26], tilt: .2, L: 62, brillo: 1.6 },
+    historias: { atm: [.72, .46, 1], tilt: .1, L: 54, brillo: 1.25 }, videos: { atm: [1, .52, .42], base: -.24, tilt: 0, L: 52, brillo: 1.25 }, lurs: { atm: [1, .66, .26], tilt: .2, L: 62, brillo: 1.6 },
   };
   const VS = `attribute vec2 p;uniform vec2 pant,cen;uniform float rad;varying vec2 q;void main(){q=p*1.55;vec2 c=(cen+p*1.55*rad)/pant*2.-1.;gl_Position=vec4(c.x,-c.y,0,1);}`;
   const FS = `precision highp float;varying vec2 q;uniform sampler2D tx;uniform vec3 atm;uniform float spin,cab,tilt,L,brillo,rad,vis;
@@ -30,7 +30,7 @@ window.Mundos = (lienzo, { lista, alTocar, anillo }) => {
   gl.enableVertexAttribArray(0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
   let w = 0, h = 0, dpr = 1, elegido = 0, calma = false, cerca = false, id = 0, antes = 0, T = 0;
-  const M = lista.map((n, i) => ({ n, ...DATOS[n], tex: null, peso: i === 0 ? 1 : 0, giro: 0, vel: 0, cab: 0, listo: 0 }));
+  const M = lista.map((n, i) => ({ n, ...DATOS[n], tex: null, peso: i === 0 ? 1 : 0, giro: DATOS[n].base || 0, vel: 0, cab: 0, listo: 0 }));
   const traer = () => M.forEach(m => { if (m.img) return; m.img = new Image(); m.img.onload = () => { m.tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, m.tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, m.img); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); anda(); }; m.img.src = `m/w-${m.n}.webp`; });
   // Estrellas fijas de cada lienzo
   const azar = (s => () => (s = (s * 16807) % 2147483647) / 2147483647)(anillo ? 77 : 41);
@@ -68,7 +68,7 @@ window.Mundos = (lienzo, { lista, alTocar, anillo }) => {
     M.forEach((m, i) => {
       const meta = i === elegido ? 1 : 0; if (calma) m.peso = meta; else m.peso += Math.max(-dt * 1.15, Math.min(dt * 1.15, meta - m.peso)); if (Math.abs(meta - m.peso) > .001) vivo = true;
       if (m.tex && m.listo < 1) { m.listo = calma ? 1 : Math.min(1, m.listo + dt * 1.6); vivo = true; }
-      const libre = anillo; if (m !== agarrado) { m.vel *= Math.exp(-dt * 2.2); m.giro += m.vel * dt; if (!calma) { if (libre) m.giro += dt * .1; else { const d = Math.sin(T * .28 + i) * .34 - m.giro; m.giro += d * dt * (Math.abs(m.vel) > .2 ? .2 : 1.3); } } m.cab += (0 - m.cab) * dt * 1.5; }
+      const libre = anillo; if (m !== agarrado) { m.vel *= Math.exp(-dt * 2.2); m.giro += m.vel * dt; if (!calma) { if (libre) m.giro += dt * .1; else { const d = Math.sin(T * .28 + i) * .3 + (m.base || 0) - m.giro; m.giro += d * dt * (Math.abs(m.vel) > .2 ? .2 : 1.3); } } m.cab += (0 - m.cab) * dt * 1.5; }
       if (Math.abs(m.vel) > .01) vivo = true;
     });
     pinta(dt); if (cerca && !document.hidden && (!calma || vivo || agarrado)) id = requestAnimationFrame(paso);
