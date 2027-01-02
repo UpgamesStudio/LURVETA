@@ -1,0 +1,27 @@
+name: nexa-chat-proto (temporal)
+on:
+  push:
+    branches: [claude/nexa-chat-capturas]
+    paths: ['proto/**']
+permissions: { contents: write }
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy: { fail-fast: false, matrix: { parte: [a, b, c, d] } }
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd proto && npm i --no-save --no-audit --no-fund playwright-core@1.49.1 >/dev/null && mkdir -p ../s && node ver.cjs ${{ matrix.parte }} ../s 2>&1 | tee ../s/registro-${{ matrix.parte }}.txt
+      - uses: actions/upload-artifact@v4
+        with: { name: "s-${{ matrix.parte }}", path: s, retention-days: 1 }
+  junta:
+    needs: ver
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: s, merge-multiple: true }
+      - run: |
+          cd s && git init -q && git checkout -q -b capturas-nexa-chat-proto && git add -A && git -c user.name=pruebas -c user.email=pruebas@example.invalid commit -qm capturas
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capturas-nexa-chat-proto
