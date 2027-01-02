@@ -217,7 +217,7 @@ summary::-webkit-details-marker{display:none}
   .texto,.cinta-txt,.estancia .riel,.preguntas h2{animation:sube linear both;animation-timeline:view();animation-range:entry 0% entry 90%}
   .preguntas h2{animation-range:entry 0% entry 160%}
   .noche-txt{animation:sube linear both;animation-timeline:view();animation-range:entry 0% entry 45%}
-  .agua{animation:llega linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  .agua{animation:sube linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
   @media(min-width:64rem){.pantalla{--q:0%}}
 }
 @keyframes llega{from{opacity:0;transform:translate3d(var(--q,0%),5rem,0) scale(.94)}}
