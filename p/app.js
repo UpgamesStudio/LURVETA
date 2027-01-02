@@ -9,7 +9,7 @@
   const SALAS = [
     { id: 'entrada', a: .8, t: 1.7, pared: '#EDB180', dia: true },
     { id: 'academy', a: 6, t: 7.2, pared: '#6B5140' },
-    { id: 'biblioteca', a: 10.9, t: 12.1, pared: '#CDBAA0', dia: true },
+    { id: 'biblioteca', a: 10.7, t: 11.75, pared: '#CDBAA0', dia: true },
     { id: 'videos', a: 15.9, t: 17, pared: '#240D0B' },
     { id: 'blogs', a: 21, t: 22, pared: '#77432A' },
     { id: 'chats', a: 26, t: 27.1, pared: '#8E412E' },
@@ -78,7 +78,7 @@
     await cargar(); if (act !== i) return; clearTimeout(espera);
     vEnt.pause();
     if (camina) {
-      if (antes === 0) { const f = vEnt.duration ? vEnt.currentTime / vEnt.duration : 0; await salta(.8 + 1.6 * (1 - Math.cos(2 * Math.PI * f)) / 2); }
+      if (antes === 0) { const f = vEnt.duration ? vEnt.currentTime / vEnt.duration : 0; await salta(1.15 + 1.1 * (1 - Math.cos(2 * Math.PI * f)) / 2); }
       if (act !== i) return;
       v.classList.add('ve'); vEnt.classList.remove('ve'); foto.classList.remove('ve');
       const falta = S.a - v.currentTime, ritmo = Math.min(2.4, Math.max(1, falta / 2));
@@ -101,6 +101,8 @@
   }
   addEventListener('load', () => { setTimeout(entrada); const c = navigator.connection || {}; if (!c.saveData && !/(^|-)[23]g$/.test(c.effectiveType || '')) setTimeout(cargar, 1500); });
   texto(0); pared(0);
+  const mide = new ResizeObserver(es => { for (const e of es) if (e.target.classList.contains('ve')) casa.style.setProperty('--alto', e.target.offsetHeight + 'px'); });
+  todos('.sala').forEach(s => mide.observe(s));
 
   sigue.onclick = () => ir(act + 1);
   // En el celular también se pasa de sala deslizando el dedo
