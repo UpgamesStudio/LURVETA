@@ -6,18 +6,18 @@
   const nuevo = (t, c, p) => { const e = document.createElement(t); if (c) e.className = c; if (p) p.append(e); return e; }, lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), mez = (a, b, t) => a + (b - a) * t, suave = x => x * x * (3 - 2 * x), curva = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   const calma = () => raiz.classList.contains('quieto'), ahora = () => performance.now(), vibra = p => { try { navigator.vibrate?.(p); } catch { /* sin vibración */ } }, caja = e => e.getBoundingClientRect(), casa = $('#casa');
   const resorte = (x, v, meta, k, c, dt) => { const n = Math.ceil(dt / .006), h = dt / n; for (let i = 0; i < n; i++) { v += (k * (meta - x) - c * v) * h; x += v * h; } return [x, v]; };   // pasos cortos: se mueve igual a 120 que a 20 cuadros
-  const AJAR = 11, ASP = 2;   // entreabierta en reposo, y proporción de las imágenes
-  const DENTRO = { web: { src: 'm/dentro-dia.webp', fx: .49, fy: .47, z: 1.35 }, nexa: { src: 'm/dentro-noche.webp', fx: .63, fy: .54, z: 2.1 } };
+  const AJAR = 11, ASP = 4;   // entreabierta en reposo, y proporción de las imágenes
+  const DENTRO = { web: { src: 'm/dentro-dia.webp', fx: .245, fy: .48, z: 1.35 }, nexa: { src: 'm/dentro-noche.webp', fx: .715, fy: .52, z: 2.1 } };
 
   // ── Piezas ──
   const juegos = [];
   function arma(b, clase) {
-    const tipo = b.matches('[data-pronto]') ? 'pronto' : /\/nexa\//.test(b.href) ? 'nexa' : 'web', chica = clase === 'tres' && tipo !== 'web', izq = tipo === 'nexa' && clase !== 'sala';
+    const tipo = b.matches('[data-pronto]') ? 'pronto' : /\/nexa\//.test(b.href) ? 'nexa' : 'web', chica = clase === 'tres' && tipo !== 'web', izq = tipo === 'nexa';
     const el = nuevo('span', `puerta juego p-${tipo}${chica ? ' chica' : ''}${izq ? ' izq' : ''}${tipo === 'pronto' ? ' cerrada' : ''}${chica && tipo === 'nexa' ? ' segunda' : ''}`); b.replaceWith(el); const capa = (t, c, p) => { const e = nuevo(t, c, p); e.setAttribute('aria-hidden', 'true'); return e; };
     $('i', b)?.remove(); let det = $('small', b); det?.remove(); const nombre = b.textContent.trim(), tx = nuevo('span', 'tx'), letra = nuevo('span', 'letra'); b.textContent = ''; if (chica) { const [a, ...r] = nombre.split(' '); nuevo('small', '', tx).textContent = a; tx.append(' ' + r.join(' ')); } else tx.textContent = nombre;
     const j = { el, b, tipo, s: izq ? -1 : 1, chica, sala: el.closest('.sala'), zona: null, x: 0, v: 0, dentro: DENTRO[tipo === 'nexa' ? 'nexa' : 'web'] };
     b.append(letra); letra.append(tx); if (!det && clase === 'tres') { det = capa('small'); det.textContent = 'Sin instalar nada'; } if (det) { det.className = 'det'; const fin = nuevo('span', 'fin'); letra.append(' ', fin); fin.append(det); j.pide = capa('span', 'pide', fin); } else { el.classList.add('sola'); j.pide = capa('span', 'pide', letra); }
-    j.marco = nuevo('span', 'marco', el); if (tipo !== 'pronto') { j.vano = capa('img', 'vano', j.marco); j.vano.alt = ''; j.vano.decoding = 'async'; j.vano.loading = 'lazy'; j.vano.src = j.dentro.src; } j.marco.append(b); j.piso = capa('span', 'luzpiso', el);
+    j.marco = nuevo('span', 'marco', el); if (tipo !== 'pronto') { j.vano = capa('img', 'vano', j.marco); j.vano.alt = ''; j.vano.decoding = 'async'; j.vano.loading = 'lazy'; j.vano.src = j.dentro.src; } if (j.vano) j.brasa = capa('span', 'brasa', j.marco); j.marco.append(b); j.piso = capa('span', 'luzpiso', el);
     capa('span', 'sombra', b); capa('span', 'canto', b); if (tipo !== 'pronto') { j.tira = capa('span', 'tirador', b); b.insertAdjacentHTML('beforeend', '<svg class="flecha" viewBox="0 0 34 20" aria-hidden="true"><path d="M1 10h31M24 2l8 8-8 8"/></svg>'); j.flecha = $('.flecha', b); }
     b.classList.add('bt'); b.draggable = false; j.letra = letra; j.tx = tx; el._j = j; juegos.push(j); oye(j); return j;
   }
@@ -25,7 +25,7 @@
   const DICE = { toca: ['Desliza, o toca otra vez', 'Toca otra vez'], suelta: ['Suelta para abrir', 'Suelta'] };
   function mide(j) {
     const W = j.el.clientWidth, H = j.el.clientHeight; if (!W) return; j.W = W; j.H = H; j.yo = H / 2; const t = j.pide.textContent; j.pide.textContent = DICE.toca[+j.chica]; const l = j.letra, libre = j.s > 0 ? W - l.offsetLeft - l.offsetWidth : l.offsetLeft; j.pide.textContent = t; j.ajar = j.tipo === 'pronto' ? 0 : AJAR;
-    j.largo = j.tipo === 'pronto' ? 30 : Math.round(lim(libre - j.ajar - 7, 42, W * .4)); j.L = j.largo * j.s; j.c = j.s > 0 ? j.ajar + 21 : W - j.ajar - 21; if (j.flecha) j.flecha.style.display = libre > 58 ? '' : 'none';
+    j.largo = j.tipo === 'pronto' ? 30 : Math.round(lim(libre - j.ajar - 7, 42, W * .4)); j.L = j.largo * j.s; j.c = j.s > 0 ? j.ajar + 21 : W - j.ajar - 21; if (j.flecha) j.flecha.style.display = libre > (j.chica ? 50 : 62) ? '' : 'none';
     if (j.vano) { const d = j.dentro; j.ih = H * d.z; j.iw = j.ih * ASP; const o = j.ajar + j.largo; j.ix = (j.s > 0 ? o / 2 : W - o / 2) - j.iw * d.fx; j.iy = H * .52 - j.ih * d.fy; j.vano.style.width = j.iw + 'px'; j.vano.style.height = j.ih + 'px'; } j.listo = true;
   }
   const corre = j => -j.s * 9 * (1 - lim(j.x * j.s / j.largo, 0, 1));   // la casa de atrás se mueve un poco menos que la puerta: da profundidad
@@ -35,11 +35,11 @@
   const jamba = nuevo('div', 'jamba', document.body), paso = nuevo('div', 'paso', document.body), foto = nuevo('img', '', paso); foto.alt = ''; for (const e of [jamba, paso]) e.setAttribute('aria-hidden', 'true'); const ent = { j: null, e: 0, a: 0, t0: 0, de: 0 }, EN = 1150, SALE = 720;
   function alista(j) { if (!j.vano || calma()) return; if (foto.getAttribute('src') !== j.dentro.src) { foto.src = j.dentro.src; foto.decode?.().catch(() => { /* se verá al cargar */ }); } }
   function entra(j) {
-    if (calma() || !j.vano) return; alista(j); const r = caja(j.el), W = innerWidth, H = innerHeight, d = j.dentro, a = ent; Object.assign(a, { j, a: 1, t0: ahora(), de: 0, e: 0, r, W, H, p0: j.ajar + j.x * j.s }); const base = Math.max(H * .48 / d.fy, H * .52 / (1 - d.fy), W / 2 / ASP / d.fx, W / 2 / ASP / (1 - d.fx)); a.h1 = base * 1.32; a.w1 = a.h1 * ASP; a.s0 = j.ih / a.h1; a.x0 = r.left + j.ix; a.y0 = r.top + j.iy; a.x1 = W / 2 - a.w1 * d.fx; a.y1 = H * .48 - a.h1 * d.fy; foto.style.width = a.w1 + 'px'; foto.style.height = a.h1 + 'px'; j.el.classList.add('abierta');
+    if (calma() || !j.vano) return; alista(j); const r = caja(j.el), W = innerWidth, H = innerHeight, d = j.dentro, a = ent; Object.assign(a, { j, a: 1, t0: ahora(), de: 0, e: 0, r, W, H, p0: j.ajar + j.x * j.s }); const base = Math.max(H * .48 / d.fy, H * .52 / (1 - d.fy), W / 2 / ASP / d.fx, W / 2 / ASP / (1 - d.fx)); a.h1 = base * 1.32; a.w1 = a.h1 * ASP; a.s0 = j.ih / a.h1; a.x0 = r.left + j.ix; a.y0 = r.top + j.iy; a.x1 = W / 2 - a.w1 * d.fx; a.y1 = H * .48 - a.h1 * d.fy; foto.style.width = a.w1 + 'px'; foto.style.height = a.h1 + 'px'; j.el.classList.add('abierta'); raiz.classList.add('entrando');
   }
   function pintaEntrada() {
-    const a = ent, j = a.j; if (!j) return false; const t = lim((ahora() - a.t0) / (a.a ? EN : SALE)); a.e = a.a ? t : a.de * (1 - t); if (!a.a && t >= 1) { j.el.classList.remove('abierta'); paso.style.visibility = jamba.style.visibility = 'hidden'; a.j = null; return false; }
-    const e = a.e, r = a.r, g = curva(lim((e - .06) / .94)), q = 1 - Math.pow(1 - lim(e / .34), 3), ab = mez(a.p0, j.W, q); a.ab = ab; const L = j.s > 0 ? r.left : r.right - ab, R = j.s > 0 ? r.left + ab : r.right, k = 30 * Math.sin(Math.PI * Math.min(1, g * 1.15 + .0001)) * (g < .87 ? 1 : 0), rd = 6 * (1 - g);
+    const a = ent, j = a.j; if (!j) return false; if (!a.a) raiz.classList.remove('entrando'); const t = lim((ahora() - a.t0) / (a.a ? EN : SALE)); a.e = a.a ? t : a.de * (1 - t); if (!a.a && t >= 1) { j.el.classList.remove('abierta'); paso.style.visibility = jamba.style.visibility = 'hidden'; a.j = null; return false; }
+    const e = a.e, r = a.r, g = curva(lim((e - .06) / .94)), q = suave(lim((e - .05) / .36)), ab = mez(a.p0, j.W, q); a.ab = ab; const L = j.s > 0 ? r.left : r.right - ab, R = j.s > 0 ? r.left + ab : r.right, k = 30 * Math.sin(Math.PI * Math.min(1, g * 1.15 + .0001)) * (g < .87 ? 1 : 0), rd = 6 * (1 - g);
     const c = [mez(r.top, 0, g), mez(a.W - R, 0, g), mez(a.H - r.bottom, 0, g), mez(L, 0, g)], corta = (e, m) => { e.style.clipPath = `inset(${c.map(x => (x - m).toFixed(1) + 'px').join(' ')} round ${(rd + m * .3).toFixed(1)}px)`; e.style.visibility = 'visible'; }; corta(paso, 0); corta(jamba, k);
     const z = a.s0 * Math.pow(1 / a.s0, g), f = (z - a.s0) / (1 - a.s0); foto.style.transform = `translate3d(${mez(a.x0, a.x1, f).toFixed(2)}px,${mez(a.y0, a.y1, f).toFixed(2)}px,0) scale(${z.toFixed(5)})`; return t < 1;
   }
@@ -95,7 +95,7 @@
   }
   function pinta(j, x) {
     const a = lim(x / j.largo, 0, 1); j.b.style.transform = `translate3d(${(j.s * (j.ajar + x)).toFixed(2)}px,0,0)`; if (!j.vano) return;
-    j.vano.style.transform = `translate3d(${(j.ix + (j.abierto ? 0 : corre(j))).toFixed(2)}px,${j.iy.toFixed(2)}px,0)`; j.piso.style.opacity = (.16 + .84 * a).toFixed(3); j.piso.style.transform = `translate3d(${(j.s * x * .5).toFixed(1)}px,0,0) scaleX(${(.55 + .6 * a).toFixed(3)})`; j.tira.style.setProperty('--lleno', suave(lim((a - .8) / .2)).toFixed(2)); if (!j.abierto) j.flecha.style.opacity = (1 - a * .75).toFixed(2); else j.flecha.style.opacity = '';
+    j.vano.style.transform = `translate3d(${(j.ix + (j.abierto ? 0 : corre(j))).toFixed(2)}px,${j.iy.toFixed(2)}px,0)`; j.brasa.style.opacity = j.abierto ? 0 : (.9 * (1 - suave(lim(x / 26)))).toFixed(3); j.piso.style.opacity = (.16 + .84 * a).toFixed(3); j.piso.style.transform = `translate3d(${(j.s * x * .5).toFixed(1)}px,0,0) scaleX(${(.55 + .6 * a).toFixed(3)})`; j.tira.style.setProperty('--lleno', suave(lim((a - .8) / .2)).toFixed(2)); if (!j.abierto) j.flecha.style.opacity = (1 - suave(lim(a * 2.6))).toFixed(2); else j.flecha.style.opacity = '';
   }
 
   // ── Un solo reloj: trabaja mientras algo se mueve y se apaga en reposo ──

@@ -25,21 +25,23 @@
 .fin{display:grid;justify-items:start}.fin>*{grid-area:1/1}.pide{opacity:0;transition:opacity .14s}
 .pidiendo .pide{opacity:1;transition:opacity .22s .12s}.pidiendo .det{opacity:0;transition:opacity .14s}
 .sola .letra>*{grid-area:1/1;align-self:center}.sola .tx{transition:opacity .22s .12s}.sola.pidiendo .tx{opacity:0;transition:opacity .14s}.sola .pide{font-size:1.125rem!important}
-.flecha{position:absolute;right:1.1rem;top:50%;width:2.1rem;height:1.2rem;translate:0 -50%;stroke-width:2;will-change:transform}
+.flecha{position:absolute;right:1.9rem;top:50%;width:2.1rem;height:1.2rem;translate:0 -50%;stroke-width:2;will-change:transform}
 /* La que se corre a la izquierda es la misma, en espejo */
-.izq .sombra{right:auto;left:100%;background:linear-gradient(to right,#0009,#0003 35%,transparent)}.izq .canto{left:auto;right:0;border-radius:0 .3rem .3rem 0}.izq .tirador{left:auto;right:1.05rem}.izq .letra{left:auto;right:2.4rem;justify-items:end;text-align:right}.izq .fin{justify-items:end}.izq .flecha{right:auto;left:1rem;scale:-1 1}
+.izq .sombra{right:auto;left:100%;background:linear-gradient(to right,#0009,#0003 35%,transparent)}.izq .canto{left:auto;right:0;border-radius:0 .3rem .3rem 0}.izq .tirador{left:auto;right:1.05rem}.izq .letra{left:auto;right:2.4rem;justify-items:end;text-align:right}.izq .fin{justify-items:end}.izq .flecha{right:auto;left:1.8rem;scale:-1 1}.chica .flecha{width:1.5rem;height:.9rem;stroke-width:2.4}
 /* Cerrada: todavía no hay nada detrás */
 .cerrada .bt,.dia .cerrada .bt,.cerrada .bt:hover{background:var(--hoja2);color:#FFFDF8}.cerrada .det{color:#FFC68A}.cerrada .letra{left:1rem}.cerrada .luzpiso,.cerrada .canto,.cerrada .sombra{display:none}
 .segunda{--hoja:var(--hoja2)}.segunda .bt{color:#FFFDF8!important}
 .puerta:has(.bt:focus-visible){outline:3px solid #FFC68A;outline-offset:4px;border-radius:.5rem}.dia .puerta:has(.bt:focus-visible){outline-color:#25120B}.puerta .bt:focus-visible{outline:none}
+/* La luz que se escapa por la rendija */
+.brasa{position:absolute;z-index:0;left:0;top:0;bottom:0;width:1.6rem;background:linear-gradient(90deg,#FFB45E,#FF9B45);will-change:opacity}.izq .brasa{left:auto;right:0}
 /* Entrada: la grande arriba; abajo, las otras dos */
-.sala .tres{display:grid;grid-template-columns:1.32fr 1fr;gap:.5rem;margin-top:1rem;width:100%}
-.tres .p-web{grid-column:1/-1}.tres .p-nexa{grid-row:2;grid-column:1}.tres .p-pronto{grid-row:2;grid-column:2}
-.tres .chica{--alto:5.1rem}.chica .tx{font-size:1.65rem;line-height:1.02}.chica .tx small{display:block;font:500 1rem/1.15 Outfit,sans-serif;letter-spacing:0;opacity:1}
+.sala .tres{display:grid;grid-template-columns:1fr 1.34fr;gap:.5rem;margin-top:1rem;width:100%}
+.tres .p-web{grid-column:1/-1}.tres .p-pronto{grid-row:2;grid-column:1}.tres .p-nexa{grid-row:2;grid-column:2}
+.tres .p-web .tx{font-size:2.6rem}.tres .chica{--alto:5rem}.chica .tx{font-size:1.65rem;line-height:1.02}.chica .tx small{display:block;font:400 1rem/1.15 Outfit,sans-serif;letter-spacing:0;opacity:1}.chica :is(.det,.pide){font-weight:400!important}
 .cajon{display:block;width:min(21rem,100%)}.cajon .puerta{--alto:4.6rem}.cajon .tx{font-size:1.72rem}
 .fila{align-items:center}.fila .cajon{flex:none}.texto .cajon{margin-top:1.2rem}
 @media(min-width:64rem){.puerta{--alto:6.4rem}.sala .tres{width:34rem;max-width:100%;gap:.65rem;margin-top:1.8rem}.tres .p-web .tx{font-size:2.9rem}.tres .p-web .letra{left:3.1rem}.tres .chica{--alto:5.9rem}.chica .tx{font-size:1.95rem}.bt .det,.pide,.chica .tx small{font-size:1.0625rem!important}.cajon{width:23rem}.cajon .puerta{--alto:5.2rem}.cajon .tx{font-size:2rem}.tirador{left:1.25rem}.izq .tirador{right:1.25rem}}
-@media(max-height:44rem) and (max-width:41.99rem){.puerta{--alto:4.9rem}.tres .chica{--alto:4.7rem}.bt .tx{font-size:2.1rem}.chica .tx{font-size:1.5rem}.sala .tres{margin-top:.7rem}}
+@media(max-height:44rem) and (max-width:41.99rem){.puerta{--alto:4.9rem}.tres .chica{--alto:4.7rem}.tres .p-web .tx{font-size:2.3rem}.chica .tx{font-size:1.5rem!important}.sala .tres{margin-top:.7rem}}
 /* Final */
 .puertas3{text-align:left}.puertas3 .cajon{width:100%}.puertas3 li{width:min(22rem,100%);margin:0 auto}
 @media(min-width:48rem){.puertas3 .tx{font-size:1.72rem}}
@@ -49,11 +51,12 @@
 .paso,.jamba{position:fixed;inset:0;z-index:60;overflow:hidden;visibility:hidden;pointer-events:none;will-change:clip-path}
 .jamba{z-index:59;background:linear-gradient(90deg,var(--hoja2),var(--hoja) 50%,var(--hoja2))}[data-b="3"] .jamba{background:linear-gradient(90deg,#8DB312,var(--hoja) 50%,#8DB312)}
 .paso{background:var(--hueco)}.paso img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;will-change:transform}
-.abierta .letra,.abierta .flecha,.abierta .tirador{opacity:0;transition:opacity .2s}
+.abierta .letra,.abierta .flecha,.abierta .tirador{opacity:0!important;transition:opacity .13s}
+.barra,.riel,.sigue,.sala.ve>*,.puertas3 p,.noche-txt>*,.puerta,.probador{transition:opacity .4s}.entrando :is(.barra,.riel,.sigue,.probador,.sala.ve>:not(.tres,.fila,.cajon),.puertas3 p,.noche-txt>:not(.puertas3),.puerta:not(.abierta)){opacity:0!important;transition:opacity .34s}
 
 /* Solo en el prototipo: cambiar de color */
 .probador{position:fixed;right:0;top:25%;z-index:22;width:2.75rem;padding:.95rem 0;border-radius:.9rem 0 0 .9rem;background:#0b090ad6;color:#F7F1E8;font-size:1rem;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:.7rem;box-shadow:inset 0 0 0 1px #f7f1e838;transition:width .3s,background-color .3s,opacity .4s}
-.probador span{writing-mode:vertical-rl;transform:rotate(180deg);transition:opacity .2s}.probador u{display:grid;gap:.4rem;text-decoration:none}.probador s{width:.85rem;height:.85rem;border-radius:.15rem;opacity:.5}.probador s.ve{opacity:1;box-shadow:0 0 0 2px #F7F1E8}
+.probador span{writing-mode:vertical-rl;transform:rotate(180deg);transition:opacity .2s}.probador u{display:grid;gap:.4rem;text-decoration:none}.probador s{width:.85rem;height:.85rem;border-radius:.15rem;opacity:.9}.probador s.ve{opacity:1;box-shadow:0 0 0 2px #F7F1E8}
 .probador s:nth-child(1){background:#2338F2}.probador s:nth-child(2){background:#6A22E8}.probador s:nth-child(3){background:#C6F12D}.probador::before{content:'';position:absolute;inset:0 0 0 -1.6rem}
 @media(max-width:63.99rem){.probador.lejos{width:1.35rem;background:#0b090a99}.probador.lejos span{display:none}}
 .cartel{position:fixed;left:50%;top:28%;z-index:30;translate:-50% 0;padding:1rem 1.8rem;border-radius:.5rem;background:#0b090ae6;color:#F7F1E8;text-align:center;font:400 2.4rem/1.05 Instrumento,Georgia,serif;pointer-events:none;opacity:0;transition:opacity .3s}.cartel.ve{opacity:1}
