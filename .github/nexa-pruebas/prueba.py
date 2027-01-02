@@ -214,6 +214,15 @@ def caso_contesta():
         v(bien, f"{k:02d} {como} a los {espera} s, {'guardado' if guardado else 'sin guardar'}: estado {e} en {demora:.1f} s con {toques} toques en {by}{f' y {android} en la tarjeta de Android, porque la hoja de Nexa no estaba' if android else ''} · hoja {f'vista a los {tarda:.1f} s' if vio else 'NO vista'} · proceso {'igual' if p0 == p1 else f'CAMBIÓ {p0} a {p1}'} · sobra {sobra} · sonando {[(a, c_) for a, _, c_ in r]}")
         if p0 != p1: [di("     razón:", x) for x in razones()[:3]]; manos(); time.sleep(5); lista_ya(40)
     di("RESULTADO de llamadas:", {a: f"{b[0]} de {b[1]}" for a, b in cuenta.items()}); v(lista_ya(40), "después de todas, Nexa oye")
+def caso_revive():
+    """Android cierra a Nexa (como cuando se cae una app de Google de la que depende) y entra una llamada: ¿sale su hoja y se puede rechazar?"""
+    pon(ARCH, ajustes(True, True)); di("abre:", abre()); manos(); contacto("Camila Duarte", "3005551001"); casa(); time.sleep(40); di("oyendo:", lista_ya(40))
+    def est(): return (re.search(r"mCallState=(\d)", sh("dumpsys telephony.registry | grep -m1 mCallState")) or [0, "?"])[1]
+    for k, ms in enumerate((15, 4, 8, 1, 15, 25, 2, 15)):
+        casa(); p0 = pid(); sh(f"kill -9 {p0}"); t = time.time(); oyo = lista_ya(40); di(f"  vuelve a oír a los {time.time() - t:.0f} s: {oyo}, proceso {p0} a {pid()}"); time.sleep(ms); n = "3005551001" if k % 2 else f"300555090{k}"
+        adb("emu", "gsm", "call", n); t = time.time(); vio = False
+        while time.time() - t < 14 and not vio: vio = negro(); time.sleep(.1)
+        d = time.time() - t; foto(f"r{k}-suena"); sh("input tap 786 2226") if vio else None; time.sleep(1.2); e = est(); adb("emu", "gsm", "cancel", n) if e != "0" else None; v(vio and e == "0", f"llamada {ms} s después de volver a oír: hoja {f'a los {d:.1f} s' if vio else 'NO'}, rechazada {e == '0'}"); time.sleep(6)
 def caso_acceso():
     """Encender y apagar la accesibilidad varias veces, con la app abierta y sin abrirla: ¿se cae al encenderla?"""
     pon(ARCH, ajustes(True, True)); adb("logcat", "-c")
@@ -348,7 +357,7 @@ def caso_basico():
     x = adb("logcat", "-d", t=60); [di("  ", l[19:240]) for l in x.split("\n") if re.search(r"dlopen failed|UnsatisfiedLink|16 ?KB|page size", l)][:12]
 
 try:
-    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "camara": caso_camara, "reabre": caso_reabre, "contesta": caso_contesta, "acceso": caso_acceso, "kb16": caso_kb16, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
+    arranca(); {"basico": caso_basico, "mic": caso_mic, "mic0": caso_mic, "pinta": caso_pinta, "camara": caso_camara, "reabre": caso_reabre, "contesta": caso_contesta, "acceso": caso_acceso, "kb16": caso_kb16, "revive": caso_revive, "llamada": caso_llamada, "sube": caso_sube}.get(CASO, lambda: caso_oido(CASO))()
 except SystemExit: raise
 except BaseException as e:
     import traceback; di("MAL  (prueba) se cortó:", traceback.format_exc()[-1500:])
