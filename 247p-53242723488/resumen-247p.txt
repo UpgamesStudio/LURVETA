@@ -1,0 +1,14 @@
+✓ g1 rutina de 420 letras «espera» contando
+✓ g2 rutina de 420 letras «no» leyendo
+✗ g3 rutina de 420 letras «» contando
+✗ g4 rutina de 1300 letras «» contando
+✓ g5 rutina de 1300 letras «cancela» leyendo
+✓ se probaron las 5
+✓ Nexa no se reinició sola
+g1 cuenta: rutina de 420 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+g2 cuenta: rutina de 420 letras «no» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+g3 cuenta: rutina de 420 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 0
+g4 cuenta: rutina de 1300 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 0
+g5 cuenta: rutina de 1300 letras «cancela» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+CIERRES de más: 0
+TRAMO 247p: 5 bien · 2 mal
