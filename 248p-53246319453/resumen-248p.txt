@@ -1,0 +1,10 @@
+✓ h1 «sí» contando
+✓ h2 «» contando
+✗ h3 «sí» contando
+✓ se probaron las 3
+✓ Nexa no se reinició sola
+h1 cuenta: «sí» contando · esperado 1 · tocó 1 · salió 1
+h2 cuenta: «» contando · esperado 0 · tocó 1 · salió 0
+h3 cuenta: «sí» contando · esperado 1 · tocó 1 · salió 0
+CIERRES de más: 0
+TRAMO 248p: 4 bien · 1 mal
