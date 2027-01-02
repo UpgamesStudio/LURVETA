@@ -103,10 +103,9 @@ const C = contador('Nexa para Android en el catálogo y en la portada (API simul
   C.seccion('La portada');
   {
     const { ctx, p } = await contexto(ABIERTA); await p.goto(`${web.url}/`, { waitUntil: 'domcontentloaded' }); await espera(1500);
-    const a = p.locator('#producto a[href="/nexa/"]'); C.prueba('la portada enlaza a Nexa con texto y no dice que ya se puede descargar', await a.count() === 1 && /Nexa para Android/.test(await a.innerText()) && !/descarg|instal/i.test(await a.evaluate(x => x.closest('li').innerText)));
-    await a.scrollIntoViewIfNeeded(); await espera(1200); await foto(p, 'portada-enlace');
-    await p.evaluate(() => { document.documentElement.dataset.modo = 'claro'; }); await espera(700);
-    C.prueba('el enlace se lee también en claro', await a.evaluate(x => getComputedStyle(x).color) === 'rgb(22, 20, 26)'); await foto(p, 'portada-enlace-claro'); await ctx.close();
+    const a = p.locator('.casa .sala.ve a[href="/nexa/"]'); C.prueba('la portada ofrece «Descargar Nexa» a la vista, para Android', await a.count() === 1 && /^Descargar Nexa\s+Para Android$/.test((await a.innerText()).trim()) && await a.evaluate(x => x.getBoundingClientRect().bottom <= innerHeight), await a.allInnerTexts());
+    await foto(p, 'portada-nexa'); const pie = p.locator('.pie a[href="/nexa/"]'); C.prueba('y la enlaza con texto en el pie', await pie.count() === 1 && /Nexa para Android/.test(await pie.innerText()));
+    await Promise.all([p.waitForURL('**/nexa/', { waitUntil: 'domcontentloaded', timeout: 8000 }).catch(() => {}), a.press('Enter')]); C.prueba('el botón abre la página de Nexa', new URL(p.url()).pathname === '/nexa/', p.url()); await ctx.close();
   }
   await b.close(); web.cerrar();
   process.exitCode = C.fin() ? 1 : 0;
