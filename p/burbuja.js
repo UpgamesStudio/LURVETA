@@ -8,13 +8,13 @@ window.Pelicula = () => {
   float arco(vec2 v,vec2 m,float s){v/=s;vec2 d=abs(v-vec2(0.,-.15))-vec2(.5,.62);float caja=length(max(d,0.))+min(max(d.x,d.y),0.);return 1.-smoothstep(-.34,.3,min(caja,length(v-vec2(0.,.5))-.5));}
   void main(){
     vec2 p0=vec2(gl_FragCoord.x,alto-gl_FragCoord.y)/k-c,p=p0,e=vec2(cos(eje),sin(eje));float pa=dot(p,e);p=e*pa/(1.+q)+(p-e*pa)*(1.+q);
-    vec2 u=p;float s=r*.92;for(int i=0;i<5;i++){vec2 w=u-g;u=p-D*exp(-dot(w,w)/(2.*s*s));}
+    vec2 u=p;float s=r*.74;for(int i=0;i<10;i++){vec2 w=u-g;u=p-D*exp(-dot(w,w)/(2.*s*s));}
     vec2 m=max(abs(u)-med+r,0.)*sign(u),n=m/r;float rho=length(n),aa=max(fwidth(rho),1e-4),cub=clamp(.5-(rho-1.)/aa,0.,1.),rh=min(rho,1.),pil=step(r*1.25,med.x);
     vec2 f=pil>.5?vec2(u.x/r*.45,n.y):n;
     float flujo=sin(f.x*3.7+t*.55+1.4*sin(f.y*4.3-t*.38+sem))+.6*sin(f.y*6.1+t*.31+f.x*2.6+sem*2.)+.35*sin(length(f-vec2(.3,-.2))*9.-t*.6);
     float gr=(330.+120.*f.y+34.*flujo)*(1.-.62*T),ct=sqrt(1.-rh*rh/1.77);
-    vec3 I=.5-.5*cos(6.28318*2.66*gr*ct/vec3(640.,545.,455.));float lum=dot(I,vec3(.3,.55,.15));I=mix(mix(vec3(lum),I,.5),tF*(.2+lum),.58);
-    vec3 B=mix(tA,tB,smoothstep(-.95,.95,f.y+.3*n.x));B*=1.-.3*pow(rh,5.);B+=tA*.42*exp(-pow(length(n-vec2(pil>.5?.55:.28,.58))/.36,2.));
+    vec3 I=.5-.5*cos(6.28318*2.66*gr*ct/vec3(640.,545.,455.));float lum=dot(I,vec3(.3,.55,.15));I=mix(mix(vec3(lum),I,.5),tF*(.2+lum),.7);
+    vec3 B=mix(tA,tB,smoothstep(-.95,.95,f.y+.3*n.x));B*=1.-.3*pow(rh,5.);B+=tA*.27*exp(-pow(length(n-vec2(pil>.5?.55:.28,.58))/.36,2.));
     float ab=cuerpo,af=(.03+.82*pow(1.-sqrt(1.-rh*rh*.995),1.45))*(1.-.35*T)*mix(1.,.8,dia);
     vec3 P=mix(I,I*vec3(.62,.44,.34)+vec3(.24,.1,.04),dia*.75);vec3 col=B*ab*(1.-af)+P*af+I*.035*ab;float al=ab+(1.-ab)*af;
     vec2 v=vec2(dot(n,normalize(vec2(1.,-1.)))*1.,rh-.78);float luz=arco(v,vec2(0.),.155)*step(0.,dot(n,vec2(-1.,-1.)))*(.62-1.3*clamp(.07-v.y,0.,.4));
