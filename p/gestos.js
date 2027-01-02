@@ -99,7 +99,7 @@
     op: j => j.uno ? j.ops[0] : j.ops.find(o => o.tipo === (j.x < 0 ? 'nexa' : 'web')),
     sube(j, d, ok) {
       if (this.fijo(j, d.o)) return; j.v = d.vx * 1000; const p = j.x / j.L, v = d.vx; if (j.ops[0].tipo === 'pronto' && j.uno) { j.meta = 0; if (ok && j.x > 9) { vibra(8); clic(j.ops[0]); } return luzEn(0, 0, 0); }
-      const va = ok && (Math.abs(p) > .6 && v * Math.sign(p) > -.25 || Math.abs(p) > .2 && v * Math.sign(p) > .55); if (va) this.va(j); else { j.meta = 0; j.arm = false; luzEn(0, 0, 0); camara(j, 0, 0, 0); }
+      const va = ok && (Math.abs(p) > .5 && v * Math.sign(p) > -.25 || Math.abs(p) > .2 && v * Math.sign(p) > .55); if (va) this.va(j); else { j.meta = 0; j.arm = false; luzEn(0, 0, 0); camara(j, 0, 0, 0); }
     },
     va(j) { j.ya = true; j.meta = Math.sign(j.x || 1) * j.L; if (calma()) { j.x = j.meta; this.pinta(j); this.fin(j); } },
     fin(j) { j.ya = false; j.x = j.meta; j.v = 0; j.arm = true; this.pinta(j); const r = caja(j.pista); abre(j, this.op(j), { t: r.top, d: r.right, b: r.bottom, i: r.left }); },
