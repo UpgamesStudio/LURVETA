@@ -1,0 +1,61 @@
+✓ v01 «baja el volumen hasta la mitad»
+✓ v02 «bájele el volumen hasta la mitad»
+✓ v03 «súbale el volumen hasta la mitad»
+✓ v04 «baje el volumen a la mitad»
+✓ v05 «baja el volumen hasta el 20»
+✓ v06 «bájele todo»
+✓ v07 «súbale todo»
+✓ v08 «póngale volumen cero»
+✓ v09 «deje el volumen en cero»
+✓ v10 «apague todo el sonido»
+✓ v11 «apague el sonido»
+✓ v12 «quíteme todo el ruido»
+✓ v13 «no le baje todo»
+✓ v14 «no le ponga volumen cero»
+✓ v15 «no apague el sonido»
+✓ y1 «no lo mande»
+✗ y2 «cancele»
+✓ y3 «no se lo mandes»
+✓ y4 «no lo mandes»
+✓ y5 «espere»
+✗ y6 «cancela el mensaje»
+✓ y7 «no lo mandes»
+✓ y8 «no lo mandes»
+✓ y9 «no le escribas a Pedro Ruiz»
+✗ z1 «no me digas groserías»
+✗ z2 «no me mandes notificaciones»
+✓ z3 «cancela»
+✓ se probaron las 30
+✓ Nexa no se reinició sola
+v01 cuenta: «baja el volumen hasta la mitad» esperado medio · volumen 5 a 8 · timbre 2 · 
+v02 cuenta: «bájele el volumen hasta la mitad» esperado medio · volumen 5 a 8 · timbre 2 · 
+v03 cuenta: «súbale el volumen hasta la mitad» esperado medio · volumen 5 a 8 · timbre 2 · 
+v04 cuenta: «baje el volumen a la mitad» esperado medio · volumen 5 a 8 · timbre 2 · 
+v05 cuenta: «baja el volumen hasta el 20» esperado vol20 · volumen 5 a 3 · timbre 2 · 
+v06 cuenta: «bájele todo» esperado vol0 · volumen 5 a 0 · timbre 2 · 
+v07 cuenta: «súbale todo» esperado volmax · volumen 5 a 15 · timbre 2 · 
+v08 cuenta: «póngale volumen cero» esperado vol0 · volumen 5 a 0 · timbre 2 · 
+v09 cuenta: «deje el volumen en cero» esperado vol0 · volumen 5 a 0 · timbre 2 · 
+v10 cuenta: «apague todo el sonido» esperado vol0 · volumen 5 a 0 · timbre 1 · 
+v11 cuenta: «apague el sonido» esperado vol0 · volumen 5 a 0 · timbre 1 · 
+v12 cuenta: «quíteme todo el ruido» esperado vol0 · volumen 5 a 0 · timbre 1 · 
+v13 cuenta: «no le baje todo» esperado igual · volumen 5 a 5 · timbre 1 · 
+v14 cuenta: «no le ponga volumen cero» esperado igual · volumen 5 a 5 · timbre 1 · 
+v15 cuenta: «no apague el sonido» esperado igual · volumen 5 a 5 · timbre 1 · 
+v16 cuenta: «baja el volumen hasta el veinte por ciento» esperado mirar · volumen 5 a 5 · timbre 1 · 
+v17 cuenta: «sube hasta arriba» esperado mirar · volumen 5 a 15 · timbre 1 · 
+v18 cuenta: «baja hasta abajo» esperado mirar · volumen 5 a 0 · timbre 1 · 
+y1 cuenta: «no lo mande» a los 3 s esperado verdad · verdad 1 · mintió 0 · 
+y2 cuenta: «cancele» a los 3 s esperado verdad · verdad 0 · mintió 0 · 
+y3 cuenta: «no se lo mandes» a los 3 s esperado verdad · verdad 1 · mintió 0 · 
+y4 cuenta: «no lo mandes» a los 45 s esperado verdad · verdad 1 · mintió 0 · 
+y5 cuenta: «espere» a los 3 s esperado verdad · verdad 1 · mintió 0 · 
+y6 cuenta: «cancela el mensaje» a los 3 s esperado verdad · verdad 0 · mintió 0 · 
+y7 cuenta: «no lo mandes» a los 3 s esperado verdad · verdad 1 · mintió 0 · 
+y8 cuenta: «no lo mandes» a los 3 s esperado verdad · verdad 1 · mintió 0 · 
+y9 cuenta: «no le escribas a Pedro Ruiz» a los 3 s esperado otra · verdad 0 · mintió 1 · 
+z1 cuenta: «no me digas groserías» a los 3 s esperado otra · verdad 1 · mintió 0 · 
+z2 cuenta: «no me mandes notificaciones» a los 3 s esperado otra · verdad 1 · mintió 0 · 
+z3 cuenta: «cancela» tras poner un temporizador esperado otra · verdad 0 · mintió 0 · 
+CIERRES de más: 0
+TRAMO 245p: 25 bien · 4 mal
