@@ -1,0 +1,211 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 04:10 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAA1rvZ07pNS+quAmMG+2kGi5ysa4dFCZ0fgDtdwsjh4KmKxXyPAY82E9OOo4SRUP4NGL805/bb6+RiPwhxqGHBzT+eP6UVVFSlKMTJonFZ+s1Aqjig7cFv3T8GK9XMTSHVfT8j7K92fAPgI6xix7XbMA+BVVyyWBdRERySKwJmVc512WnBSfdcYdxLy6mBHJNV+su+KItHwnTYzVWcyE4RJRJc25c2KLkbM1Bu17CKz2wbW6Du0wjTirBnI6W4safEW5JNQPKSQn7XDqcUNc/+19UcNA2RpzP+yeqReX+IHspAdaDkh0cF28ZKBt4wfS8MOF9Mh/rEwaEJ7YHWNDvCD50euh58SV/Ko4E3Vsmw/u/W+cfJ+dnGleFFlyR9K3KKLiclnZAw9u1IR7Hmy2Bwu9kHVRZ/yf46jNwneBzL5RPd3oUvYuS9+iafD/dCyFALEGkQrPIso4Na38ebjgtlgg7CTbOzvAgDPkHBPHuixN0nj3Q2TAAOiSKdsFCCh+Q0MoKC4shJGK/WwvhxTLu7pYHpsjLlaxtosvTzB/dPgQsQQCVF8KhIgYCP+KaA+lQ5JaYKd/kHnUDmfO7SOh8RDcX56tHikNrAS1INGTOzM88vZs0T53B1hEC1358xwIa9cdaAqLnaA9YjNA4zNntRq8yqhAjgXLQYaRIZf7EmD3eV0wlgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f2f30201000 as it is in the protected range from 0x7f2e90200000 to 0x7f2f30400000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 29075 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.googlequicksearchbox][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.apps.youtube.music][com.google.android.as][com.google.android.contacts][com.android.systemui][com.google.android.inputmethod.latin]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ h1 rutina a su hora (04:14), 120 letras «sí» contando
+  oye: sí
+--- h1 guardar
+--------- beginning of main
+  01-02 04:12:26.228 prueba: api=http://10.0.2.2:8787
+  01-02 04:12:26.230 prueba: voz → orden «todos los días a las 4 y 14 de la mañana escríbele a Nati que salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de»
+  01-02 04:12:27.085 paso: Todos los días, a las 4:14 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de». Te pregunto cada vez antes de escribir. ¿La guard
+  01-02 04:12:27.087 fin ok=true codigo= pasos=1
+  01-02 04:12:27.087 hilo: vuelta 1 en 460 ms
+  01-02 04:12:27.088 panel: pedido aceptado
+  01-02 04:12:27.115 panel: página «una nueva»
+  01-02 04:12:27.316 panel: dice «Todos los días, a las 4:14 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de». Te pregunto cada vez antes de escribir. ¿L
+  01-02 04:12:33.667 panel: escuchando
+  01-02 04:12:33.668 panel: tono de escucha
+  01-02 04:12:33.862 prueba: api=http://10.0.2.2:8787
+  01-02 04:12:33.862 prueba: dicho
+  01-02 04:12:33.924 panel: tono de fin
+  01-02 04:12:33.988 panel: pedido aceptado
+  01-02 04:12:33.989 automáticas: guardada (hora), van 1
+  01-02 04:12:33.991 paso: Listo, la guardé. 
+  01-02 04:12:33.991 fin ok=true codigo= pasos=1
+  01-02 04:12:33.992 hilo: vuelta 2 en 64 ms
+  01-02 04:12:34.659 panel: dice «Listo, la guardé.»
+h1 guardada: 1 · quedan automáticas=1
+  oye: sí
+  oye: sí
+--- h1 a su momento
+--------- beginning of main
+  01-02 04:14:00.069 automáticas: toca (hora, 1 cosas, pregunto antes de enviar)
+  01-02 04:14:00.084 panel: hoja «» bajo «Son las 4:14 de la madrugada»
+  01-02 04:14:00.109 panel: dice «Son las 4:14 de la madrugada. ¿Le escribo a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de»?»
+  01-02 04:14:06.867 panel: escuchando
+  01-02 04:14:06.873 panel: tono de escucha
+  01-02 04:14:08.005 prueba: api=http://10.0.2.2:8787
+  01-02 04:14:08.006 prueba: dicho
+  01-02 04:14:08.826 panel: tono de fin
+  01-02 04:14:09.026 panel: pedido aceptado
+  01-02 04:14:09.614 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 04:14:09.868 panel: hoja «antes de enviar»
+  01-02 04:14:10.013 panel: dice «A Nati, por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 04:14:16.582 panel: escuchando (una respuesta)
+  01-02 04:14:19.810 mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  01-02 04:14:24.564 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de»
+  01-02 04:14:25.922 mensajes: enviado y comprobado (1 de 1)
+  01-02 04:14:25.951 mensajes: vuelvo al inicio
+  01-02 04:14:25.956 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de»
+  01-02 04:14:25.961 fin ok=true codigo= pasos=1
+  01-02 04:14:25.961 hilo: vuelta 3 en 17064 ms
+  01-02 04:14:26.301 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de»»
+  01-02 04:14:32.861 panel: pregunta si necesita algo más
+  01-02 04:14:32.871 panel: dice «¿Necesitas algo más?»
+h1 cuenta: «sí» contando · esperado 1 · tocó 1 · salió 1
+@@ fin h1
+@@ h2 rutina a su hora (04:17), 420 letras «» contando
+  oye: sí
+  oye: sí
+h2 partida: sí
+--- h2 guardar
+--------- beginning of main
+  01-02 04:14:39.394 prueba: api=http://10.0.2.2:8787
+  01-02 04:14:39.396 prueba: voz → orden «todos los días a las 4 y 17 de la mañana escríbele a Nati que salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esq
+  01-02 04:14:42.985 panel: pedido aceptado
+  01-02 04:14:42.988 paso: Todos los días, a las 4:17 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de 
+  01-02 04:14:42.989 fin ok=true codigo= pasos=1
+  01-02 04:14:42.989 hilo: vuelta 4 en 1890 ms
+  01-02 04:14:43.003 panel: página «una nueva»
+  01-02 04:14:43.142 panel: dice «Todos los días, a las 4:17 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esqu
+  01-02 04:14:49.492 panel: escuchando
+  01-02 04:14:49.493 panel: tono de escucha
+  01-02 04:14:49.788 prueba: api=http://10.0.2.2:8787
+  01-02 04:14:49.788 prueba: dicho
+  01-02 04:14:49.842 panel: tono de fin
+  01-02 04:14:49.951 panel: dice «ya sabe para dónde vamos y deja la luz del patio prendida y la abuela lleva las». Te pregunto cada vez antes de escribir. ¿La guardo?»
+  01-02 04:14:56.302 panel: escuchando
+  01-02 04:14:56.303 panel: tono de escucha
+  01-02 04:14:56.457 prueba: api=http://10.0.2.2:8787
+  01-02 04:14:56.457 prueba: dicho
+  01-02 04:14:56.511 panel: tono de fin
+  01-02 04:14:56.567 panel: pedido aceptado
+  01-02 04:14:56.571 automáticas: guardada (hora), van 1
+  01-02 04:14:56.572 paso: Listo, la guardé. 
+  01-02 04:14:56.573 fin ok=true codigo= pasos=1
+  01-02 04:14:56.574 hilo: vuelta 5 en 59 ms
+  01-02 04:14:56.773 panel: dice «Listo, la guardé.»
+h2 guardada: 1 · quedan automáticas=1
+  oye: sí
+  oye: sí
+--- h2 a su momento
+--------- beginning of main
+  01-02 04:17:00.013 automáticas: toca (hora, 1 cosas, pregunto antes de enviar)
+  01-02 04:17:00.025 panel: hoja «» bajo «Son las 4:17 de la madrugada»
+  01-02 04:17:00.033 panel: dice «Son las 4:17 de la madrugada. ¿Le escribo a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería
+  01-02 04:17:06.725 panel: escuchando
+  01-02 04:17:06.730 panel: tono de escucha
+h2 cuenta: «» contando · esperado 0 · tocó 1 · salió 0
+@@ fin h2
+@@ h3 rutina a su hora (04:20), 420 letras «sí» contando
+  oye: sí
+  oye: sí
+h3 partida: sí
+--- h3 guardar
+--------- beginning of main
+  01-02 04:17:37.421 prueba: api=http://10.0.2.2:8787
+  01-02 04:17:37.422 prueba: voz → orden «todos los días a las 4 y 20 de la mañana escríbele a Nati que salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esq
+  01-02 04:17:39.783 panel: pedido aceptado
+  01-02 04:17:39.785 paso: Todos los días, a las 4:20 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de 
+  01-02 04:17:39.786 fin ok=true codigo= pasos=1
+  01-02 04:17:39.786 hilo: vuelta 6 en 1337 ms
+  01-02 04:17:39.855 panel: página «una nueva»
+  01-02 04:17:40.055 panel: dice «Todos los días, a las 4:20 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esqu
+  01-02 04:17:46.405 panel: escuchando
+  01-02 04:17:46.407 panel: tono de escucha
+  01-02 04:17:46.725 prueba: api=http://10.0.2.2:8787
+  01-02 04:17:46.726 prueba: dicho
+  01-02 04:17:46.777 panel: tono de fin
+  01-02 04:17:46.861 panel: dice «ya sabe para dónde vamos y deja la luz del patio prendida y la abuela lleva las». Te pregunto cada vez antes de escribir. ¿La guardo?»
+  01-02 04:17:53.213 panel: escuchando
+  01-02 04:17:53.215 panel: tono de escucha
+  01-02 04:17:53.395 prueba: api=http://10.0.2.2:8787
+  01-02 04:17:53.395 prueba: dicho
+  01-02 04:17:53.446 panel: tono de fin
+  01-02 04:17:53.494 panel: pedido aceptado
+  01-02 04:17:53.497 automáticas: guardada (hora), van 1
+  01-02 04:17:53.499 paso: Listo, la guardé. 
+  01-02 04:17:53.499 fin ok=true codigo= pasos=1
+  01-02 04:17:53.499 hilo: vuelta 7 en 50 ms
+  01-02 04:17:53.628 panel: dice «Listo, la guardé.»
+h3 guardada: 1 · quedan automáticas=1
+  oye: sí
+  oye: sí
+--- h3 a su momento
+--------- beginning of main
+  01-02 04:20:00.017 automáticas: toca (hora, 1 cosas, pregunto antes de enviar)
+  01-02 04:20:00.027 panel: hoja «» bajo «Son las 4:20 de la madrugada»
+  01-02 04:20:00.033 panel: dice «Son las 4:20 de la madrugada. ¿Le escribo a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería
+  01-02 04:20:07.066 panel: escuchando
+  01-02 04:20:07.068 panel: tono de escucha
+  01-02 04:20:07.628 prueba: api=http://10.0.2.2:8787
+  01-02 04:20:07.634 prueba: dicho
+  01-02 04:20:08.054 panel: tono de fin
+  01-02 04:20:08.073 panel: dice «vamos y deja la luz del patio prendida y la abuela lleva las»?»
+  01-02 04:20:14.646 panel: escuchando
+  01-02 04:20:14.648 panel: tono de escucha
+h3 cuenta: «sí» contando · esperado 1 · tocó 1 · salió 0
+@@ fin h3
+--- FIN DEL 248 ---
+CIERRES de más: 0
