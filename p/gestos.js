@@ -38,7 +38,7 @@
     const s = 1 - Math.exp(-dt * 13); luz.f += (luz.meta - luz.f) * s; if (Math.abs(luz.meta - luz.f) < .004) luz.f = luz.meta; cam.k += (cam.meta - cam.k) * (1 - Math.exp(-dt * 9)); if (Math.abs(cam.meta - cam.k) < .002) cam.k = cam.meta;
     for (const b of brillos) { b.style.visibility = luz.f ? 'visible' : 'hidden'; if (!luz.f) continue; b.style.transform = `translate3d(${luz.x.toFixed(1)}px,${luz.y.toFixed(1)}px,0)`; const F = luz.f * (1 - lim(cam.e * 1.6)); b.children[0].style.opacity = F * (1 - luz.n); b.children[1].style.opacity = F * luz.n; }
     let anda = luz.f !== luz.meta || cam.k !== cam.meta; if (cam.j) { const t = lim((ahora() - cam.t0) / (cam.a ? EN : SALE)); cam.e = mez(cam.de, cam.a, curva(t)); if (t < 1) anda = true; }
-    const e = cam.e, j = cam.j; if (j && !j.casa) { cam.el.style.scale = e ? 1 + e * .7 : ''; cam.el.style.translate = e ? `${cam.dx * e * .7}px ${cam.dy2 * e * .7}px` : ''; }
+    const e = cam.e, j = cam.j; if (j && !j.casa) { const q = cam.el.matches('.agua') ? 1 : .7; cam.el.style.scale = e ? 1 + e * (q === 1 ? .5 : .7) : ''; cam.el.style.translate = e ? `${cam.dx * e * q}px ${cam.dy2 * e * q}px` : ''; }
     const en = j && j.casa ? e : 0, W = casa.clientWidth, H = casa.clientHeight, [fx, fy] = pc.matches ? [.71, .55] : j && (j.uno || cam.nexa) ? [.5, .33] : [.435, .27], k = (1 + .045 * cam.k) * (1 + (pc.matches ? 1.05 : 1.35) * en), X = mez(cam.x, W * fx, lim(en * 3)), Y = mez(cam.y, H * fy, lim(en * 3));
     for (const q of [ventana, ambiente]) { if (k === 1) { q.style.scale = q.style.translate = ''; continue; } const oy = q === ventana ? 0 : q.offsetHeight / 2; q.style.scale = k.toFixed(5); q.style.translate = `${((1 - k) * (X - q.offsetLeft - q.offsetWidth / 2) + (W / 2 - W * fx) * en).toFixed(2)}px ${((1 - k) * (Y - q.offsetTop - oy) + (H * .46 - H * fy) * en).toFixed(2)}px`; }
     velo.style.opacity = en ? 1 - .9 * en : ''; cuadroN.style.opacity = cam.nexa ? suave(lim(e * 2.6)) : 0; sombra.style.opacity = cam.nexa ? suave(lim(e * 2.6)) : 0;
@@ -130,7 +130,7 @@
   function cristal(j) {
     const x = j.c + j.x, a = Math.abs(j.a), nx = j.uno ? (j.ops[0].tipo === 'nexa' ? 1 : 0) : lim(-j.a * 1.6), u = j.pulso ? (ahora() - j.pulso) / 1500 : 2, rayo = u < 1 ? Math.sin(Math.PI * u) : 0, pr = j.uno && j.ops[0].tipo === 'pronto', f = pr ? .25 : mez(.62, 1, a) + rayo * .25;
     const tr = `translate3d(${x.toFixed(2)}px,0,0)`; j.foco[0].style.transform = j.foco[1].style.transform = `${tr} scale(${(1 + .5 * a + rayo * .25).toFixed(3)},${(1 + .22 * a).toFixed(3)})`; j.foco[0].style.opacity = f * (1 - nx); j.foco[1].style.opacity = f * nx; j.filo.style.transform = `${tr} scaleX(${(1 + 1.3 * a + rayo * .8).toFixed(3)})`; j.gota.style.transform = `${tr} scale(${(1 - .25 * suave(lim((a - .6) / .4))).toFixed(3)})`;
-    const R = (62 + 150 * a + rayo * 50).toFixed(1); for (const o of j.ops) if (o.tipo !== 'pronto') { o.lit.style.setProperty('--lx', (x - o.x0).toFixed(1) + 'px'); o.lit.style.setProperty('--lr', R + 'px'); } j.fle.style.opacity = ((1 - lim(a * 7)) * .8).toFixed(3); j.fle.style.transform = tr; return u < 1;
+    const R = (62 + 150 * a + rayo * 50).toFixed(1); for (const o of j.ops) if (o.tipo !== 'pronto') { o.lit.style.setProperty('--lx', (x - o.x0).toFixed(1) + 'px'); o.lit.style.setProperty('--lr', R + 'px'); } j.fle.style.opacity = ((1 - lim(a * 7)) * .8).toFixed(3); if (!j.uno) j.fle.style.transform = tr; return u < 1;
   }
 
   // ── Un solo reloj: trabaja mientras algo se mueve y se apaga en reposo ──
