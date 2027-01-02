@@ -25,7 +25,7 @@
   }
   /** Debajo del campo: nada, el teclado o el panel del «+». Comparten sitio, así pasar de uno a otro no mueve el campo */
   function piso(cual) {
-    if (S.piso === cual) return; const antes = S.piso; S.piso = cual; const K = $('#piso').offsetHeight; mas.inert = cual !== 'mas'; tec.inert = cual !== 'tec'; $('#b-mas').setAttribute('aria-expanded', cual === 'mas'); $('#b-mas').setAttribute('aria-label', cual === 'mas' ? 'Cerrar' : 'Agregar foto o archivo'); caja.classList.toggle('viva', cual === 'tec');
+    if (S.piso === cual) return; const antes = S.piso; S.piso = cual; app.classList.toggle('abierto', !!cual); const K = $('#piso').offsetHeight; mas.inert = cual !== 'mas'; tec.inert = cual !== 'tec'; $('#b-mas').setAttribute('aria-expanded', cual === 'mas'); $('#b-mas').setAttribute('aria-label', cual === 'mas' ? 'Cerrar' : 'Agregar foto o archivo'); caja.classList.toggle('viva', cual === 'tec');
     if (cual === 'tec') frases(); if (cual === 'mas' && !$('#recientes').children.length) recientes();
     const sube = cual === 'tec', y0 = antes ? (antes === 'tec' ? 0 : K) : (sube ? 0 : K), y1 = cual ? (sube ? 0 : K) : (antes === 'tec' ? 0 : K); tec.style.transform = `translateY(${y1}px)`; if (y0 !== y1) mueve(tec, { transform: `translateY(${y0}px)` }, { transform: `translateY(${y1}px)` }, 280);
     if (!!antes !== !!cual) acomoda(() => { S.alza = cual ? K : 0; }, { ms: 300 });
@@ -34,7 +34,7 @@
   let tAviso; const aviso = t => { const n = $('#aviso'); n.textContent = t; n.classList.add('ve'); clearTimeout(tAviso); tAviso = setTimeout(() => n.classList.remove('ve'), 2400); };
   // La voz del propio celular, solo si se habló con ella o si se pidió
   const limpio = t => t.replace(/\*\*/g, ''); let hablando = null;
-  function dice(t, fin) { calla(); const s = window.speechSynthesis; if (!s) return fin?.(false); const u = new SpeechSynthesisUtterance(limpio(t)); u.lang = 'es-CO'; const v = s.getVoices().filter(x => x.lang.startsWith('es')); u.voice = v.find(x => /CO|US|MX/.test(x.lang)) || v[0] || null; u.onend = () => { if (hablando === u) { hablando = null; fin?.(true); } }; hablando = u; try { s.speak(u); } catch { fin?.(false); } }
+  function dice(t, fin) { calla(); const s = window.speechSynthesis; if (!s) return fin?.(false); const u = new SpeechSynthesisUtterance(limpio(t)); u.lang = 'es-CO'; const v = s.getVoices().filter(x => x.lang.startsWith('es')); u.voice = v.find(x => /CO|US|MX/.test(x.lang)) || v[0] || null; u.onend = () => { if (hablando === u) { hablando = null; fin?.(true); } }; hablando = u; try { s.speak(u); } catch { fin?.(false); } setTimeout(() => { if (hablando === u && !s.speaking) { hablando = null; fin?.(false); } }, 1500); }
   function calla() { hablando = null; try { window.speechSynthesis?.cancel(); } catch { /* sin voz */ } todos('.callar').forEach(n => n.remove()); }
 
   // ── Piezas del hilo ──
@@ -64,7 +64,9 @@
   S.sigue = true; charla.addEventListener('scroll', () => { S.sigue = abajoDelTodo(); const ver = !S.sigue && !!hilo.querySelector('.nx'); if (bajar.hidden === ver) bajar.hidden = !ver; }, { passive: true });
   bajar.onclick = () => charla.scrollTo({ top: charla.scrollHeight, behavior: A.quieto() ? 'auto' : 'smooth' });
 
-  const obra = (T, estados) => { const t = h('span', {}, estados[0]), p = h('i', { class: 'puntos' }), n = h('div', { class: 'obra', role: 'progressbar', 'aria-label': 'Avance' }, t, p); T.bloque(n); return { n, async corre(ms) { for (let i = 0; i < estados.length; i++) { t.textContent = estados[i]; if (i) di(estados[i]); p.style.setProperty('--l', (i + 1) / estados.length); await pausa(ms); } } }; };
+  // Un resultado grande pide espacio: el teclado baja solo
+  const baja = () => { if (S.piso && !texto.value) { texto.blur(); piso(''); } };
+  const obra = (T, estados) => { const t = h('span', {}, estados[0]), p = h('i', { class: 'puntos' }), n = h('div', { class: 'obra', role: 'progressbar', 'aria-label': 'Avance' }, t, p); T.bloque(n); baja(); return { n, async corre(ms) { for (let i = 0; i < estados.length; i++) { t.textContent = estados[i]; if (i) di(estados[i]); p.style.setProperty('--l', (i + 1) / estados.length); await pausa(ms); } } }; };
   const cambia = (viejo, nuevo) => { acomoda(() => viejo.replaceWith(nuevo), { ms: 340 }); nuevo.classList.add('bloque'); mueve(nuevo, { opacity: 0, transform: 'scale(.97)' }, { opacity: 1, transform: 'none' }, 320); return nuevo; };
   const guarda = q => { vibra(12); aviso(`${q} en Descargas`); di(`${q} en Descargas`); }, comparte = () => aviso('Aquí sale el menú de compartir de tu celular');
 
@@ -75,7 +77,7 @@
       acomoda(() => n.append(h('div', { class: 'acc' }, accion('guarda', 'Guardar', () => guarda('Imagen guardada'), true), accion('lapiz', 'Corregir', () => refiere(fuente, alt)), accion('comparte', 'Compartir', comparte)))); };
     return { n, caja: caja2, pon() { caja2.append(final); listo(); }, listo, final };
   }
-  async function pintaImagen(T, fuente, alt, antes, ms) { const L = lamina(fuente, alt, antes), a = A.espera(360); L.caja.append(a.nodo); T.bloque(L.n); await pausa(ms); T.va('Terminando los detalles'); await a.llega(fuente); L.caja.append(L.final); mueve(L.final, { opacity: 0 }, { opacity: 1 }, 260); vibra(10); await pausa(120); L.listo(); }
+  async function pintaImagen(T, fuente, alt, antes, ms) { const L = lamina(fuente, alt, antes), a = A.espera(360); L.caja.append(a.nodo); T.bloque(L.n); baja(); await pausa(ms); T.va('Terminando los detalles'); await a.llega(fuente); L.caja.append(L.final); mueve(L.final, { opacity: 0 }, { opacity: 1 }, 260); vibra(10); await pausa(120); L.listo(); }
 
   // ── Lo que Nexa contesta en el ejemplo ──
   let ultimaImagen = null, luna = .05, luz = '#FFF3D0', luces = [];
@@ -118,7 +120,7 @@
     if (S.ocupada || (!t && !S.adj.length)) return; const adj = S.adj, ref = S.ref; S.ocupada = true; S.porVoz = porVoz; S.turno++; calla(); vibra(8);
     const v = $('#vacio'); if (v) { aro?.para(); const f = v.getBoundingClientRect(), c = app.getBoundingClientRect(); v.style.cssText = `position:absolute;left:${f.left - c.left}px;width:${f.width}px;top:${f.top - c.top}px;pointer-events:none`; app.insertBefore(v, muelle); v.inert = true; mueve(v, { opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-2.5rem)' }, 260, { fill: 'forwards' }).onfinish = () => v.remove(); charla.scrollTop = 0; }
     acomoda(() => { texto.value = ''; texto.style.height = ''; S.adj = []; S.ref = null; adjuntos.replaceChildren(); propuesta = ''; estadoBoton(); }, { sigue: true });
-    turnoTuyo(t, ref ? [{ tipo: 'foto', lienzo: ref.lienzo, nombre: ref.zona ? 'Imagen con la parte señalada' : 'Imagen que se corrige' }] : adj); if (S.piso === 'mas') piso(''); await pausa(260);
+    turnoTuyo(t, ref ? [{ tipo: 'foto', lienzo: ref.lienzo, nombre: ref.zona ? 'Imagen con la parte señalada' : 'Imagen que se corrige' }] : adj); if (S.piso === 'mas') piso(''); if (S.piso === 'tec') frases(); await pausa(260);
     try { await responde(t, adj, ref); } finally { S.ocupada = false; if (S.piso === 'tec') frases(); }
   }
   const lleno = () => !!texto.value.trim() || (S.adj.length > 0 && !S.ref);
@@ -160,7 +162,7 @@
   function recientes() { $('#recientes').replaceChildren(...minis((i, n) => agrega(fotoDe(i), n))); $('#riel-mas').replaceChildren(...MANOS.map(([t, x]) => h('button', { onclick: () => { texto.focus({ preventScroll: true }); piso('tec'); escribeEn(x, true); } }, t))); }
   /** Lo que se agrega viaja desde donde se tocó hasta el campo */
   function agrega(a, desde) {
-    const de = desde?.getBoundingClientRect(); S.ref = null; const quita = h('button', { 'aria-label': 'Quitar ' + a.nombre, onclick: () => { acomoda(() => { S.adj = S.adj.filter(x => x !== a); n.remove(); estadoBoton(); }); if (S.piso === 'tec') frases(); } }, svg(IC.x));
+    const de = desde?.getBoundingClientRect?.(); S.ref = null; const quita = h('button', { 'aria-label': 'Quitar ' + a.nombre, onclick: () => { acomoda(() => { S.adj = S.adj.filter(x => x !== a); n.remove(); estadoBoton(); }); if (S.piso === 'tec') frases(); } }, svg(IC.x));
     const n = a.tipo === 'foto' ? h('div', { class: 'adj sola' }, a.img || A.copia(a.lienzo, 200), quita) : h('div', { class: 'adj' }, hojita(a.ext), h('span', {}, a.nombre), quita); acomoda(() => { if (!S.adj.length) adjuntos.replaceChildren(); S.adj.push(a); adjuntos.append(n); estadoBoton(); }); adjuntos.scrollLeft = 1e4; di(a.nombre + ', agregado');
     if (de && !A.quieto()) { const r = n.getBoundingClientRect(), vuela = a.tipo === 'foto' ? A.copia(a.lienzo || n.firstChild, 240) : null; if (vuela) { const c = app.getBoundingClientRect(); vuela.style.cssText = `position:absolute;z-index:9;left:0;top:0;width:${de.width}px;height:${de.height}px;object-fit:cover;border-radius:12px;transform-origin:0 0;pointer-events:none`; app.append(vuela); n.style.opacity = 0; mueve(vuela, { transform: `translate(${de.left - c.left}px,${de.top - c.top}px)` }, { transform: `translate(${r.left - c.left}px,${r.top - c.top}px) scale(${56 / de.width},${r.height / de.height})` }, 380).onfinish = () => { vuela.remove(); n.style.opacity = ''; }; } else entra(n); } else entra(n);
     setTimeout(() => { if (S.piso === 'tec') return frases(); texto.focus({ preventScroll: true }); piso('tec'); }, 420);

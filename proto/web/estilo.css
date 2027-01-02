@@ -22,7 +22,8 @@ h1,h2,h3{font-weight:500}
 .cab h1{font-size:1.125rem;margin-right:auto;padding-left:.45rem;color:var(--cr)}.cab button{width:3rem;height:3rem;display:grid;place-items:center}
 .marca{width:1.85rem;height:1.85rem;overflow:visible}.marca path{stroke:var(--cr);stroke-width:4.4;stroke-linecap:butt}.marca circle{fill:var(--am);stroke:none}
 
-/* El hilo */
+/* El hilo. La funda recorta: así un movimiento nunca cambia hasta dónde llega la lista */
+#funda{overflow:clip}
 #charla{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding-top:4.6rem;scrollbar-width:none;outline:none}#charla::-webkit-scrollbar{display:none}
 #hilo{display:flex;flex-direction:column;gap:1.35rem;padding-inline:1.1rem;padding-bottom:11rem;will-change:transform}
 .tu{align-self:flex-end;max-width:85%;display:grid;gap:.4rem;justify-items:end;transform-origin:100% 100%}
@@ -58,6 +59,7 @@ h1,h2,h3{font-weight:500}
 #vacio{display:grid;justify-items:center;text-align:center;min-height:calc(100dvh - 15.5rem);align-content:center;gap:.4rem;grid-template-columns:minmax(0,1fr)}
 #vacio canvas{width:min(11.5rem,38vw,24dvh);aspect-ratio:1}
 #vacio h2{font:400 calc(2.7rem*var(--z))/1 Instrumento,Georgia,serif;letter-spacing:-.022em;color:var(--cr);text-wrap:balance}#vacio em{color:var(--am)}
+#vacio>:not(ul){transition:opacity .2s}.abierto #vacio>:not(ul){opacity:0}
 #vacio p{color:var(--gris);max-width:19rem;text-wrap:balance}
 #pruebas{list-style:none;padding:0;width:100%;margin-top:.6rem;text-align:left}#pruebas button{display:flex;align-items:center;gap:.9rem;width:100%;min-height:3.2rem;text-align:left;border-top:1px solid #f7f1e81c;color:var(--cr)}#pruebas li:last-child button{border-bottom:1px solid #f7f1e81c}#pruebas svg{color:var(--am);width:1.4rem;height:1.4rem}#pruebas button:active{background:#f7f1e80d}
 @media(max-height:42rem){#vacio canvas{display:none}}
