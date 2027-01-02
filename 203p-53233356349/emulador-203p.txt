@@ -1,0 +1,428 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 02:23 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAANmu2YKXDhpoVObbpFDXuvH0TWriUyb4PR+8Nq4mydqk4FW7MWCQ4c/U3YRGrHZe/9LvsSokDGEQn/OsI0anfFmJK4Qs35DWLrHF7a5YyZkUbZda6G2hR1yu/ngTN+9V4/QzXwE59Foi08QNOGhUg0J06Fy53H8eEZq2WVrMmkdAfz4bnfK9ylOuuA+RS++RbQz2LOLIDYjaxQD9FDt4KQpdpmOuB7uXWmjUgA56YRyjjwtsv9Y3DZ2TS9xH4ZIabYnXJCeZzKuNndiI1SPPXbgN3JDi5D9PqqYlGrQmNUsDYXlfMI0SS/ljTg7Nbrn6ljyZ1tg1n18u5qlKwujySPqH3Knhb8x7RTBvU5nTnUOvZWYGduqJPLjHQ3P3U+55JGE+gZhs2cQe/OxYjnlivHuGV7R8k9SgYJfhBp3WITZfNN2FkAoDn7WTdRuBKFKwFxeV90O46Xstn9/O1DJzLNup5KqGz31SqZU/QtqcXpTU74gUf9I6sZXTzMAxicZDzspkpJDs6vxll+LQ319iwD0xICGKNUaU0j5oB0Ig4DHdpRTUXSLUoBqumzzwsDxsCHN74U7mI1OFIvXOpTjM8PtRbOwbX69UjSYduPngsQ7ZWxXN/Mdnu5nSiOH/SVwjjem7+gJHWHmqStwiJqo20idrxOQY+jEEwtafD+eABs1rKSx22QEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f325cc01000 as it is in the protected range from 0x7f31bcc00000 to 0x7f325ce00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33058 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.apps.wellbeing][com.google.android.inputmethod.latin][com.android.systemui][com.lurveta.nexa.app][com.google.android.googlequicksearchbox][com.google.android.contacts][com.google.android.youtube][com.google.android.as][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== FRENAR UN ENVÍO ===
+@@ f1 «escríbele a Nati que llego tarde» «pare» a los 1 s, después «qué hora es»
+f1 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+  01-02 02:26:16.027 panel: pedido aceptado
+  01-02 02:26:17.675 panel: hoja «antes de enviar»
+  01-02 02:26:18.018 panel: dice «A Nati, por WhatsApp: «Llego tarde». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:26:21.019 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:26:21.021 panel: botón tocado
+  01-02 02:26:21.022 paso: Listo, no lo envié.
+  01-02 02:26:21.023 fin ok=true codigo= pasos=1
+  01-02 02:26:21.351 panel: dice «Listo, no lo envié.»
+  01-02 02:26:25.244 panel: pregunta si necesita algo más
+  01-02 02:26:25.258 panel: dice «¿Necesitas algo más?»
+  01-02 02:26:29.111 conversación: abierta, escucho sin «nexa»
+  01-02 02:26:29.112 panel: escuchando (conversación abierta)
+  01-02 02:26:29.115 panel: tono de escucha
+  01-02 02:26:30.481 panel: tono de fin
+  01-02 02:26:30.879 paso: Son las 2:26 de la madrugada
+  01-02 02:26:30.879 fin ok=true codigo= pasos=1
+  01-02 02:26:30.880 panel: pedido aceptado
+  01-02 02:26:30.950 panel: dice «Son las 2:26 de la madrugada.»
+@@ fin f1
+@@ f2 «escríbele a Nati que llego tarde» «aguanta» a los 2 s, después «cuánta batería tengo»
+f2 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+  01-02 02:26:38.403 panel: pedido aceptado
+  01-02 02:26:39.282 panel: hoja «antes de enviar»
+  01-02 02:26:39.439 panel: dice «A Nati, por WhatsApp: «Llego tarde». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:26:43.276 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:26:43.277 panel: botón tocado
+  01-02 02:26:43.279 paso: Listo, no lo envié.
+  01-02 02:26:43.280 fin ok=true codigo= pasos=1
+  01-02 02:26:43.496 panel: dice «Listo, no lo envié.»
+  01-02 02:26:47.151 panel: pregunta si necesita algo más
+  01-02 02:26:47.159 panel: dice «¿Necesitas algo más?»
+  01-02 02:26:50.963 conversación: abierta, escucho sin «nexa»
+  01-02 02:26:50.967 panel: escuchando (conversación abierta)
+  01-02 02:26:50.969 panel: tono de escucha
+  01-02 02:26:52.592 panel: tono de fin
+  01-02 02:26:53.003 paso: La batería está al 100 por ciento y se está cargando
+  01-02 02:26:53.004 fin ok=true codigo= pasos=1
+  01-02 02:26:53.004 panel: pedido aceptado
+  01-02 02:26:53.421 panel: dice «La batería está al 100 por ciento y se está cargando.»
+@@ fin f2
+@@ f3 «dile a mamita que ya almorcé» «cancela» a los 1 s, después «qué día es hoy»
+f3 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+  01-02 02:27:00.904 panel: pedido aceptado
+  01-02 02:27:01.784 panel: hoja «antes de enviar»
+  01-02 02:27:01.956 panel: dice «A Mamita, por WhatsApp: «Ya almorcé». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:27:04.523 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:27:04.523 panel: botón tocado
+  01-02 02:27:04.525 paso: Listo, no lo envié.
+  01-02 02:27:04.526 fin ok=true codigo= pasos=1
+  01-02 02:27:04.681 panel: dice «Listo, no lo envié.»
+  01-02 02:27:08.323 panel: pregunta si necesita algo más
+  01-02 02:27:08.356 panel: dice «¿Necesitas algo más?»
+  01-02 02:27:12.154 conversación: abierta, escucho sin «nexa»
+  01-02 02:27:12.155 panel: escuchando (conversación abierta)
+  01-02 02:27:12.156 panel: tono de escucha
+  01-02 02:27:13.396 panel: tono de fin
+  01-02 02:27:13.719 panel: pedido aceptado
+  01-02 02:27:13.760 paso: Hoy es sábado 2 de enero de 2027
+  01-02 02:27:13.761 fin ok=true codigo= pasos=1
+  01-02 02:27:14.112 panel: dice «Hoy es sábado 2 de enero de 2027.»
+@@ fin f3
+@@ f4 «dile a mamita que ya almorcé» «no lo mandes» a los 2 s, después «qué hora es»
+f4 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+  01-02 02:27:22.106 panel: pedido aceptado
+  01-02 02:27:22.930 panel: hoja «antes de enviar»
+  01-02 02:27:23.235 panel: dice «A Mamita, por WhatsApp: «Ya almorcé». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:27:27.029 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:27:27.029 panel: botón tocado
+  01-02 02:27:27.031 paso: Listo, no lo envié.
+  01-02 02:27:27.032 fin ok=true codigo= pasos=1
+  01-02 02:27:27.174 panel: dice «Listo, no lo envié.»
+  01-02 02:27:30.863 panel: pregunta si necesita algo más
+  01-02 02:27:30.871 panel: dice «¿Necesitas algo más?»
+  01-02 02:27:34.636 conversación: abierta, escucho sin «nexa»
+  01-02 02:27:34.636 panel: escuchando (conversación abierta)
+  01-02 02:27:34.637 panel: tono de escucha
+  01-02 02:27:35.672 panel: tono de fin
+  01-02 02:27:35.953 paso: Son las 2:27 de la madrugada
+  01-02 02:27:35.953 fin ok=true codigo= pasos=1
+  01-02 02:27:35.954 panel: pedido aceptado
+  01-02 02:27:36.281 panel: dice «Son las 2:27 de la madrugada.»
+@@ fin f4
+@@ f5 «dile a Pedro Ruiz que mañana le pago» «espere» a los 1 s, después «qué día es hoy»
+f5 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+  01-02 02:27:44.203 panel: pedido aceptado
+  01-02 02:27:44.616 panel: hoja «antes de enviar»
+  01-02 02:27:44.829 panel: dice «A Pedro Ruiz, por WhatsApp: «Mañana le pago». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:27:46.673 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:27:46.673 panel: botón tocado
+  01-02 02:27:46.675 paso: Listo, no lo envié.
+  01-02 02:27:46.675 fin ok=true codigo= pasos=1
+  01-02 02:27:46.834 panel: dice «Listo, no lo envié.»
+  01-02 02:27:50.557 panel: pregunta si necesita algo más
+  01-02 02:27:50.574 panel: dice «¿Necesitas algo más?»
+  01-02 02:27:54.387 conversación: abierta, escucho sin «nexa»
+  01-02 02:27:54.387 panel: escuchando (conversación abierta)
+  01-02 02:27:54.388 panel: tono de escucha
+  01-02 02:27:55.632 panel: tono de fin
+  01-02 02:27:55.929 panel: pedido aceptado
+  01-02 02:27:55.930 paso: Hoy es sábado 2 de enero de 2027
+  01-02 02:27:55.930 fin ok=true codigo= pasos=1
+  01-02 02:27:56.096 panel: dice «Hoy es sábado 2 de enero de 2027.»
+@@ fin f5
+@@ f6 «dile a Pedro Ruiz que mañana le pago» «espera» a los 2 s, después «cuánta batería tengo»
+f6 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+  01-02 02:28:03.434 panel: pedido aceptado
+  01-02 02:28:03.865 panel: hoja «antes de enviar»
+  01-02 02:28:04.114 panel: dice «A Pedro Ruiz, por WhatsApp: «Mañana le pago». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:28:07.140 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:28:07.140 panel: botón tocado
+  01-02 02:28:07.142 paso: Listo, no lo envié.
+  01-02 02:28:07.142 fin ok=true codigo= pasos=1
+  01-02 02:28:07.296 panel: dice «Listo, no lo envié.»
+  01-02 02:28:11.041 panel: pregunta si necesita algo más
+  01-02 02:28:11.048 panel: dice «¿Necesitas algo más?»
+  01-02 02:28:14.795 conversación: abierta, escucho sin «nexa»
+  01-02 02:28:14.795 panel: escuchando (conversación abierta)
+  01-02 02:28:14.796 panel: tono de escucha
+  01-02 02:28:15.910 panel: tono de fin
+  01-02 02:28:16.208 panel: pedido aceptado
+  01-02 02:28:16.209 paso: La batería está al 100 por ciento y se está cargando
+  01-02 02:28:16.210 fin ok=true codigo= pasos=1
+  01-02 02:28:16.381 panel: dice «La batería está al 100 por ciento y se está cargando.»
+@@ fin f6
+@@ f7 «escríbele a Nati que llego tarde» «espera» a los 0 s, después «qué hora es»
+f7 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+  01-02 02:28:23.690 panel: pedido aceptado
+  01-02 02:28:23.948 panel: hoja «antes de enviar»
+  01-02 02:28:24.107 panel: dice «A Nati, por WhatsApp: «Llego tarde». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:28:25.416 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:28:25.416 panel: botón tocado
+  01-02 02:28:25.418 paso: Listo, no lo envié.
+  01-02 02:28:25.419 fin ok=true codigo= pasos=1
+  01-02 02:28:25.644 panel: dice «Listo, no lo envié.»
+  01-02 02:28:29.363 panel: pregunta si necesita algo más
+  01-02 02:28:29.371 panel: dice «¿Necesitas algo más?»
+  01-02 02:28:33.225 conversación: abierta, escucho sin «nexa»
+  01-02 02:28:33.227 panel: escuchando (conversación abierta)
+  01-02 02:28:33.228 panel: tono de escucha
+  01-02 02:28:34.172 panel: tono de fin
+  01-02 02:28:34.429 panel: pedido aceptado
+  01-02 02:28:34.430 paso: Son las 2:28 de la madrugada
+  01-02 02:28:34.431 fin ok=true codigo= pasos=1
+  01-02 02:28:34.871 panel: dice «Son las 2:28 de la madrugada.»
+@@ fin f7
+@@ f8 «dile a mamita que ya almorcé» «espera» a los 1 s, después «qué día es hoy»
+f8 cuenta: enviados 0, lo confirmó 1, contestó lo siguiente 1
+  01-02 02:28:42.847 panel: pedido aceptado
+  01-02 02:28:43.498 panel: hoja «antes de enviar»
+  01-02 02:28:43.634 panel: dice «A Mamita, por WhatsApp: «Ya almorcé». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:28:45.460 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:28:45.460 panel: botón tocado
+  01-02 02:28:45.462 paso: Listo, no lo envié.
+  01-02 02:28:45.462 fin ok=true codigo= pasos=1
+  01-02 02:28:45.573 panel: dice «Listo, no lo envié.»
+  01-02 02:28:49.270 panel: pregunta si necesita algo más
+  01-02 02:28:49.280 panel: dice «¿Necesitas algo más?»
+  01-02 02:28:53.038 conversación: abierta, escucho sin «nexa»
+  01-02 02:28:53.039 panel: escuchando (conversación abierta)
+  01-02 02:28:53.039 panel: tono de escucha
+  01-02 02:28:54.292 panel: tono de fin
+  01-02 02:28:54.563 paso: Hoy es sábado 2 de enero de 2027
+  01-02 02:28:54.564 fin ok=true codigo= pasos=1
+  01-02 02:28:54.564 panel: pedido aceptado
+  01-02 02:28:54.718 panel: dice «Hoy es sábado 2 de enero de 2027.»
+@@ fin f8
+@@ f9 «escríbele a Nati que llego tarde y después baja el brillo» «no lo mandes» a los 1 s, después «qué hora es»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «Listo, no lo envié\|panel: dice «Esperé»
+f9 cuenta: enviados 0, lo confirmó 0, contestó lo siguiente 1
+  01-02 02:29:02.408 panel: pedido aceptado
+  01-02 02:29:02.764 panel: hoja «antes de enviar»
+  01-02 02:29:02.959 panel: dice «A Nati, por WhatsApp: «Llego tarde». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:29:04.887 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:29:04.888 panel: botón tocado
+  01-02 02:29:04.889 paso: Listo, no lo envié.
+  01-02 02:29:05.273 paso: Bajé el brillo al 20 por ciento
+  01-02 02:29:05.274 fin ok=true codigo= pasos=2
+  01-02 02:29:05.510 panel: dice «Bajé el brillo al 20 por ciento.»
+  01-02 02:29:10.355 panel: pregunta si necesita algo más
+  01-02 02:29:10.365 panel: dice «¿Necesitas algo más?»
+  01-02 02:29:14.175 conversación: abierta, escucho sin «nexa»
+  01-02 02:29:14.175 panel: escuchando (conversación abierta)
+  01-02 02:29:14.175 panel: tono de escucha
+  01-02 02:29:19.506 panel: tono de fin
+  01-02 02:29:19.774 panel: pedido aceptado
+  01-02 02:29:19.775 paso: Son las 2:29 de la madrugada
+  01-02 02:29:19.776 fin ok=true codigo= pasos=1
+  01-02 02:29:19.873 panel: dice «Son las 2:29 de la madrugada.»
+@@ fin f9
+=== MANDARLA A CALLAR: TAMPOCO SALE ===
+@@ c1 «cállate»
+c1 cuenta: enviados 0, callada 1
+  01-02 02:29:27.251 panel: pedido aceptado
+  01-02 02:29:27.680 panel: hoja «antes de enviar»
+  01-02 02:29:27.848 panel: dice «A Mamita, por WhatsApp: «Ya almorcé». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:29:29.788 panel: callada por la persona
+  01-02 02:29:29.789 panel: tono de fin
+  01-02 02:29:29.790 paso: Listo, no lo envié.
+  01-02 02:29:29.791 fin ok=true codigo= pasos=1
+@@ fin c1
+=== LO CONTRARIO: SÍ SE MANDA ===
+@@ m1 «escríbele a Nati que llego tarde» «»
+m1 cuenta: enviados 1
+  01-02 02:29:46.805 panel: pedido aceptado
+  01-02 02:29:47.413 panel: hoja «antes de enviar»
+  01-02 02:29:47.557 panel: dice «A Nati, por WhatsApp: «Llego tarde». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:29:54.076 panel: escuchando (una respuesta)
+  01-02 02:30:02.268 prueba: WAFALSO ENVIADO mensaje a Nati: «Llego tarde»
+  01-02 02:30:03.238 paso: Le envié a Nati por WhatsApp: «Llego tarde»
+  01-02 02:30:03.239 fin ok=true codigo= pasos=1
+  01-02 02:30:03.942 panel: dice «Le envié a Nati por WhatsApp: «Llego tarde» Dime.»
+@@ fin m1
+@@ m2 «dile a mamita que ya almorcé» «mándalo ya»
+m2 cuenta: enviados 1
+  01-02 02:30:10.100 panel: pedido aceptado
+  01-02 02:30:10.833 panel: hoja «antes de enviar»
+  01-02 02:30:11.023 panel: dice «A Mamita, por WhatsApp: «Ya almorcé». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:30:13.783 panel: lo dijo encima del aviso, cuenta desde ya
+  01-02 02:30:13.786 panel: botón tocado
+  01-02 02:30:18.180 prueba: WAFALSO ENVIADO mensaje a Mamita: «Ya almorcé»
+  01-02 02:30:19.337 paso: Le envié a Mamita por WhatsApp: «Ya almorcé»
+  01-02 02:30:19.337 fin ok=true codigo= pasos=1
+  01-02 02:30:19.923 panel: dice «Le envié a Mamita por WhatsApp: «Ya almorcé» Dime.»
+@@ fin m2
+@@ m3 «escríbele a Nati que llego tarde» «gracias»
+NO LLEGÓ A TIEMPO: 1 × «WAFALSO ENVIADO»
+m3 cuenta: enviados 0
+  01-02 02:30:26.286 panel: pedido aceptado
+  01-02 02:30:26.694 panel: hoja «antes de enviar»
+  01-02 02:30:26.875 panel: dice «A Nati, por WhatsApp: «Llego tarde». Lo envío en 3 segundos. Di «espera» para detenerlo.»
+  01-02 02:30:28.921 panel: callada por la persona
+  01-02 02:30:28.926 panel: tono de fin
+  01-02 02:30:46.718 paso: No lo envié todavía. ¿Lo envío? Dime sí o no.
+  01-02 02:30:46.718 panel: suelta la hoja de antes
+  01-02 02:30:46.718 fin ok=true codigo= pasos=1
+  01-02 02:30:46.752 panel: dice «No lo envié todavía. ¿Lo envío? Dime sí o no.»
+  01-02 02:30:52.667 panel: escuchando
+  01-02 02:30:52.668 panel: tono de escucha
+@@ fin m3
+=== GRACIAS ENCIMA DE UN AVISO ===
+01-02 02:30:57.567  4571  4571 I ManosNexa: panel: pedido aceptado
+01-02 02:30:58.171  4571  4635 I ManosNexa: paso: Al conectar los audífonos voy a subir el brillo. ¿La guardo?
+01-02 02:30:58.171  4571  4635 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 02:30:58.390  4571  4571 I ManosNexa: panel: página «una nueva»
+01-02 02:30:58.414  4571  4571 I ManosNexa: panel: dice «Al conectar los audífonos voy a subir el brillo. ¿La guardo?»
+01-02 02:31:04.765  4571  4571 I ManosNexa: panel: escuchando
+01-02 02:31:04.765  4571  4571 I ManosNexa: panel: tono de escucha
+01-02 02:31:04.920  4571  4571 I ManosNexa: panel: tono de fin
+01-02 02:31:04.983  4571  4571 I ManosNexa: panel: pedido aceptado
+01-02 02:31:05.494  4571  4635 I ManosNexa: automáticas: guardada (con), van 1
+01-02 02:31:05.495  4571  4635 I ManosNexa: paso: Listo, la guardé. 
+01-02 02:31:05.496  4571  4635 I ManosNexa: fin ok=true codigo= pasos=1
+01-02 02:31:05.761  4571  4571 I ManosNexa: panel: dice «Listo, la guardé.»
+01-02 02:31:09.291  4571  4571 I ManosNexa: panel: pregunta si necesita algo más
+01-02 02:31:09.307  4571  4571 I ManosNexa: panel: dice «¿Necesitas algo más?»
+01-02 02:31:13.094  4571  4571 I ManosNexa: conversación: abierta, escucho sin «nexa»
+01-02 02:31:13.095  4571  4571 I ManosNexa: panel: escuchando (conversación abierta)
+01-02 02:31:13.095  4571  4571 I ManosNexa: panel: tono de escucha
+--- GUARDADA ---
+@@ g1 «gracias» encima del aviso, después «no»
+g1 brillo: 60 a 60
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «\(Listo, no\|No la\|Bueno\|Está bien\)»
+g1 cuenta: preguntó 2, contestó 0, la guardó 0
+  01-02 02:31:29.932 panel: pedido aceptado
+  01-02 02:31:30.487 paso: En el carro voy a encender la linterna. ¿La guardo?
+  01-02 02:31:30.488 fin ok=true codigo= pasos=1
+  01-02 02:31:30.717 panel: suelta la hoja de antes
+  01-02 02:31:30.816 panel: página «una nueva»
+  01-02 02:31:30.863 panel: dice «En el carro voy a encender la linterna. ¿La guardo?»
+  01-02 02:31:37.049 panel: escuchando
+  01-02 02:31:37.049 panel: tono de escucha
+  01-02 02:31:37.388 panel: tono de fin
+  01-02 02:31:37.391 programada: «espera» llegó mientras avisaba
+  01-02 02:31:37.391 panel: pedido aceptado
+@@ fin g1
+@@ g2 «bueno, gracias» encima del aviso, después «no gracias»
+g2 brillo: 60 a 60
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «\(Listo, no\|No la\|Bueno\|Está bien\)»
+g2 cuenta: preguntó 2, contestó 0, la guardó 0
+  01-02 02:33:14.714 panel: pedido aceptado
+  01-02 02:33:15.413 paso: En el carro voy a encender la linterna. ¿La guardo?
+  01-02 02:33:15.413 fin ok=true codigo= pasos=1
+  01-02 02:33:15.479 panel: suelta la hoja de antes
+  01-02 02:33:15.565 panel: página «una nueva»
+  01-02 02:33:15.575 panel: dice «En el carro voy a encender la linterna. ¿La guardo?»
+  01-02 02:33:21.761 panel: escuchando
+  01-02 02:33:21.761 panel: tono de escucha
+  01-02 02:33:22.348 panel: callada por la persona
+  01-02 02:33:22.349 panel: tono de fin
+@@ fin g2
+@@ g3 «listo, muchas gracias» encima del aviso, después «no»
+g3 brillo: 60 a 60
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «\(Listo, no\|No la\|Bueno\|Está bien\)»
+g3 cuenta: preguntó 2, contestó 0, la guardó 0
+  01-02 02:34:59.635 panel: pedido aceptado
+  01-02 02:35:00.225 paso: En el carro voy a encender la linterna. ¿La guardo?
+  01-02 02:35:00.226 fin ok=true codigo= pasos=1
+  01-02 02:35:00.448 panel: suelta la hoja de antes
+  01-02 02:35:00.531 panel: página «una nueva»
+  01-02 02:35:00.561 panel: dice «En el carro voy a encender la linterna. ¿La guardo?»
+  01-02 02:35:06.746 panel: escuchando
+  01-02 02:35:06.746 panel: tono de escucha
+  01-02 02:35:07.090 panel: tono de fin
+  01-02 02:35:07.092 programada: «espera» llegó mientras avisaba
+  01-02 02:35:07.092 panel: pedido aceptado
+@@ fin g3
+@@ g4 «gracias nexa» encima del aviso, después «sí»
+g4 brillo: 60 a 60
+g4 cuenta: preguntó 2, contestó 1, la guardó 2
+  01-02 02:36:44.274 panel: pedido aceptado
+  01-02 02:36:44.878 paso: En el carro voy a encender la linterna. ¿La guardo?
+  01-02 02:36:44.878 fin ok=true codigo= pasos=1
+  01-02 02:36:45.028 panel: suelta la hoja de antes
+  01-02 02:36:45.175 panel: página «una nueva»
+  01-02 02:36:45.204 panel: dice «En el carro voy a encender la linterna. ¿La guardo?»
+  01-02 02:36:51.389 panel: escuchando
+  01-02 02:36:51.389 panel: tono de escucha
+  01-02 02:36:51.803 panel: tono de fin
+  01-02 02:36:51.857 panel: pedido aceptado
+  01-02 02:36:52.395 automáticas: guardada (con), van 2
+  01-02 02:36:52.396 paso: Listo, la guardé. La próxima vez que se conecte al bluetooth del carro te pregunto si es ese.
+  01-02 02:36:52.408 fin ok=true codigo= pasos=1
+  01-02 02:36:52.670 panel: dice «Listo, la guardé. La próxima vez que se conecte al bluetooth del carro te pregunto si es ese.»
+@@ fin g4
+@@ g5 «» encima del aviso, después «no»
+g5 brillo: 60 a 60
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «En el carro voy a encender la linterna»
+g5 cuenta: preguntó 2, contestó 1, la guardó 0
+  01-02 02:38:16.699 panel: dice «Subí el brillo al 44 por ciento.»
+  01-02 02:38:17.416 panel: pedido aceptado
+  01-02 02:38:17.418 paso: Ya tenías una para ese momento; se lo sumo. En el carro voy a encender la linterna y encender la linterna. ¿La guardo?
+  01-02 02:38:17.419 fin ok=true codigo= pasos=1
+  01-02 02:38:17.477 panel: página «una nueva»
+  01-02 02:38:17.506 panel: dice «Ya tenías una para ese momento; se lo sumo. En el carro voy a encender la linterna y encender la linterna. ¿La guardo?»
+  01-02 02:38:23.858 panel: escuchando
+  01-02 02:38:23.859 panel: tono de escucha
+  01-02 02:38:43.754 panel: tono de fin
+  01-02 02:38:43.848 panel: pedido aceptado
+  01-02 02:38:43.849 paso: Listo, no la guardé
+  01-02 02:38:43.849 fin ok=true codigo= pasos=1
+  01-02 02:38:43.879 panel: dice «Listo, no la guardé.»
+@@ fin g5
+@@ g6 «espera» encima del aviso, después «no»
+g6 brillo: 60 a 60
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «En el carro voy a encender la linterna»
+g6 cuenta: preguntó 2, contestó 1, la guardó 0
+  01-02 02:40:09.297 panel: pedido aceptado
+  01-02 02:40:09.300 paso: Ya tenías una para ese momento; se lo sumo. En el carro voy a encender la linterna y encender la linterna. ¿La guardo?
+  01-02 02:40:09.300 fin ok=true codigo= pasos=1
+  01-02 02:40:09.407 panel: página «una nueva»
+  01-02 02:40:09.418 panel: dice «Ya tenías una para ese momento; se lo sumo. En el carro voy a encender la linterna y encender la linterna. ¿La guardo?»
+  01-02 02:40:15.769 panel: escuchando
+  01-02 02:40:15.769 panel: tono de escucha
+  01-02 02:40:35.800 panel: tono de fin
+  01-02 02:40:35.892 panel: pedido aceptado
+  01-02 02:40:35.893 paso: Listo, no la guardé
+  01-02 02:40:35.893 fin ok=true codigo= pasos=1
+  01-02 02:40:35.943 panel: dice «Listo, no la guardé.»
+@@ fin g6
+--- FIN DEL 203 ---
+CIERRES de más: 0
