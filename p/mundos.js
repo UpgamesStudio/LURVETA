@@ -23,7 +23,7 @@ window.Mundos = (lienzo, { lista, alTocar, anillo }) => {
    vec3 o=pow(col,vec3(.4545))*a+pow(atm,vec3(.75))*h*(1.-a);
    gl_FragColor=vec4(o,a+h*.35*(1.-a))*vis;}`;
   const VP = `attribute vec3 p;uniform vec2 pant;uniform float esc;varying float v;void main(){gl_Position=vec4(p.x/pant.x*2.-1.,1.-p.y/pant.y*2.,0,1);gl_PointSize=esc*abs(p.z)*6.;v=abs(p.z);}`;
-  const FP = `precision mediump float;uniform vec4 col;varying float v;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(.45,.2,d)+exp(-d*4.)*.5*step(d,1.);gl_FragColor=vec4(col.rgb,col.a>.5?1.:0.)*a*min(1.,v*1.3)*col.a;}`;
+  const FP = `precision mediump float;uniform vec4 col;varying float v;void main(){float d=length(gl_PointCoord-.5)*2.;float a=smoothstep(.45,.2,d)+exp(-d*4.)*.5*step(d,1.);gl_FragColor=vec4(col.rgb,col.a>.5?1.:0.)*a*min(1.,.3+v*1.2)*col.a;}`;
   const prog = (a, b) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, a], [gl.FRAGMENT_SHADER, b]]) { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); const u = {}; for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const n = gl.getActiveUniform(p, i).name; u[n] = gl.getUniformLocation(p, n); } return { p, u }; };
   const E = prog(VS, FS), P = prog(VP, FP), bq = gl.createBuffer(), bp = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);

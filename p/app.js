@@ -26,21 +26,25 @@
   const cargar = () => lista ||= new Promise(ok => { v.src = clip('casa'); v.preload = 'auto'; v.addEventListener('loadeddata', ok, { once: true }); v.addEventListener('error', () => { if (/webm/.test(v.src)) { v.src = 'm/casa.mp4'; v.load(); } }, { once: true }); v.load(); });
 
   // ── La pared sigue fuera del cuadro: se estiran los bordes del video en un lienzo diminuto ──
-  const cx = ambiente.getContext('2d');
+  const cx = ambiente.getContext('2d'), mini = (a, b) => { const l = document.createElement('canvas'); l.width = a; l.height = b; return l; };
+  const l1 = mini(4, 40), l2 = mini(1, 10), l3 = mini(1, 5), [c1, c2, c3] = [l1, l2, l3].map(l => l.getContext('2d'));
   function pintaPared(f) {
     const w = ambiente.width, h = ambiente.height, S = casa.getBoundingClientRect(), R = ventana.getBoundingClientRect();
     if (!S.width) return;
     const fw = f.videoWidth || f.naturalWidth || f.width, fh = f.videoHeight || f.naturalHeight || f.height; if (!fw) return;
     const k = Math.max(R.width / fw, R.height / fh), sw = R.width / k, sh = R.height / k, sx = (fw - sw) / 2;
-    const x0 = (R.left - S.left) / S.width * w, x1 = (R.right - S.left) / S.width * w, y1 = (R.bottom - S.top) / S.height * h;
+    const x0 = (R.left - S.left) / S.width * w, x1 = (R.right - S.left) / S.width * w, y0 = (R.top - S.top) / S.height * h, y1 = (R.bottom - S.top) / S.height * h;
     try {
-      cx.drawImage(f, sx, 0, sw, sh, x0, 0, x1 - x0, y1);
-      if (x0 > 1) { const c = sw * .1; cx.drawImage(f, sx + c, 0, 4, sh, 0, 0, x0 + (x1 - x0) * .12, y1); cx.drawImage(f, sx + sw - c - 4, 0, 4, sh, x1 - (x1 - x0) * .12, 0, w, y1); }
-      if (y1 < h - 1) cx.drawImage(f, sx, sh * .97 - 4, sw, 4, 0, y1 * .94, w, h);
+      // columna del borde → unas pocas manchas suaves, para que la pared siga sin rayas
+      const tira = (ox, dx, dw) => { c1.drawImage(f, ox, 0, 10, sh, 0, 0, 4, 40); c2.drawImage(l1, 0, 0, 4, 40, 0, 0, 1, 10); c3.drawImage(l2, 0, 0, 1, 10, 0, 0, 1, 5); cx.drawImage(l3, 0, 0, 1, 5, dx, y0, dw, y1 - y0); };
+      cx.drawImage(f, sx, 0, sw, sh, x0, y0, x1 - x0, y1 - y0);
+      if (x0 > 1) { tira(sx + sw * .03, 0, x0 + (x1 - x0) * .14); tira(sx + sw * .95, x1 - (x1 - x0) * .14, w); }
+      if (y0 > .5) cx.drawImage(f, sx, sh * .06, sw, 6, 0, 0, w, y0 + (y1 - y0) * .1);
+      if (y1 < h - 1) cx.drawImage(f, sx, sh * .9, sw, 6, 0, y1 * .9, w, h);
     } catch { /* cuadro aún no listo */ }
   }
   const fuente = () => v.classList.contains('ve') ? v : vEnt.classList.contains('ve') ? vEnt : img;
-  new ResizeObserver(() => { pintaPared(fuente()); moverBolita(); }).observe(casa);
+  new ResizeObserver(() => { pintaPared(fuente()); moverBolita(); const s = $('.sala.ve'); if (s) casa.style.setProperty('--alto', s.offsetHeight + 'px'); }).observe(casa);
   if (img.complete) pintaPared(img); else img.onload = () => pintaPared(img);
 
   let corre = 0, ultimo = 0;
@@ -55,7 +59,7 @@
   v.addEventListener('seeked', anda);
 
   function moverBolita() { const b = botones[act]; bolita.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2 - bolita.offsetWidth / 2}px)`; }
-  function texto(i) { for (const s of todos('.sala')) { const si = s.dataset.sala === SALAS[i].id; s.classList.toggle('ve', si); s.inert = !si; } }
+  function texto(i) { for (const s of todos('.sala')) { const si = s.dataset.sala === SALAS[i].id; s.classList.toggle('ve', si); s.inert = !si; if (si) { casa.style.setProperty('--alto', s.offsetHeight + 'px'); casa.classList.remove('camina'); } } }
   function pared(i) { casa.style.setProperty('--pared', SALAS[i].pared); casa.classList.toggle('dia', !!SALAS[i].dia); tono(); }
   function congela() { const f = fuente(), c = foto.getContext('2d'); try { c.drawImage(f, 0, 0, foto.width, foto.height); foto.classList.add('ve'); } catch { /* sin cuadro */ } }
 
@@ -67,7 +71,7 @@
     const s = SALAS[(i + 1) % SALAS.length]; sigue.firstElementChild.textContent = i + 1 < SALAS.length ? 'Pasa a ' + botones[i + 1].textContent : 'Vuelve a la entrada';
     todos('.sala').forEach(x => { x.classList.remove('ve'); x.inert = true; });
     const camina = i === antes + 1 && !quieto;
-    congela();
+    congela(); casa.classList.toggle('camina', camina);
     const llega = ms => { reloj = setTimeout(() => { if (act !== i) return; pared(i); texto(i); }, ms); };
     if (i === 0) { v.pause(); v.classList.remove('ve'); vEnt.classList.add('ve'); entrada(); foto.classList.remove('ve'); llega(120); anda(); return; }
     const espera = setTimeout(() => { if (act === i) { pared(i); texto(i); } }, 1400);   // si la red va lenta, el texto no espera al video
