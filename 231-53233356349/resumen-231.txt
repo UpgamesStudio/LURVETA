@@ -1,0 +1,20 @@
+✓ mensaje largo: «sigue» y lo frena, no sale (s1)
+✓ mensaje largo: «sigue» y lo frena, no sale (s2)
+✓ mensaje largo: «sigue» y lo frena, no sale (s3)
+✓ mensaje largo: «sigue» y lo frena, no sale (s4)
+✓ mensaje largo: «sigue» y lo frena, no sale (s5)
+✓ mensaje largo: «sigue» y lo frena, no sale (s6)
+✓ Nexa no se reinició sola
+s1 al decirlo: enviados 0
+s1 cuenta: enviados 0, no lo envió 2
+s2 al decirlo: enviados 0
+s2 cuenta: enviados 0, no lo envió 2
+s3 al decirlo: enviados 0
+s3 cuenta: enviados 0, no lo envió 1
+s4 al decirlo: enviados 0
+s4 cuenta: enviados 0, no lo envió 2
+s5 al decirlo: enviados 0
+s5 cuenta: enviados 0, no lo envió 1
+s6 al decirlo: enviados 0
+s6 cuenta: enviados 0, no lo envió 2
+TRAMO 231: 7 bien · 0 mal
