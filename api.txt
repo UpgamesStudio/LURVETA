@@ -1,0 +1,8 @@
+lista
+POST /auth/login
+GET /nexus/historial
+GET /nexus/cuota
+GET /notificaciones/count/valentina
+GET /nexus/agente
+POST /nexus/chat
+POST /nexus/chat
