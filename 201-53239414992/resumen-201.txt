@@ -1,0 +1,27 @@
+✓ 01 «póngame una alarma pa las seis y media de la mañana»: responde
+✓ 02 «despiérteme mañana a las cinco»: responde
+✓ 03 «recuérdeme sacar la basura a las ocho de la noche»: responde
+✓ 04 «dígale a mamita que ya voy pa la casa»: responde
+✓ 05 «mándale un mensaje a Nati que diga llego en diez minutos»: responde
+✓ 06 «márcale a mamita»: responde
+✓ 07 «ábrame el whatsapp»: responde
+✓ 08 «métete a los ajustes»: responde
+✓ 09 «súbale al volumen»: responde
+✓ 10 «bájele al volumen»: responde
+✓ 11 «bájele todo el volumen»: responde
+✓ 12 «ponga el celular en silencio»: responde
+✓ 13 «prenda la linterna»: responde
+✓ 14 «apague la linterna»: responde
+✓ 15 «qué hora es»: responde
+✓ 16 «a cómo estamos hoy»: responde
+✓ 17 «cuánta pila me queda»: responde
+✓ 18 «súbale el brillo a la pantalla»: responde
+✓ 19 «apágueme el wifi»: responde
+✓ 20 «búscame en google dónde queda Girardot»: responde
+✓ 21 «cómo llego a la terminal de Bogotá»: responde
+✓ 22 «qué me escribió Nati»: responde
+✓ 23 «contéstele que bueno»: responde
+✓ 24 «qué tengo pa hoy»: responde
+✓ 25 «hágame un favor abra la calculadora»: responde
+✓ 26 «qué puedes hacer»: responde
+TRAMO 201: 26 bien · 0 mal
