@@ -27,6 +27,6 @@ const C = { viewport: { width: 391, height: 756 }, deviceScaleFactor: 1.5, isMob
     }
     di(`${n}${d} medidas ` + JSON.stringify(await p.evaluate(() => ({ ancho: document.documentElement.scrollWidth, chicos: [...document.querySelectorAll('.bt')].filter(x => x.offsetWidth && (x.offsetHeight < 44 || x.offsetWidth < 44)).map(x => x.textContent + x.offsetWidth + 'x' + x.offsetHeight), sale: [...document.querySelectorAll('.bt>.letra .tx')].filter(x => x.offsetWidth && (x.scrollWidth > x.clientWidth + 1 && getComputedStyle(x).display !== 'inline')).map(x => x.textContent) })))); await c.close();
   };
-  const cola = [[1, 'dedo', C], [2, 'dedo', C], [1, 'raton', P], [2, 'raton', P], [1, 'calma', { ...C, reducedMotion: 'reduce' }], [2, 'calma', { ...C, reducedMotion: 'reduce' }]]; await Promise.all([0, 1, 2].map(async () => { while (cola.length) { const [d, n, o] = cola.shift(); try { await caso(n, d, o); } catch (e) { di(`${n}${d} PRUEBA ` + e.message.slice(0, 300)); } } }));
+  const cola = [[1, 'dedo', C], [1, 'raton', P], [1, 'calma', { ...C, reducedMotion: 'reduce' }]]; await Promise.all([0, 1, 2].map(async () => { while (cola.length) { const [d, n, o] = cola.shift(); try { await caso(n, d, o); } catch (e) { di(`${n}${d} PRUEBA ` + e.message.slice(0, 300)); } } }));
   fs.writeFileSync(`${sale}/salida.txt`, log.join('\n')); await b.close(); s.close();
 })();

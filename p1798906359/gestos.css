@@ -17,7 +17,7 @@
 .puertas3 .cajon{width:100%}.puertas3 .juego{--al:5.4rem}
 @media(min-width:64rem){.juego{--al:6.2rem;--tx:1.7rem}.sala .tres{width:33rem;max-width:100%;gap:1rem}.tres .p-web .tx{font-size:2rem}.chica{--al:6.1rem;--tx:1.3rem}.chica .tx{font-size:1.3125rem;max-width:none;white-space:nowrap}.bt .det,.pide{font-size:1.0625rem}.cajon{width:23rem}.cajon .juego{--al:5.1rem}.cajon .tx{font-size:1.5rem}.texto .cajon{margin-top:2rem}.puertas3 .cajon{margin:0}.puertas3 .juego{--al:6.2rem}}
 @media(max-height:44rem) and (max-width:41.99rem){.juego{--al:4.9rem}.chica{--al:5.2rem}.chica .tx{font-size:1.125rem}.sala .tres{margin-top:.8rem;gap:.7rem}}
-@media(max-width:23.5rem){.chica{--tx:.85rem}}
+@media(max-width:23.5rem){.chica{--tx:.9rem}.chica .tx{max-width:6.6rem}}
 @media(min-width:42rem) and (max-width:63.99rem){.sala .tres{max-width:33rem}}
 
 /* Entrar: la arena de toda la página forma el aro de Lurveta */
