@@ -1,0 +1,24 @@
+✓ guardado «sí» al terminar esperado 2
+✓ sin «sí» al terminar esperado 2
+✓ guardado «no» al terminar esperado 0
+✓ sin «no gracias» al terminar esperado 0
+✓ sin «contéstale» al terminar esperado 2
+✓ guardado «ahora no puedo» al terminar esperado 0
+✓ guardado «dale contesta» al terminar esperado 2
+✓ sin «rechácela» al terminar esperado 0
+✓ guardado «sí» encima esperado 2
+✓ sin «no» encima esperado 0
+✓ se probaron las 10
+✓ Nexa no se reinició sola
+t1 cuenta: guardado «sí» al terminar esperado 2 · estado 2 · ventanas durante 2, después 2 · proceso igual
+t2 cuenta: sin «sí» al terminar esperado 2 · estado 2 · ventanas durante 2, después 2 · proceso igual
+t3 cuenta: guardado «no» al terminar esperado 0 · estado 0 · ventanas durante 2, después 2 · proceso igual
+t4 cuenta: sin «no gracias» al terminar esperado 0 · estado 0 · ventanas durante 3, después 2 · proceso igual
+t5 cuenta: sin «contéstale» al terminar esperado 2 · estado 2 · ventanas durante 2, después 2 · proceso igual
+t6 cuenta: guardado «ahora no puedo» al terminar esperado 0 · estado 0 · ventanas durante 2, después 2 · proceso igual
+t7 cuenta: guardado «dale contesta» al terminar esperado 2 · estado 2 · ventanas durante 2, después 2 · proceso igual
+t8 cuenta: sin «rechácela» al terminar esperado 0 · estado 0 · ventanas durante 3, después 2 · proceso igual
+t9 cuenta: guardado «sí» encima esperado 2 · estado 2 · ventanas durante 2, después 2 · proceso igual
+t10 cuenta: sin «no» encima esperado 0 · estado 0 · ventanas durante 2, después 2 · proceso igual
+CIERRES de más: 0
+TRAMO 209: 12 bien · 0 mal
