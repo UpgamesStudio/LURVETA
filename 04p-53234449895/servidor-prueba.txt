@@ -1,0 +1,5 @@
+servidor de prueba en :8787
+interruptor: foto=si
+interruptor: foto=grande
+interruptor: foto=rapido
+interruptor: foto=no

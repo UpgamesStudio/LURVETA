@@ -1,0 +1,470 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 02:47 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAO8Laa/xfOzEIIKxbbbLiHmAJ16xX/Vbs0mDKj+knANOZQwLq8fUOjIdRzherdehUkDOFPyhSUvvkvBkdwDFYVJM71w60k8Sm+nPwPhWhiaVtCkcD0VIrZIolRHv23lArWlFrCf02UwqVZoCTNlU1JQTJaf0r5YMRzBKLrrnh/aLAvmxUjQc9XEzG2x0TSB0MRoExryA+N0ucxxkW1V5XHP+YyeD/MlqTXb4BJLY5WTki9tywsiTePk0TI4RLTBxFWdc5xfG3UTf/xweQVV5DHbEG8KjA1SxRp16jucX9YoQpfWUV6pG3N/4vNTLPPLp4v16RH35VYw6FLM7El9bZtfasZfECMGf41WUNTu4IkvynvhLyMxXIqERiTiGiwi+dGGQJbZxjpljOScFNkC2vE9EWSTmx5DXw/+huddLC46T+KiCCN8lIW9kz3JEWIpluPlMdfsj6k6qrpR2Y2/mMJiq6v3/U2yRNX8uLSzAz0b8aJ43RFHtx0CdHr0jIu9Gx5h4JwRFXLFMsynnDEU3TdUHFAKvCIvFeU/UaeszF9AUt6F9IAablrEC54K+71VGpR98N66h5h0laTQuZB5yqjjDu2mZcmwhtzj7w8ChwTIanZRp8L9dj1+lQFiLtELKEAx+oQAVaoOXo0FF0l0U3aQk49KnsiwaSAD1VuK4zjtvi/k0bQEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f762f601000 as it is in the protected range from 0x7f758f600000 to 0x7f762f800000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 38789 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+Starting: Intent { cmp=com.lurveta.nexa.app/com.lurveta.nexa.MainActivity }
+Error type 3
+Error: Activity class {com.lurveta.nexa.app/com.lurveta.nexa.MainActivity} does not exist.
+Current WebView Update Service state
+  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)
+PROCESO NO ENCONTRADO
+01-02 02:48:59.678   516   782 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10192, mPackageName='com.lurveta.nexa, mAppProcessToken='null'}
+01-02 02:48:59.911  1029  1029 D CarrierSvcBindHelper: onPackageAdded: com.lurveta.nexa
+01-02 02:49:00.188  1029  1321 D ImsResolver: maybeAddedImsService, packageName: com.lurveta.nexa
+01-02 02:49:00.449   516  1168 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.MainActivity} with LAUNCH_MULTIPLE from uid 2000 result code=-92
+01-02 02:49:00.701  1029  1029 D CarrierSvcBindHelper: onPackageModified: com.lurveta.nexa
+01-02 02:49:01.015  1029  1321 D ImsResolver: maybeAddedImsService, packageName: com.lurveta.nexa
+01-02 02:49:01.589   516  2436 I AppsFilter: interaction: PackageSetting{b92da31 com.lurveta.nexa/10192} -> PackageSetting{ee80516 com.google.android.settings.intelligence/10118} BLOCKED
+01-02 02:49:01.593   516   874 I AppsFilter: interaction: PackageSetting{b92da31 com.lurveta.nexa/10192} -> PackageSetting{8016884 com.google.android.settings.intelligence/10118} BLOCKED
+01-02 02:49:01.790   516   544 I ActivityManager: Start proc 4130:com.android.chrome/u0a150 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+01-02 02:49:01.921   516   566 I AppsFilter: interaction: PackageSetting{b92da31 com.lurveta.nexa/10192} -> PackageSetting{1b66bed com.google.android.devicelockcontroller/10179} BLOCKED
+01-02 02:49:01.921   516   566 I AppsFilter: interaction: PackageSetting{b92da31 com.lurveta.nexa/10192} -> PackageSetting{5dc5a22 com.google.android.rkpdapp/10187} BLOCKED
+01-02 02:49:02.514   818   818 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.lurveta.nexa, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+01-02 02:49:03.291  1627  1627 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.lurveta.nexa], userId:[0], reason:[package is added.].
+01-02 02:49:03.500  1627  1627 I AiAiEcho: AppFetcherImpl onPackageChanged com.lurveta.nexa.
+01-02 02:49:03.531  1627  3121 I AiAiEcho: AppIndexer Package:[com.lurveta.nexa] UserProfile:[0] Enabled:[true].
+01-02 02:49:03.531  1627  3121 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.lurveta.nexa], userId:[0], reason:[package is updated.].
+01-02 02:49:03.846  1537  1602 W putmethod.latin: Verification of void org.chromium.net.impl.CronetUrlRequest.onNativeAdapterDestroyed() took 173.582ms (247.72 bytecodes/s) (2752B approximate peak alloc)
+01-02 02:49:04.159  3907  3968 I Launcher.IconCache: Database bulk icon loading failed, using fallback bulk icon loading for: ComponentInfo{com.lurveta.nexa/com.lurveta.nexa.MainActivity}
+01-02 02:49:04.233  4130  4164 W .android.chrome: Long monitor contention with owner CrAsyncTask #1 (4179) at boolean sy0.g(java.lang.String)(chromium-TrichromeChromeGoogle6432.aab-stable-567263637:62) waiters=0 in boolean sy0.g(java.lang.String) for 1.190s
+01-02 02:49:10.871  1454  4550 I BlockstoreStorage: Clearing Blockstore Data for package com.lurveta.nexa [CONTEXT service_id=258 ]
+01-02 02:49:25.009  4397  4884 I cr_CronetUrlRequestContext: destroyNativeStreamLocked org.chromium.net.impl.CronetBidirectionalStream@f9791e8
+01-02 02:49:33.713   516   874 I AppsFilter: interaction: PackageSetting{b92da31 com.lurveta.nexa/10192} -> PackageSetting{97976c4 com.google.android.settings.intelligence/10118} BLOCKED
+=== MANOS: encender la accesibilidad ===
+com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa
+     Bound services:{}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+=== MANOS: orden directa (abrir Ajustes, deslizar, tocar, atrás, inicio) ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+=== BOTÓN FLOTANTE y órdenes completas ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- nombres sin ser literal ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+--- el propio telefono ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mLastTimeChangeClockTime=0=1970-01-01 00:00:00.000
+  Next alarm clock information: 
+--- brillo, volumen y busquedas en otras apps ---
+brillo antes: 102 modo=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Error: No UID for com.lurveta.nexa.app in user 0
+brillo tras pedir 80: 102 modo=0 permiso=
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+brillo tras bajar: 102
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+--- llamadas ---
+Row: 0 display_name=Mamita, data1=3005550101
+Row: 1 display_name=Juan Perez, data1=3005550102
+Row: 2 display_name=Juan Gomez, data1=3005550103
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+llamada a mama:     mCallState=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras llama a juan (debe preguntar, sin llamar):     mCallState=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras decir juan gomez:     mCallState=0
+wifi antes: 1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+wifi tras apagar: 1
+NO LLEGÓ A TIEMPO: 1 × «fin ok»
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+wifi tras encender: 1
+NO LLEGÓ A TIEMPO: 1 × «fin ok»
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- di nexa: servicio con el micrófono ---
+Starting: Intent { cmp=com.lurveta.nexa.app/com.lurveta.nexa.MainActivity }
+Error type 3
+Error: Activity class {com.lurveta.nexa.app/com.lurveta.nexa.MainActivity} does not exist.
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mWakefulness=Asleep
+=== MANOS: tarea con el cerebro simulado (POST /nexus/manos) ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+  mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+  mCurrentFocus=Window{443af9 u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+--- lo que recibió el servidor simulado ---
+servidor de prueba en :8787
+=== 0.4 EL CASO DEL STICKER, en la app de mensajeria de mentira ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 1: solo entrar al chat (pasa a la pestana Chats) ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+el botón no estaba pintado, va otra vez
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 2 (boton): cae en el estado y nada debe enviarse ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 2 (celda): cae en el estado y nada debe enviarse ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 2 (tecla): cae en el estado y nada debe enviarse ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 2 (boton verde): cae en el estado y nada debe enviarse ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- STICKER 3: cuando SI se pide, se envia ---
+=== 0.4 DESCRIBIR, LEER Y TRADUCIR LA PANTALLA ===
+Starting: Intent { act=android.settings.SETTINGS }
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+NO LLEGÓ A TIEMPO: 1 × «fin ok»
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+NO LLEGÓ A TIEMPO: 2 × «fin ok»
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+NO LLEGÓ A TIEMPO: 3 × «fin ok»
+=== 0.4 MOVER LA BURBUJA Y ESCRIBIR CON EL TECLADO ABIERTO ===
+NO LLEGÓ A TIEMPO: 1 × «burbuja: centro»
+burbuja en: no se supo
+run-as: unknown package: com.lurveta.nexa.app
+sin sitio guardado
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «prueba: horizonte está»
+NO LLEGÓ A TIEMPO: 1 × «burbuja: centro»
+la toco en: no se supo
+NO LLEGÓ A TIEMPO: 1 × «horizonte: atajos»
+burbuja tocada: 0 escuchas, 0 paneles
+atajo «Escribir» en: no se supo
+  mInputShown=true
+Starting: Intent { act=android.settings.SETTINGS }
+Warning: Activity not started, its current task has been brought to the front
+=== LLAMADA QUE ENTRA ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+OK
+sonando:     mCallState=1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras decir si:     mCallState=1
+altavoz:   Communication route clients:
+OK
+OK
+sonando (2):     mCallState=1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras decir no:     mCallState=1
+OK
+=== PUBLICAR UN ARCHIVO DEL TELEFONO ===
+2600+0 records in
+2600+0 records out
+2662400 bytes (2.5 M) copied, 0.159 s, 16 M/s
+huella en el telefono: 65ebab282029b1cb5fe55d6b992876f8c138e68c1c0eea70786712a02a6ecda5  /sdcard/Download/musica.apk
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Error: No UID for com.lurveta.nexa.app in user 0
+acceso a archivos tras el primer intento: 
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- un juego: pide aparte la declaracion ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- wifi otra vez, con Ajustes abierto de fondo ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+wifi tras apagar (2): 1
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+wifi tras encender (2): 1
+=== 0.4 LA MISMA ORDEN DICHA DE OTRA FORMA ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+brillo tras «a la mitad»: 102
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+brillo tras «no veo nada»: 102
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+brillo tras «bajale un poquito»: 102
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+pantalla tras «apaga la pantalla del celular nada mas»:   mWakefulness=Awake · sigue encendido: device
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras «abre Lurveta»:   mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras «abre Lurveta en Google»:   mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Starting: Intent { act=android.settings.SETTINGS }
+Warning: Activity not started, its current task has been brought to the front
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras «el primero» en Ajustes:   mCurrentFocus=Window{8b4fa8b u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.4 EL PLAN DEL SERVIDOR (simulado con el contrato de /nexus/plan) ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+NO LLEGÓ A TIEMPO: 1 × «fin ok»
+volumen tras el plan: - STREAM_MUSIC:    Muted: false    Muted Internally: false    Min: 0 
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.4 PENSAR PASOS SIN DAR VUELTAS ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- VUELTAS 1 (sin pista) ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- VUELTAS 2 (con pista) ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- SIN AJUSTES ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- APAGADO A ESCONDIDAS ---
+sigue encendido: device
+Starting: Intent { act=android.settings.SETTINGS }
+Warning: Activity not started, its current task has been brought to the front
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+--- CON EL PANEL ABIERTO ---
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+=== 0.4 ALARMA Y AVISO POR TIEMPO, dichos de otra forma ===
+--- ALARMAS ---
+=== 0.4 MIRAR LA PANTALLA CON IMAGEN (simulado con el contrato de /nexus/pantalla) ===
+Starting: Intent { act=android.settings.SETTINGS flg=0x10008000 }
+{"ok":true,"foto":"si"}
+NO LLEGÓ A TIEMPO: 1 × «fin ok»
+{"ok":true,"foto":"grande"}
+NO LLEGÓ A TIEMPO: 2 × «fin ok»
+{"ok":true,"foto":"rapido"}
+NO LLEGÓ A TIEMPO: 3 × «fin ok»
+NO LLEGÓ A TIEMPO: 4 × «fin ok»
+--- CON IMAGEN ---
+--- ACCIONES DIRECTAS AL PENSAR ---
+{"ok":true,"foto":"no"}
+--- FIN DE LA IMAGEN ---
+interruptor: foto=si
+interruptor: foto=grande
+interruptor: foto=rapido
+interruptor: foto=no
+=== 0.4 PRENDER Y DESBLOQUEAR POR VOZ ===
+--- SIN PIN ---
+Pin set to '1234'
+--- CON PIN ---
+--- PIN ERRADO ---
+orden nueva, inicio: 03:21:49 device
+orden nueva, apagada: 03:21:54 device
+orden nueva, pide el PIN: 03:22:03 device
+orden nueva, dos errados: 03:22:20 device
+orden nueva, orden nueva dicha: 03:22:29 device
+orden nueva, PIN bueno: 03:22:38 device
+--- ORDEN NUEVA ---
+--- FIN DEL BLOQUEO ---
+veces que el PIN quedo escrito por la app: 0
+lineas revisadas: 0
+Lock credential cleared
+Lock screen disabled set to false
+--- DESLIZAR ---
+--- FIN DE DESLIZAR ---
+Lock screen disabled set to true
+=== APAGAR: lo ultimo, porque apaga el Android de prueba ===
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+tras «apaga el celular», antes del si: device
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+sigue encendido antes del si: device
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+estado del dispositivo tras apagar: device
