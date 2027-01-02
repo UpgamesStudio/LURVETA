@@ -73,7 +73,9 @@
   /** Imagen con sus versiones. «antes» pone la comparación que se mueve con el dedo */
   function lamina(fuente, alt, antes) {
     const caja2 = h('div', { class: 'lamina' }), dos = h('div'); const final = A.copia(fuente, 720), n = h('figure', {}, caja2, dos);
-    const listo = () => { const b = h('button', { 'aria-label': alt + '. Ver grande', onclick: () => visor(fuente, caja2) }); caja2.append(b); if (antes) { const v = A.copia(antes, 720); v.style.clipPath = 'inset(0 50% 0 0)'; caja2.insertBefore(v, b); const r = h('input', { type: 'range', min: 0, max: 100, value: 50, 'aria-label': 'Comparar antes y después', oninput: e => { v.style.clipPath = `inset(0 ${100 - e.target.value}% 0 0)`; } }); acomoda(() => dos.append(h('div', { class: 'compara' }, r, h('div', {}, h('span', {}, 'Antes'), h('span', {}, 'Después'))))); }
+    const listo = () => { const b = h('button', { 'aria-label': alt + '. Ver grande', onclick: () => visor(fuente, caja2) }); caja2.append(b); if (antes) { const v = A.copia(antes, 720); const corta = x => { v.style.clipPath = `inset(0 ${100 - x}% 0 0)`; }; corta(0); caja2.insertBefore(v, b); let solo = true; const r = h('input', { type: 'range', min: 0, max: 100, value: 0, 'aria-label': 'Comparar antes y después', oninput: e => { solo = false; corta(e.target.value); } });
+        // Se muestra sola una vez: asoma el antes y vuelve, para que se entienda que se puede mover
+        const t0 = performance.now() + 350, asoma = t => { if (!solo) return; const u = Math.max(0, Math.min(1, (t - t0) / 1500)), x = Math.sin(Math.PI * u) * 62 * (1 - u * .2) + 9 * u; r.value = x; corta(x); if (u < 1) requestAnimationFrame(asoma); }; if (A.quieto()) { r.value = 9; corta(9); } else requestAnimationFrame(asoma); acomoda(() => dos.append(h('div', { class: 'compara' }, r, h('div', {}, h('span', {}, 'Antes'), h('span', {}, 'Después'))))); }
       acomoda(() => n.append(h('div', { class: 'acc' }, accion('guarda', 'Guardar', () => guarda('Imagen guardada'), true), accion('lapiz', 'Corregir', () => refiere(fuente, alt)), accion('comparte', 'Compartir', comparte)))); };
     return { n, caja: caja2, pon() { caja2.append(final); listo(); }, listo, final };
   }
@@ -230,6 +232,8 @@
     const v = h('div', { id: 'vacio' }, c, titulo, h('p', {}, 'Di «Nexa», toca Hablar o escríbeme.'), h('ul', { id: 'pruebas' }, ej('foto', 'Edita una foto', e => agrega(fotoDe(0), $('svg', e.currentTarget))), ej('tabla', 'Arregla un Excel', () => agrega({ tipo: 'doc', nombre: 'ventas-diciembre.xlsx', ext: 'XLS', info: ARCHIVOS['ventas-diciembre.xlsx'].info }, true)), ej('lapiz', 'Crea una imagen', () => escribir('Crea una imagen de un faro en el desierto')), ej('hoja', 'Haz un Word desde cero', () => escribir('Hazme una carta en Word para cambiar de turno'))));
     hilo.append(v); aro = A.aro(c); hilo.style.paddingBottom = muelle.offsetHeight + S.alza + 22 + 'px';
   }
+  // Las fotos de ejemplo se dibujan de a una, cuando el celular está desocupado
+  { const cola = [...FOTOS.map(([t, o]) => [t, o]), ['paramo', { ...FOTOS[0][1], cables: undefined, tarde: 1 }], ['faro', { luna: .05, luz: '#FFF3D0' }], ['faro', { luna: .12, luz: '#FFB25C', luces: [] }]], cuando = window.requestIdleCallback || (f => setTimeout(f, 300)), sigue = () => { const x = cola.shift(); if (x) { A.dibuja(...x); setTimeout(() => cuando(sigue), 120); } }; setTimeout(() => cuando(sigue), 1500); }
   pintaTeclas(); tec.style.transform = `translateY(${$('#piso').offsetHeight}px)`; inicio(); estadoBoton(); A.senal($('#b-habla canvas'), 0); document.fonts?.ready.then(() => acomoda(() => {}, { ms: 1, sigue: false }));
   new ResizeObserver(() => { acomoda(() => {}, { ms: 1 }); }).observe(app);
 }

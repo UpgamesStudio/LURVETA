@@ -8,7 +8,7 @@ jobs:
   ver:
     runs-on: ubuntu-latest
     timeout-minutes: 8
-    strategy: { fail-fast: false, matrix: { parte: [a, b, c, d] } }
+    strategy: { fail-fast: false, matrix: { parte: [a, b, c, d, e] } }
     steps:
       - uses: actions/checkout@v4
       - run: cd proto && npm i --no-save --no-audit --no-fund playwright-core@1.49.1 >/dev/null && mkdir -p ../s && node ver.cjs ${{ matrix.parte }} ../s 2>&1 | tee ../s/registro-${{ matrix.parte }}.txt

@@ -26,5 +26,10 @@ const esp = ms => new Promise(k => setTimeout(k, ms));
     // Con el procesador cuatro veces más lento
     p = await abre(); const c = await p.context().newCDPSession(p); await c.send('Emulation.setCPUThrottlingRate', { rate: 4 }); await testigo(p); await p.tap('#texto'); await esp(700); await saca(p, 'x4-abre-teclado'); await p.tap('#frases button'); await esp(300); await testigo(p); await p.tap('#b-habla'); await listo(p); await saca(p, 'x4-imagen');
   }
+  if (parte === 'e') {
+    const para = (p, t) => p.evaluate(t => document.getAnimations().forEach(a => { if (a.effect.getTiming().iterations === Infinity) return; a.pause(); a.currentTime = t; }), t), sigue = p => p.evaluate(() => document.getAnimations().forEach(a => { try { if (a.playState === 'paused') a.finish(); } catch { a.play(); } })), tira = async (p, n, ms) => { for (const t of ms) { await para(p, t); await p.screenshot({ path: `${S}/e-${n}-${String(t).padStart(3, '0')}.jpg`, type: 'jpeg', quality: 75 }); } await sigue(p); await esp(300); };
+    let p = await abre(); await p.evaluate(() => { document.querySelector('#texto').focus(); }); await tira(p, '1teclado', [0, 30, 60, 110, 180, 300]); await p.evaluate(() => document.querySelector('#b-mas').click()); await tira(p, '2mas', [0, 30, 60, 110, 180, 300]); await p.evaluate(() => document.querySelector('#recientes button').click()); await tira(p, '3foto', [0, 60, 120, 200, 300, 380]); await esp(600); await p.evaluate(() => document.querySelector('#frases button').click()); await esp(300); await p.evaluate(() => document.querySelector('#b-habla').click()); await tira(p, '4envia', [0, 40, 90, 150, 220, 340]);
+    await p.waitForSelector('.lamina'); await esp(20); await tira(p, '5imagen', [0, 40, 90, 150, 220, 340]); await listo(p); await p.evaluate(() => document.querySelector('.lamina button').click()); await tira(p, '6grande', [0, 40, 90, 150, 220, 360]);
+  }
   await b.close(); process.exit(0);
 })().catch(e => { console.log('FALLÓ', e.message.slice(0, 500)); process.exit(0); });
