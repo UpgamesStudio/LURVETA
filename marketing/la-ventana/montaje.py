@@ -83,7 +83,7 @@ if __name__ == '__main__':
         for t in sys.argv[sys.argv.index('--cuadro') + 1].split(','): cv2.imwrite(f'{AQUI}/previas/m-{float(t):06.2f}.jpg', cuadro(int(float(t) * 24)), [cv2.IMWRITE_JPEG_QUALITY, 92])
         sys.exit()
     sal = f"{AQUI}/salida/" + ('la-ventana-vertical' if ALTO else 'la-ventana-4k') + ('-animatic' if BOC else '') + '.mp4'; az = ['-vf', 'scale=out_color_matrix=bt709:out_range=tv:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=yuv420p']; col = ['-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-color_range', 'tv', '-movflags', '+faststart']
-    cal = ['-crf', '18', '-maxrate', '14M', '-bufsize', '28M'] if ALTO else ['-crf', '18', '-maxrate', '45M', '-bufsize', '90M']
+    cal = ['-crf', '18', '-maxrate', '14M', '-bufsize', '28M'] if ALTO else ['-crf', '18', '-maxrate', '36M', '-bufsize', '72M']
     p = subprocess.Popen(['ffmpeg', '-loglevel', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'bgr24', '-s', f'{W}x{H}', '-r', '24', '-i', '-', '-i', f'{AQUI}/salida/sonido.wav', *az, '-c:v', 'libx264', '-preset', 'medium', *cal, '-x264-params', 'aq-mode=3', *col, '-c:a', 'aac', '-b:a', '320k', '-shortest', sal], stdin=subprocess.PIPE)
     with Pool(4) as pool:
         for i, x in enumerate(pool.imap(crudo, range(TOTAL), 4)):
