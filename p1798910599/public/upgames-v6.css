@@ -1,0 +1,348 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Lurveta v6 · rediseño (noviembre 2026): orden nuevo + Liquid Glass
+   Capa final del paquete (scripts/unir-css.js). Las piezas de estructura
+   nuevas las crea el JS (ficha: #v6-stats, #v6-nota, #v6-amb, #v6-perfil).
+   Todo va con html[data-tema] delante para ganar a los dos temas (claro y oscuro).
+   ═══════════════════════════════════════════════════════════════════ */
+html[data-tema] { --ff: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif; --ff-disp: 'Manrope', system-ui, -apple-system, sans-serif; }
+:root {
+  --v6-g: #36E08A; --v6-ink: #03170C;
+  --v6-glass: rgba(255,255,255,.055); --v6-glass-2: rgba(255,255,255,.09);
+  --v6-bd: rgba(255,255,255,.1); --v6-hi: inset 0 1px 0 rgba(255,255,255,.13);
+  --v6-blur: blur(22px) saturate(1.6); --v6-ease: cubic-bezier(.23,1,.32,1);
+}
+html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+/* iOS hace zoom al enfocar un campo de menos de 16 px */
+html[data-tema] #buscador { font-size: 16px !important; }
+@media (pointer: coarse) { html[data-tema] input, html[data-tema] textarea, html[data-tema] select { font-size: 16px !important; } }
+html[data-tema] button, html[data-tema] .chip, html[data-tema] .nav-tab, html[data-tema] .game-tile { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+
+/* ── Una sola voz: Manrope, sin MAYÚSCULAS sostenidas ni espaciado ancho ── */
+html[data-tema] body *:not(svg):not(ion-icon) { text-transform: none !important; }
+html[data-tema] #app-header *, html[data-tema] #category-row *, html[data-tema] #hero-carousel *, html[data-tema] .ugx-fila-h *, html[data-tema] .section-header *,
+html[data-tema] .game-tile *, html[data-tema] .ugc *, html[data-tema] #bottom-nav *, html[data-tema] #detail-sheet *:not(.mono) { letter-spacing: normal !important; font-family: 'Manrope', system-ui, sans-serif !important; }
+
+/* ── Cabecera de cristal con el logo real ── */
+html[data-tema] #app-header { background: rgba(10,11,15,.62) !important; -webkit-backdrop-filter: var(--v6-blur); backdrop-filter: var(--v6-blur); border-bottom: 1px solid rgba(255,255,255,.06) !important; box-shadow: none !important; }
+html[data-tema] #app-header .hdr-logo { width: 104px; height: 33px; flex: none; background: url(icons/logo-lurveta.svg?v=2) left center / contain no-repeat; }
+html[data-tema] #app-header .hdr-logo > span { opacity: 0 !important; font-size: 0 !important; }
+html[data-tema] #app-header #hdr-entrar { background: var(--v6-glass-2) !important; color: var(--txt) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi) !important; border-radius: 999px !important; clip-path: none !important; font-weight: 700 !important; font-size: 15px !important; }
+html[data-tema] #app-header .search-bar { background: var(--v6-glass) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi) !important; border-radius: 15px !important; -webkit-backdrop-filter: var(--v6-blur); backdrop-filter: var(--v6-blur); }
+html[data-tema] #app-header .nxb-btn { border-radius: 11px !important; clip-path: none !important; background: rgba(54,224,138,.14) !important; color: var(--v6-g) !important; box-shadow: none !important; }
+
+/* ── Filtros: píldoras de cristal, la activa blanca ── */
+html[data-tema] #category-row .chip { background: var(--v6-glass) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi) !important; color: var(--txt2) !important; font-weight: 600 !important; font-size: 14.5px !important; border-radius: 999px !important; clip-path: none !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html[data-tema] #category-row .chip.active { background: var(--txt) !important; color: #0A0B0F !important; border-color: transparent !important; }
+
+/* ── Destacado: la portada sigue fundiéndose con el fondo; texto grande y botón verde ── */
+html[data-tema] #hero-carousel .hero-title { font-size: clamp(1.7rem, 8vw, 2.4rem) !important; font-weight: 800 !important; line-height: 1.04 !important; letter-spacing: -.03em !important; }
+html[data-tema] #hero-carousel .hero-badge, html[data-tema] #hero-carousel .hero-chip { border-radius: 9px !important; clip-path: none !important; background: rgba(10,11,15,.5) !important; -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border: 1px solid var(--v6-bd) !important; color: var(--txt) !important; font-size: 12.5px !important; font-weight: 700 !important; }
+html[data-tema] #hero-carousel .hero-meta { flex-wrap: wrap; row-gap: 14px; }
+html[data-tema] #hero-carousel .hero-cta {
+  order: 9; flex-basis: 100%; justify-content: center; margin: 4px 0 0 !important; height: 50px; font-size: 16.5px !important; font-weight: 800 !important;
+  background: var(--v6-g) !important; color: var(--v6-ink) !important; border: 0 !important; border-radius: 15px !important; clip-path: none !important;
+  box-shadow: 0 12px 28px -12px rgba(54,224,138,.8), inset 0 1px 0 rgba(255,255,255,.35) !important;
+}
+
+/* ── Filas: título limpio, sin subtítulo; tarjetas sin caja con portada vertical ── */
+html[data-tema] .ugx-fila h2, html[data-tema] .section-title { font-weight: 800 !important; font-size: 1.32rem !important; letter-spacing: -.02em !important; color: var(--txt) !important; }
+html[data-tema] .ugx-fila-h small { display: none !important; }
+html[data-tema] .game-tile {
+  background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  padding: 0 !important; border-radius: 0 !important; clip-path: none !important; overflow: visible !important;
+}
+html[data-tema] .game-tile::before, html[data-tema] .game-tile::after { display: none !important; }
+html[data-tema] .game-tile .thumb-wrap { aspect-ratio: 4 / 5 !important; height: auto !important; border-radius: 16px !important; overflow: hidden !important; clip-path: none !important; position: relative; margin: 0 !important; box-shadow: 0 16px 34px -22px rgba(0,0,0,.9); }
+html[data-tema] .game-tile .thumb-wrap img { width: 100% !important; height: 100% !important; object-fit: cover !important; -webkit-mask-image: none !important; mask-image: none !important; }
+html[data-tema] .game-tile .tile-info { padding: 10px 2px 0 !important; background: none !important; }
+html[data-tema] .game-tile .tile-status, html[data-tema] .game-tile .tile-extras, html[data-tema] .game-tile .tile-fav-quick, html[data-tema] .game-tile .ugs-tj-fx,
+html[data-tema] .game-tile .tile-cat, html[data-tema] .game-tile .tile-avatar, html[data-tema] .game-tile .tile-downloads { display: none !important; }
+html[data-tema] .game-tile .tile-title { font-size: 15.5px !important; font-weight: 700 !important; line-height: 1.25 !important; letter-spacing: -.01em !important; color: var(--txt) !important; }
+html[data-tema] .game-tile .tile-meta { color: var(--txt3) !important; font-weight: 600 !important; font-size: 13px !important; gap: 6px !important; margin-top: 4px !important; }
+html[data-tema] .game-tile .tile-meta * { color: inherit !important; font-size: 13px !important; }
+html[data-tema] .game-tile:active .thumb-wrap { transform: scale(.98); transition: transform 120ms var(--v6-ease); }
+/* puesto en la fila «Top de la semana» */
+html[data-tema] .ugx-fila--top .ugx-fila-track { counter-reset: v6rk; }
+html[data-tema] .ugx-fila--top .game-tile { counter-increment: v6rk; }
+html[data-tema] .ugx-fila--top .game-tile .thumb-wrap::after {
+  content: counter(v6rk); position: absolute; left: 8px; bottom: 8px; width: 30px; height: 30px; border-radius: 10px; display: flex; align-items: center; justify-content: center;
+  background: rgba(10,11,15,.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border: 1px solid var(--v6-bd); font-weight: 800; font-size: 15px; color: #fff; font-family: 'Manrope', sans-serif;
+}
+
+/* ── Barra inferior de cristal: cinco pestañas iguales, Nexa plano ── */
+html[data-tema] #bottom-nav { background: rgba(14,16,21,.66) !important; -webkit-backdrop-filter: blur(26px) saturate(1.7); backdrop-filter: blur(26px) saturate(1.7); border: 1px solid rgba(255,255,255,.09) !important; box-shadow: var(--v6-hi), 0 20px 50px -20px rgba(0,0,0,.9) !important; }
+html[data-tema] #bottom-nav .nav-tab { color: var(--txt3) !important; background: none !important; }
+html[data-tema] #bottom-nav .nav-tab span { font-size: 11px !important; font-weight: 700 !important; margin-top: 2px !important; position: static !important; }
+html[data-tema] #bottom-nav .nav-tab ion-icon { font-size: 24px !important; }
+html[data-tema] #bottom-nav .nav-tab.active { color: var(--txt) !important; }
+html[data-tema] #bottom-nav .nav-tab.active ion-icon { color: var(--v6-g) !important; }
+html[data-tema] #bottom-nav .nav-dot { display: none !important; }
+html[data-tema] #bottom-nav .ug-nav-pill { border-radius: 16px !important; background: rgba(54,224,138,.1) !important; border: 1px solid rgba(54,224,138,.2) !important; box-shadow: none !important; }
+html[data-tema] #bottom-nav .nav-tab { flex: 1 1 0; min-width: 0; }   /* cinco botones del mismo ancho (Nexa incluido) */
+html[data-tema] #bottom-nav .nav-nexus { transform: none !important; margin-top: 0 !important; }
+html[data-tema] #bottom-nav .nav-nexus .nav-nexus-ring { width: auto !important; height: auto !important; margin: 0 !important; padding: 0 !important; transform: none !important; background: none !important; border: 0 !important; box-shadow: none !important; clip-path: none !important; border-radius: 0 !important; animation: none !important; }
+html[data-tema] #bottom-nav .nav-nexus .nav-nexus-ring::before, html[data-tema] #bottom-nav .nav-nexus .nav-nexus-ring::after { display: none !important; }
+html[data-tema] #bottom-nav .nav-nexus ion-icon { color: var(--v6-g) !important; }
+
+/* ── Botones flotantes: discretos y de cristal (la música necesita su control) ── */
+html[data-tema] #tut-fab, html[data-tema] .ugm .ugm-btn { clip-path: none !important; border-radius: 50% !important; width: 40px !important; height: 40px !important; background: rgba(20,22,28,.6) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi), 0 10px 24px -12px rgba(0,0,0,.9) !important; -webkit-backdrop-filter: var(--v6-blur); backdrop-filter: var(--v6-blur); }
+
+html[data-tema] #output .ugc [data-ver] { background: var(--v6-g) !important; color: var(--v6-ink) !important; box-shadow: 0 10px 24px -12px rgba(54,224,138,.8), inset 0 1px 0 rgba(255,255,255,.35) !important; font-weight: 800 !important; }
+
+/* ══ Ficha: la portada no va encajada — se funde con un brillo de su propio color ══ */
+html[data-tema] #detail-sheet.ds-tienda { background: hsl(var(--dsh) 38% 7%) !important; }
+html[data-tema] #detail-sheet .v6-amb {
+  position: absolute; left: -15%; right: -15%; top: -60px; height: 560px; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center; filter: blur(52px) saturate(1.8); opacity: .6;
+  -webkit-mask-image: linear-gradient(180deg, #000 25%, transparent 100%); mask-image: linear-gradient(180deg, #000 25%, transparent 100%);
+}
+html[data-tema] #detail-sheet.ds-tienda > *:not(.v6-amb) { position: relative; z-index: 1; }
+html[data-tema] #detail-sheet.ds-tienda > .sheet-close { position: absolute !important; z-index: 6 !important; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-media { margin: 0 !important; border-radius: 0 !important; aspect-ratio: 16 / 11 !important; background: transparent !important; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-media img {
+  -webkit-mask-image: linear-gradient(180deg, #000 52%, rgba(0,0,0,.55) 76%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(180deg, #000 52%, rgba(0,0,0,.55) 76%, transparent 100%), linear-gradient(90deg, transparent 0, #000 7%, #000 93%, transparent 100%); mask-composite: intersect;
+}
+html[data-tema] #detail-sheet.ds-tienda .sheet-media-overlay { background: linear-gradient(180deg, rgba(0,0,0,.35) 0, transparent 28%) !important; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-handle { position: absolute !important; left: 50%; margin: 10px 0 0 -18px !important; z-index: 7 !important; background: rgba(255,255,255,.45) !important; }
+/* el contenido sube sobre la portada desvanecida */
+html[data-tema] #detail-sheet.ds-tienda .sheet-scroll { background: transparent !important; margin-top: -64px !important; padding: 0 20px 40px !important; display: flex !important; flex-direction: column !important; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-scroll > * { order: 20; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-header { order: 1; justify-content: flex-start !important; text-align: left !important; margin: 0 0 12px !important; }
+html[data-tema] #detail-sheet.ds-tienda #ds-author { order: 2; }
+html[data-tema] #detail-sheet.ds-tienda #ds-tienda { order: 3; }
+html[data-tema] #detail-sheet.ds-tienda #ds-status { order: 4; }
+html[data-tema] #detail-sheet.ds-tienda #ds-compat { order: 5; }
+html[data-tema] #detail-sheet.ds-tienda #ds-desc { order: 6; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-cat, html[data-tema] #detail-sheet.ds-tienda .sheet-title { text-align: left !important; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-cat { font-size: 13.5px !important; font-weight: 700 !important; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-title { font-weight: 800 !important; font-size: clamp(1.7rem, 7.6vw, 2.2rem) !important; line-height: 1.06 !important; letter-spacing: -.03em !important; text-shadow: 0 2px 24px rgba(0,0,0,.45); }
+/* autor: avatar, nombre, insignias en una línea y «Ver perfil» a la derecha */
+html[data-tema] #detail-sheet.ds-tienda .sheet-author { justify-content: flex-start !important; align-items: center !important; gap: 12px !important; margin: 0 !important; padding: 0 !important; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-author .author-avatar { width: 40px !important; height: 40px !important; border-radius: 50% !important; flex: none; }
+html[data-tema] #detail-sheet.ds-tienda .author-info { text-align: left !important; align-items: flex-start !important; min-width: 0; }
+html[data-tema] #detail-sheet.ds-tienda .author-name { font-size: 16px !important; font-weight: 700 !important; }
+html[data-tema] #detail-sheet.ds-tienda .author-sub, html[data-tema] #detail-sheet.ds-tienda .author-arrow { display: none !important; }
+html[data-tema] #detail-sheet.ds-tienda .ugs-ins-autor { justify-content: flex-start !important; margin-top: 3px !important; }
+html[data-tema] #detail-sheet.ds-tienda .ugs-ins { background: none !important; border: 0 !important; padding: 0 8px 0 0 !important; font-size: 13px !important; color: var(--txt2) !important; }
+html[data-tema] #detail-sheet .v6-perfil { margin-left: auto; flex: none; height: 36px; padding: 0 16px; border-radius: 999px; background: var(--v6-glass-2); border: 1px solid var(--v6-bd); box-shadow: var(--v6-hi); color: var(--txt); font-weight: 700; font-size: 14px; }
+/* fila de 4 datos */
+html[data-tema] #detail-sheet .v6-stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 18px 0; padding: 14px 0; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); }
+html[data-tema] #detail-sheet .v6-stats div { text-align: center; border-left: 1px solid rgba(255,255,255,.08); min-width: 0; }
+html[data-tema] #detail-sheet .v6-stats div:first-child { border: 0; }
+html[data-tema] #detail-sheet .v6-stats b { display: block; font-size: 17px; font-weight: 800; color: var(--txt); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 4px; }
+html[data-tema] #detail-sheet .v6-stats span { font-size: 12px; color: var(--txt3); font-weight: 600; }
+/* lo que la fila de 4 datos ya resume */
+html[data-tema] #detail-sheet.ds-tienda #dst-val, html[data-tema] #detail-sheet.ds-tienda .dst-precio, html[data-tema] #detail-sheet.ds-tienda #dst-chips, html[data-tema] #detail-sheet.ds-tienda .sheet-stats { display: none !important; }
+/* acción: botón verde a lo ancho + corazón de cristal, sin caja alrededor */
+html[data-tema] #detail-sheet.ds-tienda .dst-panel { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-tema] #detail-sheet.ds-tienda .dst-acc { display: flex !important; gap: 10px !important; width: 100%; }
+html[data-tema] #detail-sheet #ds-tienda #ds-download {
+  flex: 1; height: 56px; display: flex !important; align-items: center; justify-content: center; gap: 10px;
+  background: var(--v6-g) !important; color: var(--v6-ink) !important; border: 0 !important; border-radius: 17px !important; font-weight: 800 !important; font-size: 17px !important;
+  box-shadow: 0 14px 32px -12px rgba(54,224,138,.75), inset 0 1px 0 rgba(255,255,255,.35) !important; transition: transform 140ms var(--v6-ease);
+}
+html[data-tema] #detail-sheet #ds-tienda #ds-download::before { display: none !important; }
+html[data-tema] #detail-sheet #ds-tienda #ds-download ion-icon { color: var(--v6-ink) !important; }
+html[data-tema] #detail-sheet #ds-tienda #ds-download:active { transform: scale(.97); }
+html[data-tema] #detail-sheet.ds-tienda .dst-fav { width: 56px !important; height: 56px !important; flex: none; border-radius: 17px !important; background: var(--v6-glass-2) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi) !important; -webkit-backdrop-filter: var(--v6-blur); backdrop-filter: var(--v6-blur); }
+html[data-tema] #detail-sheet .v6-nota { font-size: 13px; color: var(--txt3); text-align: center; margin: 10px 0 4px; line-height: 1.45; }
+html[data-tema] #detail-sheet .v6-nota:empty { display: none; }
+/* compatibilidad: fila de cristal; descripción con su título */
+html[data-tema] #detail-sheet.ds-tienda #ds-compat { margin-top: 16px; }
+html[data-tema] #detail-sheet.ds-tienda .ucx { background: var(--v6-glass) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi) !important; border-radius: 18px !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+html[data-tema] #detail-sheet.ds-tienda #ds-desc { font-size: 15.5px !important; line-height: 1.55 !important; color: var(--txt2) !important; }
+html[data-tema] #detail-sheet.ds-tienda #ds-desc::before { content: 'Acerca de'; display: block; font-size: 18px; font-weight: 800; color: var(--txt); margin: 22px 0 6px; letter-spacing: -.01em; }
+html[data-tema] #detail-sheet.ds-tienda #ds-desc::first-letter { text-transform: uppercase; }
+
+/* ── Ajustes de medida ── */
+html[data-tema] #detail-sheet.ds-tienda .sheet-scroll { overflow-x: hidden !important; }
+html[data-tema] #detail-sheet.ds-tienda .sheet-scroll > * { min-width: 0 !important; max-width: 100% !important; }
+html[data-tema] .ugx-fila-track .game-tile { width: 148px !important; min-width: 148px !important; max-width: 148px !important; flex: 0 0 148px !important; }
+html[data-tema] .game-tile .tile-info { display: block !important; height: auto !important; min-height: 0 !important; }
+html[data-tema] .game-tile .tile-meta { display: flex !important; align-items: center; position: static !important; }
+html[data-tema] .game-tile .tile-title { display: -webkit-box !important; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin: 0 !important; }
+html[data-tema] #detail-sheet.ds-tienda { overflow: clip !important; }
+/* nada del contenido se aplasta (la galería de miniaturas quedaba en una franja bajo «Acerca de») */
+html[data-tema] #detail-sheet.ds-tienda .sheet-scroll > * { flex-shrink: 0; }
+/* puntos del carrusel por encima del título que sube sobre la portada */
+html[data-tema] #detail-sheet.ds-tienda .ds-car-dots { bottom: 72px; }
+/* con un reproductor arriba, el título no tapa sus controles */
+html[data-tema] #detail-sheet.ds-tienda.ds-media-video .sheet-scroll { margin-top: 0 !important; }
+html[data-tema] #detail-sheet.ds-tienda.ds-media-video .ds-car-dots { bottom: 8px; }
+html[data-tema] #detail-sheet .v6-amb { left: 0 !important; right: 0 !important; }
+html[data-tema] .ugx-fila-track { gap: 12px !important; grid-auto-columns: 148px !important; }
+/* la fila nunca ensancha la página: se desplaza por dentro */
+html[data-tema] .ugx-fila { max-width: 100% !important; min-width: 0 !important; }
+html[data-tema] .ugx-fila-track { min-width: 0 !important; max-width: 100% !important; overflow-x: auto !important; overscroll-behavior-x: contain; }
+/* los hijos de la cuadrícula del catálogo no empujan el ancho de las columnas (las filas tienen tarjetas de 148 px) */
+html[data-tema] #output > * { min-width: 0 !important; }
+/* en las filas horizontales, un deslizamiento vertical sigue moviendo la página */
+html[data-tema] .ugx-fila-track { overflow-y: hidden !important; overscroll-behavior-y: auto !important; }
+
+/* ══ Perfil propio (pestaña Perfil) · mismo lenguaje que el perfil público v6 ══ */
+html[data-tema] #profile-view .pf2-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; overflow: visible !important; background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+html[data-tema] #profile-view .pf-amb { position: absolute; left: 0; right: 0; top: -40px; height: 560px; z-index: -1; pointer-events: none; background-size: cover; background-position: center; filter: blur(50px) saturate(1.8); opacity: .55; -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 100%); mask-image: linear-gradient(180deg, #000 30%, transparent 100%); }
+html[data-tema] #profile-view .pf2-cover { order: 1; height: 240px !important; aspect-ratio: auto !important; border-radius: 0 !important; margin: 0 -16px !important; clip-path: none !important; border: 0 !important; box-shadow: none !important;
+  -webkit-mask-image: linear-gradient(180deg, #000 45%, rgba(0,0,0,.5) 72%, transparent 100%), linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(180deg, #000 45%, rgba(0,0,0,.5) 72%, transparent 100%), linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%); mask-composite: intersect; }
+html[data-tema] #profile-view .pf2-cover::before, html[data-tema] #profile-view .pf2-cover::after { display: none !important; }
+html[data-tema] #profile-view .pf2-cover-share, html[data-tema] #profile-view .pf2-cover-btn { background: rgba(12,14,18,.45) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); clip-path: none !important; }
+html[data-tema] #profile-view .pf2-head { order: 2; margin-top: -74px !important; padding: 0 !important; display: block !important; position: relative; z-index: 2; }
+html[data-tema] #profile-view .pf2-avatar-wrap { display: inline-block !important; width: fit-content !important; }
+html[data-tema] #profile-view .pf2-avatar { width: 104px !important; height: 104px !important; border-radius: 50% !important; clip-path: none !important; border: 3px solid #0B0D11 !important; box-shadow: 0 16px 40px -16px rgba(0,0,0,.9) !important; }
+html[data-tema] #profile-view .pf2-avatar img { border-radius: 50% !important; }
+html[data-tema] #profile-view .pf2-info { order: 3; padding: 12px 0 0 !important; text-align: left !important; }
+html[data-tema] #profile-view .pf2-name { font-size: 30px !important; font-weight: 800 !important; letter-spacing: -.03em !important; line-height: 1.1; justify-content: flex-start !important; gap: 8px !important; color: var(--txt) !important; }
+html[data-tema] #profile-view .pf-handle { font-size: 15px; color: var(--txt2); font-weight: 600; margin-top: 2px; }
+html[data-tema] #profile-view .pf-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+html[data-tema] #profile-view .pf-pills:empty { display: none; }
+html[data-tema] #profile-view .pf-pill, html[data-tema] #profile-view .pf2-xp:not(:empty) { height: 30px; padding: 0 12px; border-radius: 999px; background: var(--v6-glass); border: 1px solid var(--v6-bd); box-shadow: var(--v6-hi); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); font-size: 13px; font-weight: 700; color: var(--txt); display: inline-flex; align-items: center; }
+html[data-tema] #profile-view .pf-pill.oro { color: #F5C451; border-color: rgba(245,196,81,.3); background: rgba(245,196,81,.08); }
+html[data-tema] #profile-view .pf2-xp:not(:empty) { margin-top: 8px; width: fit-content; }
+html[data-tema] #profile-view .pf2-bio { font-size: 15.5px !important; color: var(--txt2) !important; margin-top: 12px !important; text-align: left !important; }
+/* acciones: «Editar perfil» ancho y el resto como botones de cristal */
+html[data-tema] #profile-view .pf2-actions { order: 4; display: flex !important; gap: 10px !important; margin-top: 18px !important; padding: 0 !important; justify-content: flex-start !important; }
+html[data-tema] #profile-view .pf2-btn { height: 52px !important; border-radius: 16px !important; clip-path: none !important; background: var(--v6-glass-2) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi) !important; color: var(--txt) !important; font-weight: 800 !important; font-size: 16px !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html[data-tema] #profile-view .pf2-actions > .pf2-btn:first-child { flex: 1; }
+html[data-tema] #profile-view .pf2-btn-icon { width: 52px !important; min-width: 52px !important; padding: 0 !important; flex: none !important; }
+html[data-tema] #profile-view .pf2-btn-danger { color: #FF8A8A !important; }
+/* fila de 4 datos */
+html[data-tema] #profile-view .pf2-stats { order: 5; display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)) !important; margin: 18px 0 0 !important; padding: 14px 0 !important; border-top: 1px solid rgba(255,255,255,.08); border-bottom: 1px solid rgba(255,255,255,.08); background: none !important; box-shadow: none !important; }
+html[data-tema] #profile-view .pf2-stat { display: flex !important; flex-direction: column; align-items: center; text-align: center; border: 0 !important; border-left: 1px solid rgba(255,255,255,.08) !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; padding: 0 !important; color: var(--txt) !important; }
+html[data-tema] #profile-view .pf2-stat:first-child { border-left: 0 !important; }
+html[data-tema] #profile-view .pf2-stat b { font-size: 19px !important; font-weight: 800 !important; font-variant-numeric: tabular-nums; }
+html[data-tema] #profile-view .pf2-stat span { font-size: clamp(10px, 3.1vw, 12px) !important; max-width: 100%; color: var(--txt3) !important; font-weight: 600 !important; }
+/* crear publicación: tarjeta de cristal */
+html[data-tema] #profile-view .pf2-create { order: 6; margin-top: 16px !important; border-radius: 18px !important; background: linear-gradient(160deg, rgba(54,224,138,.12), rgba(255,255,255,.03) 65%) !important; border: 1px solid rgba(54,224,138,.22) !important; box-shadow: var(--v6-hi) !important; clip-path: none !important; }
+html[data-tema] #profile-view .pf2-create-ico { background: var(--v6-g) !important; color: var(--v6-ink) !important; border-radius: 12px !important; clip-path: none !important; }
+/* pestañas Publicaciones / Videos: control segmentado */
+html[data-tema] #profile-view .hist-subnav { margin: 18px 0 14px !important; padding: 5px !important; gap: 6px; border-radius: 16px !important; background: rgba(20,22,28,.6) !important; border: 1px solid var(--v6-bd) !important; box-shadow: var(--v6-hi) !important; -webkit-backdrop-filter: var(--v6-blur); backdrop-filter: var(--v6-blur); }
+html[data-tema] #profile-view .hist-subnav-tab { flex: 1; border: 0 !important; border-radius: 12px !important; height: 38px; padding: 0 10px !important; font-size: 14px !important; font-weight: 700 !important; color: var(--txt2) !important; background: none !important; justify-content: center; }
+html[data-tema] #profile-view .hist-subnav-tab ion-icon { display: none !important; }
+html[data-tema] #profile-view .hist-subnav-tab.active { background: var(--txt) !important; color: #0A0B0F !important; }
+/* mis publicaciones: 2 columnas, portada vertical con su estado, título y descargas */
+html[data-tema] #profile-view .pf2-grid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 16px 12px !important; }
+html[data-tema] #profile-view .pf-card { min-width: 0; }
+html[data-tema] #profile-view .pf-card .pf2-tile { width: 100%; aspect-ratio: 4 / 5 !important; border-radius: 15px !important; overflow: hidden; position: relative; clip-path: none !important; box-shadow: 0 16px 30px -20px rgba(0,0,0,.9); }
+html[data-tema] #profile-view .pf-card .pf2-tile-meta, html[data-tema] #profile-view .pf-card .pf2-tile-badge { display: none !important; }
+html[data-tema] #profile-view .pf-est { position: absolute; right: 8px; top: 8px; z-index: 2; height: 24px; padding: 0 9px; border-radius: 8px; font-size: 11.5px; font-weight: 800; color: #fff; display: flex; align-items: center; gap: 5px; background: rgba(10,11,15,.62); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html[data-tema] #profile-view .pf-est i { width: 7px; height: 7px; border-radius: 50%; background: #36E08A; }
+html[data-tema] #profile-view .pf-est-warn i, html[data-tema] #profile-view .pf-est-pend i { background: #FFCC00; }
+html[data-tema] #profile-view .pf-est-bad i { background: #FF5A5A; }
+html[data-tema] #profile-view .pf-card-t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; text-align: left; width: 100%; font-size: 14.5px; font-weight: 700; line-height: 1.25; margin-top: 9px; color: var(--txt); background: none; border: 0; padding: 0; }
+html[data-tema] #profile-view .pf-card-d { font-size: 12.5px; color: var(--txt3); font-weight: 600; margin-top: 3px; }
+
+/* ── Perfil sin sesión ── */
+html[data-tema] #pf-not-logged.pf-guest { position: relative; text-align: center; padding: 40px 24px 120px !important; background: radial-gradient(60% 45% at 50% 18%, rgba(54,224,138,.18), transparent 70%) !important; }
+html[data-tema] .pf-guest .pf-guest-logo { height: 34px; width: auto; margin: 0 auto; display: block; }
+html[data-tema][data-modo="claro"] .pf-guest .pf-guest-logo { content: url(icons/logo-lurveta-claro.svg?v=2); }
+html[data-tema] .pf-guest h3 { font-size: 28px !important; font-weight: 800 !important; letter-spacing: -.035em !important; line-height: 1.1 !important; margin-top: 18px !important; color: var(--txt) !important; }
+html[data-tema] .pf-guest > p { font-size: 16px !important; color: var(--txt2) !important; margin-top: 10px !important; }
+html[data-tema] .pf-guest .pf-guest-ben { text-align: left; margin: 22px 0 20px; display: grid; gap: 10px; }
+html[data-tema] .pf-guest .pf-guest-ben > div { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border-radius: 18px; background: var(--v6-glass); border: 1px solid var(--v6-bd); box-shadow: var(--v6-hi); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html[data-tema] .pf-guest .pf-guest-ben > div > span { width: 40px; height: 40px; border-radius: 12px; background: rgba(54,224,138,.12); color: var(--v6-g); display: flex; align-items: center; justify-content: center; flex: none; font-size: 21px; }
+html[data-tema] .pf-guest .pf-guest-ben b { display: block; font-size: 15.5px; font-weight: 800; color: var(--txt); }
+html[data-tema] .pf-guest .pf-guest-ben small { font-size: 13.5px; color: var(--txt2); font-weight: 500; }
+html[data-tema] .pf-guest .btn-login-action { display: flex !important; width: 100%; height: 56px; align-items: center; justify-content: center; border-radius: 16px !important; background: var(--v6-g) !important; color: var(--v6-ink) !important; font-weight: 800 !important; font-size: 16.5px !important; clip-path: none !important; box-shadow: 0 12px 30px -12px rgba(54,224,138,.75), inset 0 1px 0 rgba(255,255,255,.35) !important; border: 0 !important; }
+html[data-tema] .pf-guest .pf-guest-login { display: flex; width: 100%; height: 52px; margin-top: 10px; align-items: center; justify-content: center; border-radius: 16px; background: var(--v6-glass-2); border: 1px solid var(--v6-bd); box-shadow: var(--v6-hi); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); font-weight: 700; font-size: 15px; color: var(--txt); }
+/* perfil propio: márgenes laterales y una sola tipografía */
+html[data-tema] #profile-view #pf-logged { padding: 0 20px; }
+html[data-tema] #profile-view .pf2-cover { margin: 0 -20px !important; }
+html[data-tema] #profile-view *:not(ion-icon):not(svg), html[data-tema] #pf-not-logged * { font-family: 'Manrope', system-ui, sans-serif !important; letter-spacing: normal !important; }
+html[data-tema] #profile-view .pf2-name, html[data-tema] .pf-guest h3 { letter-spacing: -.03em !important; }
+html[data-tema] .pf-guest .pf-guest-ben ion-icon { color: var(--v6-g) !important; }
+html[data-tema] #profile-view [class*="subnav"] { border-bottom: 0 !important; }
+/* pestañas del perfil propio (Publicaciones / Videos / Colecciones): control segmentado de cristal */
+html[data-tema] #profile-view #pf-tabs { display: flex !important; gap: 6px; margin: 18px 0 14px !important; padding: 5px !important; border-radius: 16px !important; border: 1px solid var(--v6-bd) !important; background: rgba(20,22,28,.6) !important; box-shadow: var(--v6-hi) !important; -webkit-backdrop-filter: var(--v6-blur); backdrop-filter: var(--v6-blur); }
+html[data-tema] #profile-view #pf-tabs .perfil-tab { flex: 1; height: 38px; padding: 0 8px !important; border: 0 !important; border-radius: 12px !important; background: none !important; color: var(--txt2) !important; font-size: 14px !important; font-weight: 700 !important; justify-content: center; box-shadow: none !important; }
+html[data-tema] #profile-view #pf-tabs .perfil-tab::after, html[data-tema] #profile-view #pf-tabs .perfil-tab::before { display: none !important; }
+html[data-tema] #profile-view #pf-tabs .perfil-tab ion-icon { display: none !important; }
+html[data-tema] #profile-view #pf-tabs .perfil-tab.active { background: var(--txt) !important; color: #0A0B0F !important; }
+html[data-tema] #profile-view .pf2-stat b { color: var(--txt) !important; }
+html[data-tema] #profile-view .pf2-actions > .pf2-btn:first-child { white-space: nowrap; font-size: 15px !important; padding: 0 14px !important; }
+html[data-tema] #profile-view .pf2-btn-icon { width: 48px !important; min-width: 48px !important; }
+html[data-tema] #profile-view #pf-tabs { overflow-x: auto; scrollbar-width: none; }
+html[data-tema] #profile-view #pf-tabs::-webkit-scrollbar { display: none; }
+html[data-tema] #profile-view #pf-tabs .perfil-tab { flex: 1 0 auto; white-space: nowrap; }
+
+/* ── Perfil propio y Economía: sin la cabecera del catálogo (logo, buscador, Nexa, servicios, monedas, avisos).
+   Tienen su propia cabecera con «‹ Perfil» y navegación interna. biblioteca.html fija data-tab antes de pintar. ── */
+html[data-tema] body:is([data-tab="profile"], [data-tab="economia"]) #app-header { display: none !important; }
+/* En Economía (pagos, formularios y condiciones) la guía y el reproductor flotantes no tapan nada: vuelven al salir */
+html[data-tema] body[data-tab="economia"] :is(#tut-fab, .ugm:not(.on)) { display: none !important; }   /* con música sonando el control se queda: es la única forma de pararla */
+html[data-tema] body[data-tab="profile"] #profile-view { padding-top: env(safe-area-inset-top, 0px) !important; margin-top: 0 !important; }
+/* «Crear publicación» pasa al botón Publicar */
+html[data-tema] #profile-view .pf2-create { display: none !important; }
+/* fila de acciones: Publicar (verde, ancho) · chat · ajustes */
+html[data-tema] #profile-view .pf2-actions { align-items: stretch; }
+html[data-tema] #profile-view .pf-dd { position: relative; display: flex; }
+html[data-tema] #profile-view .pf-dd:first-child { flex: 1; }
+html[data-tema] #profile-view .pf-btn-publicar { flex: 1; width: 100%; gap: 8px; display: inline-flex !important; align-items: center; justify-content: center; background: var(--v6-g) !important; color: var(--v6-ink) !important; border: 0 !important; box-shadow: 0 12px 30px -12px rgba(54,224,138,.75), inset 0 1px 0 rgba(255,255,255,.35) !important; }
+html[data-tema] #profile-view .pf-btn-publicar ion-icon { font-size: 22px; color: var(--v6-ink) !important; }
+html[data-tema] #profile-view .pf-menu { position: absolute; top: calc(100% + 8px); left: 0; z-index: 60; min-width: 270px; padding: 6px; border-radius: 18px; background: rgba(20,22,28,.92); border: 1px solid rgba(255,255,255,.12); box-shadow: var(--v6-hi), 0 30px 60px -20px rgba(0,0,0,.9); -webkit-backdrop-filter: blur(24px) saturate(1.6); backdrop-filter: blur(24px) saturate(1.6); transform-origin: top left; animation: v6menu 160ms cubic-bezier(.23,1,.32,1); }
+html[data-tema] #profile-view .pf-menu[hidden] { display: none; }
+html[data-tema] #profile-view .pf-menu-der { left: auto; right: 0; transform-origin: top right; min-width: 230px; }
+@keyframes v6menu { from { opacity: 0; transform: scale(.96) translateY(-4px); } }
+html[data-tema] #profile-view .pf-menu button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; background: none; border: 0; color: var(--txt); text-align: left; }
+html[data-tema] #profile-view .pf-menu button:active { background: rgba(255,255,255,.08); }
+@media (hover: hover) and (pointer: fine) { html[data-tema] #profile-view .pf-menu button:hover { background: rgba(255,255,255,.06); } }
+html[data-tema] #profile-view .pf-menu ion-icon { font-size: 20px; width: 36px; height: 36px; padding: 8px; border-radius: 10px; background: rgba(54,224,138,.12); color: var(--v6-g); flex: none; }
+html[data-tema] #profile-view .pf-menu b { display: block; font-size: 15px; font-weight: 800; }
+html[data-tema] #profile-view .pf-menu small { display: block; font-size: 12.5px; color: var(--txt3); font-weight: 600; margin-top: 1px; }
+html[data-tema] #profile-view .pf-menu .peligro { color: #FF8A8A; }
+html[data-tema] #profile-view .pf-menu .peligro ion-icon { background: rgba(255,90,90,.12); color: #FF8A8A; }
+/* los menús de Publicar/Ajustes quedan por encima de las pestañas y la cuadrícula */
+html[data-tema] #profile-view .pf2-hero { z-index: 30; }
+html[data-tema] #profile-view .pf-menu { background: rgba(22,24,30,.98) !important; }
+
+/* ═══ NEW · lecturas de la comunidad (public/js/16-new.js) ═══
+   Espacio de lectura: tarjetas sueltas por entrada, columna cómoda y acento verde/turquesa. */
+/* ═══ Perfil: accesos que antes estaban en la barra inferior (Favoritos, Ganancias, Economía) ═══ */
+.pf-accesos { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 4px; }
+.pf-acceso { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 12px 12px 11px; border-radius: 16px; cursor: pointer; text-align: left;
+  color: var(--txt); background: var(--v6-glass); border: 1px solid var(--v6-bd); box-shadow: var(--v6-hi); transition: border-color 160ms var(--v6-ease), transform 160ms var(--v6-ease); }
+.pf-acceso:hover { border-color: rgba(54,224,138,.4); }
+.pf-acceso:active { transform: scale(.97); }
+.pf-acceso ion-icon { font-size: 22px; color: var(--v6-g); margin-bottom: 4px; }
+.pf-acceso:nth-child(3) ion-icon { color: #5AC8FA; }
+.pf-acceso b { font-size: 14.5px; font-weight: 800; }
+.pf-acceso small { font-size: 12px; color: var(--txt3); line-height: 1.3; max-width: 100%; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+@media (max-width: 380px) { .pf-acceso small { display: none; } }
+.ug-volver-perfil { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 10px; padding: 7px 12px 7px 8px; border-radius: 999px; cursor: pointer; font-weight: 700; font-size: 14px;
+  color: var(--txt2); background: var(--v6-glass); border: 1px solid var(--v6-bd); }
+.ug-volver-perfil:hover { color: var(--txt); }
+
+/* ═══ Explora Lurveta: enlaces rastreables al final del inicio (scripts/generar-paginas.js) ═══ */
+/* Portada (/): qué es Lurveta, visible. Arriba compacto (el catálogo es lo principal); con sesión, solo el título */
+.ug-intro { margin: 14px 0 0; }
+.ug-intro h1 { margin: 0; font-size: clamp(18px, 2.6vw, 24px); line-height: 1.3; font-weight: 800; color: var(--txt); letter-spacing: -.01em; }
+.ug-intro p { margin: 6px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--txt2); max-width: 72ch; }
+.ug-intro-cta { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; margin-top: 10px; }
+.ug-intro-btn { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; background: #36E08A; color: #06120B; font-weight: 800; font-size: 13.5px; text-decoration: none; }
+.ug-intro-link { color: var(--txt2); font-size: 13.5px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.ug-sobre { max-width: 1180px; margin: 28px auto 0; padding: 0 16px calc(var(--nav-h, 72px) + 24px); }
+.ug-sobre > summary { list-style: none; cursor: pointer; width: max-content; margin: 0 auto; padding: 8px 14px; border-radius: 999px; color: var(--txt2); font-size: 12.5px; font-weight: 600; opacity: .7; }
+.ug-sobre > summary::-webkit-details-marker { display: none; }
+.ug-sobre > summary::after { content: ' ▸'; }
+.ug-sobre[open] > summary::after { content: ' ▾'; }
+.ug-acerca { max-width: 1180px; margin: 14px auto 0; padding: 22px 0 0; border-top: 1px solid var(--v6-bd); color: var(--txt2); font-size: 14.5px; line-height: 1.55; }
+.ug-acerca h2, .ug-explora h2 { margin: 22px 0 8px; font-size: 18px; font-weight: 800; color: var(--txt); }
+.ug-acerca h2:first-child, .ug-explora h2:first-child { margin-top: 0; }
+.ug-acerca p { margin: 0 0 12px; max-width: 75ch; }
+.ug-acerca-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 14px 0 6px; }
+.ug-acerca-grid article { padding: 14px 16px; border: 1px solid var(--v6-bd); border-radius: 16px; background: var(--v6-glass); }
+.ug-acerca-grid h3 { margin: 0 0 6px; font-size: 15.5px; color: var(--txt); }
+.ug-acerca-grid ul, .ug-pasos { margin: 0; padding-left: 20px; }
+.ug-acerca-grid li, .ug-pasos li { margin: 4px 0; }
+.ug-acerca b, .ug-reune dt { color: var(--txt); font-weight: 700; }
+.ug-reune { display: grid; gap: 10px 18px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: 6px 0 0; }
+.ug-reune dd { margin: 2px 0 0; }
+.ug-legal { margin: 18px 0 0; font-size: 12.5px; color: var(--txt2); line-height: 1.6; }
+.ug-legal a { color: var(--txt2); }
+.ug-explora { max-width: 1180px; margin: 28px auto 0; padding: 18px 0 0; border-top: 1px solid var(--v6-bd); }
+.ug-explora h3 { margin: 16px 0 8px; font-size: 14px; font-weight: 800; color: var(--txt2); }
+.ug-explora h3:first-child { margin-top: 0; }
+.ug-explora .links { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ug-explora .links a { display: inline-block; padding: 6px 11px; border-radius: 999px; border: 1px solid var(--v6-bd); background: var(--v6-glass); color: var(--txt2); font-size: 13px; text-decoration: none; }
+.ug-explora .links a:hover { color: var(--txt); border-color: rgba(54,224,138,.4); }
