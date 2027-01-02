@@ -11,7 +11,7 @@ in vec2 p;void main(){gl_Position=vec4(p,0,1);}`;
 precision highp float;
 uniform vec2 C;uniform float F,T,Q;uniform vec3 O,B;uniform vec3 col[5];uniform vec4 sol[5];uniform float ax[5];uniform vec2 giro;
 out vec4 sale;
-const float AM=.52,SO=.62,D=7.,TH=.5,RA=1.05,ES=1.95,HT=5.2;
+const float AM=.62,SO=.62,D=7.,TH=.5,RA=1.05,ES=1.95,HT=5.2;
 float h1(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ruido(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+1.),f.x),f.y);}
 float yeso(vec2 p){return ruido(p*1.1)*.5+ruido(p*2.7+7.)*.3+ruido(p*9.+3.)*.2;}
@@ -105,7 +105,7 @@ void main(){
     vec3 e=traza(p+vec3(0,.001,0),r,px*2.5,true,t2);c=mix(c,e,k);}
   // la bolita del menú, encendida: va adelante y te guía
   vec3 m=B-O;float s=dot(m,rd);if(s>.1){float d=length(m-rd*s);float R=.055;vec3 h=vec3(1.,.60,.24);c+=h*Q*(.030/(d*d*5.+.02))*.45;c=mix(c,vec3(1.,.80,.52)*1.5,smoothstep(R+s*px,R-s*px,d)*min(1.,Q*1.4));}
-  c=1.-exp(-c*1.5);c=pow(c,vec3(.4545));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.06);
+  c=1.-exp(-c*2.7);c=pow(c,vec3(.4545));c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.06);
   c+=(h1(gl_FragCoord.xy+fract(T)*61.)-.5)/255.*1.6;sale=vec4(c,1);
 }`;
   const pr = gl.createProgram(), par = gl.getExtension('KHR_parallel_shader_compile'), U = {};
