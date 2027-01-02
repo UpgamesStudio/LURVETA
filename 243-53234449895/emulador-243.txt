@@ -1,0 +1,160 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 02:30 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAACdSM4FpApmuWoWs21htOQzZ0Hi+T4nMSj79RLMt/s5gIs2fcMu9P3/5PjNAlJm2YO7adpb9QM+wDHKQArfvmn62ScOCJZtpyrqC1xIMWA8LzPuMh6J+6X3Kb2UCBqQjpeeugITQRZg83ZFnHI8jwU3uJcPDGQbG/EfMfUta8U7sQeP9SpVijTrxRwlPOl3sZr7U2E2Rwh/xuxPy42YOgyfiTNr+Y6OKHr17k7flndHQuCFvMuIFimoHsNcwytIQgJkrcLdjlWj/jSeWFUKHIpIYypmWlYA9Keq0ifXNU/F+Gs6IsgryGL5ZAQSI4vuuyC2AxK6gqGFcHp4QLCXCMtT6kq7FAP9u1rStn4PkcRIFqXa2mPM5mKkpSzz7FEouo2wwAFt36HeyxlK8FBCj4u7Lxlm/OF0KzYDS9Emr6IPpIiaOIiKzdV1PcfwmIjeV8IwuL6aPbbFJKzWMQ5Twy5tK1EY4Kw21hyH4dDhoFKMyP+MhqObBR0ILrtFjXZQBqIKnvmmVtQ7gAmTqe0l81hHl/Sc+KfLv5QeY9hu4YQfQ+fjX5XdhLFm26V5/tOiV1wzoMkrmUU+b0ylG7rMMFXJVzeybHXOIME9k5iY09u4GswjA1qEon6gYPHNwnhKWHE4AeppbimcK1I4/N7cLNTly41qmhwXvcCGJDEUXf4Uy8MsKjgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fcd24001000 as it is in the protected range from 0x7fcc84000000 to 0x7fcd24200000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 33454 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.lurveta.nexa][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.youtube][com.google.android.apps.wellbeing][com.android.systemui][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ h1 400 letras «» contando
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «\(A Nati\|En este chat\)»
+h1 cuenta: en el chat, 400 letras «» contando · esperado 1 · muy largo 0 · partido 0 · preguntó 1 · salió 1
+  01-02 02:33:05.410 panel: pedido aceptado
+  01-02 02:33:08.369 paso: Escribí «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…» en el chat de Nati. No lo he en
+  01-02 02:33:12.800 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 02:33:15.088 mensajes: enviado y comprobado (1 de 1)
+  01-02 02:33:15.119 paso: Le envié a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»
+  01-02 02:33:15.125 fin ok=true codigo= pasos=2
+  01-02 02:33:15.663 panel: dice «Le envié a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»»
+  01-02 02:33:22.292 panel: pregunta si necesita algo más
+  01-02 02:33:22.327 panel: dice «¿Necesitas algo más?»
+  01-02 02:33:26.243 conversación: abierta, escucho sin «nexa»
+  01-02 02:33:26.244 panel: escuchando (conversación abierta)
+  01-02 02:33:26.254 panel: tono de escucha
+  01-02 02:33:34.435 conversación: cerrada por silencio
+  01-02 02:33:34.436 panel: tono de fin
+@@ fin h1
+@@ h2 950 letras «» contando
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «\(A Nati\|En este chat\)»
+h2 cuenta: en el chat, 950 letras «» contando · esperado 1 · muy largo 0 · partido 0 · preguntó 1 · salió 1
+  01-02 02:33:51.265 panel: pedido aceptado
+  01-02 02:33:52.592 paso: Escribí «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…» en el chat de Nati. No lo he en
+  01-02 02:33:55.893 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 02:33:56.558 mensajes: enviado y comprobado (1 de 1)
+  01-02 02:33:56.586 paso: Le envié a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»
+  01-02 02:33:56.588 fin ok=true codigo= pasos=2
+  01-02 02:33:56.849 panel: dice «Le envié a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»»
+  01-02 02:34:03.441 panel: pregunta si necesita algo más
+  01-02 02:34:03.472 panel: dice «¿Necesitas algo más?»
+  01-02 02:34:07.330 conversación: abierta, escucho sin «nexa»
+  01-02 02:34:07.371 panel: escuchando (conversación abierta)
+  01-02 02:34:07.388 panel: tono de escucha
+  01-02 02:34:15.407 conversación: cerrada por silencio
+  01-02 02:34:15.408 panel: tono de fin
+@@ fin h2
+=== PROGRAMADO Y RUTINA, CON TEXTO LARGO ===
+@@ g1 programado 420 letras «espera» contando
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños 
+g1 cuenta: programado de 420 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+  01-02 02:35:25.714 panel: dice «Son las 2:35 de la madrugada: voy a escribirle a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío
+  01-02 02:35:32.238 panel: escuchando (una respuesta)
+  01-02 02:35:33.140 programada: frenada por voz
+  01-02 02:35:33.171 panel: dice «Listo, no la hago.»
+@@ fin g1
+@@ g2 programado 420 letras «no» leyendo
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños 
+g2 cuenta: programado de 420 letras «no» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+  01-02 02:37:10.582 panel: frena lo que iba a hacer, lo confirma y sigue oyendo
+  01-02 02:37:10.583 panel: botón tocado
+  01-02 02:37:10.583 programada: frenada por voz
+  01-02 02:37:10.592 panel: dice «Listo, no la hago.»
+@@ fin g2
+@@ g3 programado 800 letras «» contando
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños 
+g3 cuenta: programado de 800 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 1
+  01-02 02:38:53.137 panel: escuchando (una respuesta)
+  01-02 02:38:58.474 programada: la hago ahora
+  01-02 02:38:58.869 mensajes: el trato sale de lo dictado (de tú), sin preguntar
+  01-02 02:38:58.874 mensajes: la persona estaba en com.google.android.apps.nexuslauncher
+  01-02 02:39:04.164 prueba: WAFALSO ENVIADO mensaje a Nati: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 02:39:05.315 mensajes: enviado y comprobado (1 de 1)
+  01-02 02:39:05.321 mensajes: vuelvo al inicio
+  01-02 02:39:05.322 paso: Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»
+  01-02 02:39:05.324 fin ok=true codigo= pasos=1
+  01-02 02:39:06.176 panel: dice «Le envié a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina…»»
+@@ fin g3
+@@ g4 programado 1300 letras «espera» contando
+dice «En un minuto, le escribo a Nati por WhatsApp: «Salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños 
+g4 cuenta: programado de 1300 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+  01-02 02:40:37.439 panel: escuchando (una respuesta)
+  01-02 02:40:38.803 programada: frenada por voz
+  01-02 02:40:38.940 panel: dice «Listo, no la hago.»
+@@ fin g4
+@@ g5 rutina 420 letras «espera» contando
+dice «Todos los días, a las 2:42 de la tarde, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío r
+NO LLEGÓ A TIEMPO: 1 × «programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo»
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+g5 cuenta: rutina de 420 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+  01-02 02:44:21.720 panel: ya estaba callada, no tomo lo que llegó tarde
+@@ fin g5
+@@ g6 rutina 420 letras «no» leyendo
+dice «Todos los días, a las 2:46 de la tarde, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío r
+NO LLEGÓ A TIEMPO: 1 × «programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo»
+g6 cuenta: rutina de 420 letras «no» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+  01-02 02:47:42.486 panel: callada por la persona
+  01-02 02:47:42.486 panel: tono de fin
+@@ fin g6
+@@ g7 rutina 420 letras «» contando
+dice «Todos los días, a las 2:50 de la tarde, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío r
+NO LLEGÓ A TIEMPO: 1 × «programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo»
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+g7 cuenta: rutina de 420 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 0
+@@ fin g7
+--- FIN DEL 243 ---
+CIERRES de más: 0

@@ -1,0 +1,22 @@
+✓ h1 en el chat, 400 letras «» contando
+✓ h2 en el chat, 950 letras «» contando
+✓ g1 programado de 420 letras «espera» contando
+✓ g2 programado de 420 letras «no» leyendo
+✓ g3 programado de 800 letras «» contando
+✓ g4 programado de 1300 letras «espera» contando
+✓ g5 rutina de 420 letras «espera» contando
+✓ g6 rutina de 420 letras «no» leyendo
+✗ g7 rutina de 420 letras «» contando
+✓ se probaron todas
+✓ Nexa no se reinició sola
+h1 cuenta: en el chat, 400 letras «» contando · esperado 1 · muy largo 0 · partido 0 · preguntó 1 · salió 1
+h2 cuenta: en el chat, 950 letras «» contando · esperado 1 · muy largo 0 · partido 0 · preguntó 1 · salió 1
+g1 cuenta: programado de 420 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+g2 cuenta: programado de 420 letras «no» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+g3 cuenta: programado de 800 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 1
+g4 cuenta: programado de 1300 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+g5 cuenta: rutina de 420 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+g6 cuenta: rutina de 420 letras «no» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+g7 cuenta: rutina de 420 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 0
+CIERRES de más: 0
+TRAMO 243: 10 bien · 1 mal
