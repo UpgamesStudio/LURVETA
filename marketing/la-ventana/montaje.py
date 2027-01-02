@@ -17,7 +17,7 @@ C = lambda compas, cuadro: compas * COMPAS + cuadro - 1
 # texto, entra, sale, (x, y) del borde izquierdo o del centro (c) en 4K, (centro x, y) en vertical
 TEXTOS = [
     ('hora', C(0, 37), C(1, 2), (2150, 1690), (540, 1480)), ('duermen', C(1, 8), C(1, 66), (1950, 1560), (540, 1420)), ('tuno', C(1, 37), C(1, 66), (1950, 1800), (540, 1560)),
-    ('idea', C(2, 55), C(3, 66), (170, 1590), (540, 1560)), ('carpeta', C(5, 19), C(5, 68), (190, 1650), (540, 1480)),
+    ('idea', C(2, 55), C(3, 66), (170, 1590), (540, 1560)), ('carpeta', C(5, 19), C(5, 68), (190, 1705), (540, 1480)),
     ('mil', C(6, 19), C(7, 1), ('c', 210), (540, 330)), ('ninguno', C(7, 10), C(7, 66), ('c', 210), (540, 330)),
     ('ysi', C(8, 10), C(8, 70), ('c', 1660), (540, 1400)), ('esto', C(9, 10), C(9, 68), ('c', 1850), (540, 1470)),
     ('apoya', C(15, 19), C(16, 10), ('c', 1800), (540, 1480)), ('noventa', C(16, 19), C(17, 12), ('c', 1740), (540, 1430)), ('nota', C(16, 28), C(17, 12), ('c', 1985), (540, 1740)), ('tuyo', C(17, 19), C(17, 70), ('c', 1800), (540, 1480)),
@@ -65,7 +65,7 @@ def pon(img, n, f, e, s, ph, pv):
     z[:] = z * (1 - al[r][..., None] * v) + rgb[r] * v
     if not oscuro: z[:] = 1 - (1 - z) * (1 - np.clip(halo[r] * v * (.16 + .75 * calor), 0, 1))
 def cuadro(f):
-    a = plano(f); pq = cv2.resize(a, (W // 8, H // 8), interpolation=cv2.INTER_AREA); br = np.clip(pq - .62, 0, 1) * np.array([.62, .84, 1.12], np.float32)   # resplandor cálido de lo que brilla
+    a = plano(f); pq = cv2.resize(a, (W // 8, H // 8), interpolation=cv2.INTER_AREA); br = np.clip(pq - .68, 0, 1) * np.array([.62, .84, 1.12], np.float32)   # resplandor cálido de lo que brilla
     gl = cv2.GaussianBlur(br, (0, 0), 5 * W / 3840 * 2) * .55 + cv2.GaussianBlur(br, (0, 0), 22 * W / 3840 * 2) * .6; a = 1 - (1 - a) * (1 - np.clip(cv2.resize(gl, (W, H), interpolation=cv2.INTER_LINEAR), 0, 1))
     if 'vi' not in _m:
         y, x = np.mgrid[-1:1:H * 1j, -1:1:W * 1j].astype(np.float32); _m['vi'] = (1 - .26 * np.clip((x * x + y * y) / 2, 0, 1) ** 1.3)[..., None]
