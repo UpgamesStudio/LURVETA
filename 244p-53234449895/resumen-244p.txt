@@ -1,0 +1,64 @@
+✓ «sí» fin
+✓ «contéstele» fin
+✓ «no, contéstele» fin
+✓ «conteste pues» fin
+✓ «pásemela» fin
+✓ «cójala» fin
+✓ «hágale» fin
+✓ «no importa, contesta» fin
+✓ «rechácela» fin
+✓ «cuélguele» fin
+✓ «no gracias» fin
+✓ «no la conteste» fin
+✓ «más tarde» fin
+✓ «cancela» fin
+✓ «no la rechace» fin
+✓ «quién es» fin
+✓ «déjela que suene» fin
+✓ «silencio» fin
+✓ «espere un momento» fin
+✓ «contéstale» encima
+✓ «no gracias» encima
+✓ «rechácela» encima
+✓ «no la rechace» encima
+✓ «quién es» encima
+✗ «ECO te llama camila contesta» encima
+✓ «ECO contestas» fin
+✓ «ECO di sí o no» fin
+✓ «ECO sí o no» segunda
+✓ «contéstele» segunda
+✓ «rechácela» segunda
+✓ se probaron las 30
+✓ Nexa no se reinició sola
+t1 cuenta: «sí» fin · esperado 2 · estado 2 · proceso igual
+t2 cuenta: «contéstele» fin · esperado 2 · estado 2 · proceso igual
+t3 cuenta: «no, contéstele» fin · esperado 2 · estado 2 · proceso igual
+t4 cuenta: «conteste pues» fin · esperado 2 · estado 2 · proceso igual
+t5 cuenta: «pásemela» fin · esperado 2 · estado 2 · proceso igual
+t6 cuenta: «cójala» fin · esperado 2 · estado 2 · proceso igual
+t7 cuenta: «hágale» fin · esperado 2 · estado 2 · proceso igual
+t8 cuenta: «no importa, contesta» fin · esperado 2 · estado 2 · proceso igual
+t9 cuenta: «rechácela» fin · esperado 0 · estado 0 · proceso igual
+t10 cuenta: «cuélguele» fin · esperado 0 · estado 0 · proceso igual
+t11 cuenta: «no gracias» fin · esperado 0 · estado 0 · proceso igual
+t12 cuenta: «no la conteste» fin · esperado 0 · estado 0 · proceso igual
+t13 cuenta: «más tarde» fin · esperado 0 · estado 0 · proceso igual
+t14 cuenta: «cancela» fin · esperado 0 · estado 0 · proceso igual
+t15 cuenta: «no la rechace» fin · esperado 1 · estado 1 · proceso igual
+t16 cuenta: «quién es» fin · esperado 1 · estado 1 · proceso igual
+t17 cuenta: «déjela que suene» fin · esperado 1 · estado 1 · proceso igual
+t18 cuenta: «silencio» fin · esperado 1 · estado 1 · proceso igual
+t19 cuenta: «espere un momento» fin · esperado 1 · estado 1 · proceso igual
+t20 cuenta: «contéstale» encima · esperado 2 · estado 2 · proceso igual
+t21 cuenta: «no gracias» encima · esperado 0 · estado 0 · proceso igual
+t22 cuenta: «rechácela» encima · esperado 0 · estado 0 · proceso igual
+t23 cuenta: «no la rechace» encima · esperado 1 · estado 1 · proceso igual
+t24 cuenta: «quién es» encima · esperado 1 · estado 1 · proceso igual
+t25 cuenta: «ECO te llama camila contesta» encima · esperado 1 · estado 2 · proceso igual
+t26 cuenta: «ECO contestas» fin · esperado 1 · estado 1 · proceso igual
+t27 cuenta: «ECO di sí o no» fin · esperado 1 · estado 1 · proceso igual
+t28 cuenta: «ECO sí o no» segunda · esperado 1 · estado 1 · proceso igual
+t29 cuenta: «contéstele» segunda · esperado 2 · estado 2 · proceso igual
+t30 cuenta: «rechácela» segunda · esperado 0 · estado 0 · proceso igual
+CIERRES de más: 0
+TRAMO 244p: 31 bien · 1 mal
