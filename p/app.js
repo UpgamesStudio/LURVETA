@@ -177,12 +177,13 @@
     if (alumbra && alumbra.v.readyState > 1) { try { cd.drawImage(alumbra.v, 0, 0, 8, 12); ch.drawImage(destello, 0, 0, 2, 3); cl.globalCompositeOperation = 'lighter'; cl.globalAlpha = (ancho.matches ? .5 : .36) * alumbra.parte; cl.drawImage(halo, -LW * .3, -LH * .3, LW * 1.6, LH * 1.6); } catch { /* aún sin cuadro */ } cl.globalCompositeOperation = 'source-over'; cl.globalAlpha = 1; }
     const fb = Math.max(1, Math.round(LH * (bruma.offsetHeight / luz.clientHeight))); cb.drawImage(luz, 0, 0, LW, fb, 0, 0, bruma.width, bruma.height);
     // Anochece en la casa mientras la página sube por delante
-    const p = lim(s / (vh * .78)); if (p !== sombra) { sombra = p; casa.style.opacity = 1 - suave(p); $('.salas', casa).style.opacity = $('.riel', casa).style.opacity = lim(1 - p * 3.2); casa.style.visibility = p >= 1 ? 'hidden' : ''; casa.inert = p > .6; bruma.style.opacity = lim((p - .25) * 1.6); const d = p < .55; if (d !== dentro) { dentro = d; enCasa(); } tono(); }
+    const p = lim(s / (vh * .78)); if (p !== sombra) { sombra = p; casa.style.opacity = 1 - suave(p); $('.salas', casa).style.opacity = $('.riel', casa).style.opacity = lim(1 - p * 3.2); casa.style.pointerEvents = p > .5 ? 'none' : ''; bruma.style.opacity = lim((p - .25) * 1.6); const d = p < .55; if (d !== dentro) { dentro = d; enCasa(); } tono(); }
   }
   const pideLuz = () => { pedida ||= requestAnimationFrame(pintaLuz); };
   addEventListener('scroll', pideLuz, { passive: true }); addEventListener('resize', plano); new ResizeObserver(plano).observe($('#contenido'));
   function tono() { barra.classList.toggle('dia', sombra < .4 && casa.classList.contains('dia')); }
   function enCasa() { if (!dentro) { vEnt.pause(); v.pause(); } else if (act === 0) entrada(); else if (v.currentTime < SALAS[act].t && !fija && !quieto) v.play().catch(() => {}); }
+  casa.addEventListener('focusin', () => { if (sombra > .3) scrollTo({ top: 0, behavior: 'instant' }); });   // con teclado o lector de pantalla, volver a la casa la enciende
   rCasa.ve(0); texto(0); pared(0); encuadra(SALAS[0].m);
   const puerta = estancia($('#confianza'), camina); desliza($('#confianza .escena'), d => puerta(puerta.n() + d)); cruza(0);
 
