@@ -35,7 +35,8 @@ const repetir = (lista, total) => { const base = lista.filter(i => i.category !=
     if (process.env.DEPURAR && u.startsWith(API)) console.log('    API', r.request().method(), u);
     if (u.startsWith(API) && r.request().method() === 'GET' && !/\/(m|errores)\//.test(u)) {   // toda lectura va a producción (catálogo, fichas, reseñas…)
       try { const h = { ...r.request().headers(), origin: 'https://lurveta.com', referer: 'https://lurveta.com/' };   // producción solo acepta su propio origen
-        const resp = await r.fetch({ url: u, headers: h }); let body = await resp.body();
+        const resp = await r.fetch({ url: u, headers: h, maxRetries: 3 });   // solo reintenta conexiones cortadas; una caída real sigue fallando
+        let body = await resp.body();
         if (new URL(u).pathname === '/items' && resp.ok()) { const d = JSON.parse(body.toString()); if (Array.isArray(d)) { publicadas = d.map(i => i._id); if (minimo) body = JSON.stringify(repetir(d, minimo)); } }
         return r.fulfill({ status: resp.status(), body, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } }); } catch (e) { console.log('    (no se pudo pedir ' + u + ': ' + e.message.split('\n')[0] + ')'); return r.abort(); }
     }

@@ -1,0 +1,8 @@
+# Todo esto se vuelve a generar; narracion.flac y tiempos.json sí se guardan (repetir la locución toma una hora y no sale idéntica)
+narracion/
+previas/
+sfx.json
+sonido.wav
+subtitulos.srt
+*.mp4
+__pycache__/
