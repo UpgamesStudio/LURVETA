@@ -56,7 +56,7 @@
   // ── El dedo ──
   function toque(j) {
     if (j.tipo === 'pronto') { j.v = 120; return clic(j); } if (j.ense && ahora() - j.ense < 3400) { j.ense = 0; return abre(j); }
-    juegos.forEach(q => { q.ense = 0; }); j.ense = ahora(); pideTexto(j, 'toca'); clearTimeout(j.diceT); j.diceT = setTimeout(() => !j.dedo && pideTexto(j), 3200); if (!calma()) j.v = j.s * j.largo * 9;
+    juegos.forEach(q => { q.ense = 0; }); j.ense = ahora(); pideTexto(j, 'toca'); clearTimeout(j.diceT); j.diceT = setTimeout(() => !j.dedo && pideTexto(j), 3200); if (!calma()) j.v = j.s * j.largo * 2.5;
   }
   function oye(j) {
     const { el } = j, tope = j.tipo === 'pronto';

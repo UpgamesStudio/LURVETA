@@ -19,7 +19,7 @@ const C = { viewport: { width: 391, height: 756 }, deviceScaleFactor: 2, isMobil
 
   // Cada guion se corre con el reloj detenido, cuadro por cuadro, y se mide que ninguna palabra salte, se corte ni cambie de golpe
   const GUION = {
-    arranque: [['baja'], ['a', 20, 3], ['a', 60, 5], ['quieto', 4]],
+    arranque: [['baja'], ['a', 20, 3], ['a', 60, 5], ['quieto', 4], ['a', 0, 6], ['quieto', 8], ['sube'], ['quieto', 30]],
     completo: [['baja'], ['a', 'L', 22], ['quieto', 6], ['sube'], ['quieto', 60]],
     izquierda: [['baja'], ['a', '-L', 22], ['quieto', 6], ['sube'], ['quieto', 60]],
     arrepiente: [['baja'], ['a', .8, 14], ['a', 0, 14], ['quieto', 3], ['sube'], ['quieto', 30]],
