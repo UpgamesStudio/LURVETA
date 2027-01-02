@@ -166,7 +166,7 @@
     mide(j) { j.o = centro(j, j.origen); for (const o of j.ops) { if (!j.uno && o.tipo === 'pronto') { o.m = null; continue; } o.m = centro(j, o.meta); o.ang = Math.atan2(j.o.y - o.m.y, j.o.x - o.m.x); o.g ??= o.ang; o.f ??= 0; } },
     baja(j, d) { this.mide(j); const r = caja(j.el); j.coge = Math.hypot(d.x - r.left - j.o.x - j.px, d.y - r.top - j.o.y - j.py) < 46; if (j.coge) d.o = j.ops.find(o => o.tipo !== 'pronto') || d.o; j.vx = j.vy = 0; },
     apunta(j, x, y) {   // empujar hacia el aro, o tensar hacia atrás como una honda: los dos sirven
-      const m = Math.hypot(x, y); if (m < 11) return null; let mejor = null, c = .5; for (const o of j.ops) { if (!o.m) continue; const dx = o.m.x - j.o.x, dy = o.m.y - j.o.y, n = Math.hypot(dx, dy), k = (x * dx + y * dy) / m / n, a = Math.abs(k); if (a > c && (k > 0 || o.tipo !== 'pronto')) { c = a; mejor = { o, honda: k < 0 }; } } return mejor;
+      const m = Math.hypot(x, y); if (m < 11) return null; let mejor = null, c = .5; for (const o of j.ops) { if (!o.m) continue; const dx = o.m.x - j.o.x, dy = o.m.y - j.o.y, n = Math.hypot(dx, dy), k = (x * dx + y * dy) / m / n, a = k > 0 ? k : -k * .6; if (a > c && (k > 0 || o.tipo !== 'pronto' && (j.uno || y > 0))) { c = a; mejor = { o, honda: k < 0 }; } } return mejor;
     },
     mueve(j, d) {
       if (!j.coge) return; let x = d.x - d.x0, y = d.y - d.y0; const A = this.apunta(j, x, y), m = Math.hypot(x, y), tope = A && A.honda ? 54 : 1e4, e = m > tope * .5 && tope < 1e4 ? (tope * .5 + tope * .5 * (1 - Math.exp(-(m - tope * .5) / (tope * .5)))) / m : 1; x *= e; y *= e;
