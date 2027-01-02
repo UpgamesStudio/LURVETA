@@ -534,8 +534,8 @@ public class ManosNexa extends AccessibilityService {
             if (oidoPropio != null) { oidoPropio.parar(); oidoPropio = null; }
             if (oidoNexa.sordo()) sinOidoYa(SIN_OIDO_PROPIO, oidoNexa.porQue());
             // Otra app se lo quita una y otra vez: se dice una sola vez, para que nadie le hable creyendo que oye
-            else if (oidoNexa.pelea() && !dijoPelea && !ocupado && !enLlamada()) { dijoPelea = true; Registro.w(TAG, "escucha: otra app le quita el micrófono una y otra vez; se le dice a la persona"); decirCuandoPueda(otraNexa() ? PELEA_NEXAS : PELEA_OTRA); }
-            else if (dijoSinOido && !OidoClave.enPausa()) { dijoSinOido = false; Registro.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
+            else if (oidoNexa.pelea() && !dijoPelea && !ocupado && !conLlamada()) { dijoPelea = true; Registro.w(TAG, "escucha: otra app le quita el micrófono una y otra vez; se le dice a la persona"); decirCuandoPueda(otraNexa() ? PELEA_NEXAS : PELEA_OTRA); }
+            else if (dijoSinOido && !OidoClave.enPausa() && !conLlamada()) { dijoSinOido = false; Registro.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
             return;
         }
         OidoClave o = OidoClave.activo;
@@ -547,7 +547,7 @@ public class ManosNexa extends AccessibilityService {
         if (o != null && !o.sordo() && !o.mudo() && !o.fallando()) {
             o.revisar();
             sinOido = 0;
-            if (dijoSinOido && !OidoClave.enPausa()) { dijoSinOido = false; Registro.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
+            if (dijoSinOido && !OidoClave.enPausa() && !conLlamada()) { dijoSinOido = false; Registro.i(TAG, "escucha: vuelve a oír «nexa»"); if (panel != null) panel.oidoDormido(false); if (!ocupado) decirEnVoz(CON_OIDO); }
             return;
         }
         if (o != null && OidoClave.enPausa()) return;          // en pausa (Nexa habla, dicta o hay una llamada) no se juzga si oye
@@ -566,8 +566,13 @@ public class ManosNexa extends AccessibilityService {
         sinOidoYa(sinRed ? SIN_OIDO_RED : SIN_OIDO, o.mudo() ? "el micrófono aparece en uso, pero ni desde accesibilidad llega sonido" : o.fallando() ? (o.ultimoError() == -2 ? "hay sonido y el reconocedor de voz no nota ninguna voz, tampoco desde accesibilidad" : "el reconocedor de voz (" + o.reconocedor() + ") solo da error " + o.ultimoError()) : "ni desde accesibilidad se deja usar el micrófono");
     }
 
+    boolean timbraUna() { return llamadas != null && llamadas.timbra(); }
+    /** Con una llamada timbrando o andando, el micrófono es de la llamada: ni es que no oiga, ni es momento de decirlo (quitaba la hoja «¿Contestas?»). */
+    private boolean conLlamada() { return timbraUna() || llamadas != null && llamadas.enLlamada() || enLlamada(); }
+
     private void sinOidoYa(String frase, String porQue) {
         if (dijoSinOido) return;
+        if (conLlamada()) { sinOido = 0; Registro.i(TAG, "escucha: no se oye «nexa», pero hay una llamada; se mira otra vez cuando termine"); return; }
         dijoSinOido = true;
         Registro.w(TAG, "escucha: no se oye «nexa» (" + porQue + "); se le dice a la persona");
         if (panel != null) panel.oidoDormido(true);
@@ -1839,6 +1844,7 @@ public class ManosNexa extends AccessibilityService {
             // «Quita lavar el carro», con el día ya aceptado: está en el celular, no hay nada que pensar
             if (anterior == null) { Hecho d = DiaNexa.sacarSiEsta(this, frase); if (d != null) { terminar(true, "", d.texto, new JSONArray().put(d.json())); return; } }
             // 0.7.0: «no apagues el wifi» no se manda a pensar: ahí no hay nada que hacer. Si pide que deje algo que ya hace («no contestes más por mí»), eso sí
+            if (anterior == null) { String tarde = yaSalio(frase); if (tarde != null) { terminar(true, "", tarde, new JSONArray()); return; } }
             if (anterior == null && PlanNo.pura(frase)) {
                 String quita = PlanNo.deja(frase), local = quita == null ? null : Ordenes.entender(quita);
                 if (local != null) { try { ejecutar(new JSONArray(local)); return; } catch (org.json.JSONException ignorada) { /* sigue */ } }
@@ -2674,7 +2680,7 @@ public class ManosNexa extends AccessibilityService {
                 ultimoNivel = "volumen"; ultimoNivelEn = SystemClock.uptimeMillis();
                 AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
                 if (am == null) return new Hecho(tipo, false, "No pude cambiar el volumen");
-                if (a.has("todo") && a.optInt("nivel", 1) == 0) return solas.callarCelular(am);
+                if (a.has("todo") && a.optInt("nivel", 1) == 0) { if (a.has("musica")) am.setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0); return solas.callarCelular(am); }
                 int max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
                 if (a.has("nivel")) {
                     int pct = Math.max(0, Math.min(a.optInt("nivel", 50), 100));
@@ -3031,7 +3037,7 @@ public class ManosNexa extends AccessibilityService {
     String escritoPara(String quien, String dicho) { return comoSeEscribe(quien, dicho); }
     /** Lo lee y da tres segundos para decir «espera»: 1 = que salga, -1 = lo paró, -2 = no se oyó claro (hay que preguntar). */
     int tresSegundos(String aviso) {
-        String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso)), lo = oido == null ? "" : norma(oido);
+        String oido = avisaEnvio(aviso), lo = oido == null ? "" : norma(oido);
         if (oido != null && Callar.soloCortesia(lo)) return -2;
         if (oido != null && Callar.para(lo, aviso)) return -1;
         return oido == null || (!lo.isEmpty() && !lo.matches(SI_ENVIO) && !Callar.afirma(lo)) ? -2 : 1;
@@ -3340,14 +3346,15 @@ public class ManosNexa extends AccessibilityService {
                     // Ya cargada apenas sale el navegador: puede ser la pestaña de antes, con la misma dirección. No cuenta hasta verla cambiar, o cinco segundos
                     if (primera) { primera = false; vieja = c == LISTA || c == SIN_TITULO; } else if (c != LISTA && c != SIN_TITULO) vieja = false;
                     if (vieja && ya - desde < 5000) c = VACIA;
-                    if (c == SIN_TITULO) { if (sinTitulo == 0) sinTitulo = ya; if (ya - sinTitulo > 4000) return 4; } else sinTitulo = 0;
+                    // La lista sale antes que la publicación: en un celular lento pasan ocho segundos. Cuando ya dijo que está cargando, espera más antes de decir que no está
+                    if (c == SIN_TITULO) { if (sinTitulo == 0) sinTitulo = ya; if (ya - sinTitulo > (orden >= 0 ? 15000 : 6000)) return 4; } else sinTitulo = 0;
                     bien = c == LISTA ? bien + 1 : 0;
                     if (bien >= 2) { Registro.i(TAG, "abrir: la página se ve, a los " + (ya - desde) + " ms" + (portada > 0 ? "; la portada duró " + (finPortada - portada) + " ms" : "; sin portada")); return 2; }
                 } else bien = 0;
             } else if (orden >= 0 && ++fuera >= 4) return -1;      // se fue a otra cosa: ya no se le cuenta
             dormir(bien > 0 ? 700 : 400);
         }
-        if (vista) { Registro.i(TAG, "abrir: la página sigue cargando"); return sinTitulo > 0 ? 4 : 3; }
+        if (vista) { Registro.i(TAG, "abrir: la página sigue cargando"); return sinTitulo > 0 && orden >= 0 ? 4 : 3; }
         Registro.i(TAG, "abrir: la página no se ve (" + (delante ? "el navegador sí" : "ni el navegador") + ")"); return delante ? 1 : 0;
     }
     private static final int VACIA = 0, PORTADA = 1, SIN_TITULO = 2, LISTA = 3;
@@ -3549,7 +3556,19 @@ public class ManosNexa extends AccessibilityService {
         proxima = PanelNexa.Tarjeta.hoja("Voy a parar un momento", "", "", "", no, "", new String[] { "Entendido" }, new String[] { "listo" }, 69);
         return new Hecho(tipo, false, no);
     }
+    // 0.7.2: lo último que salió en su nombre y cuándo, para no decir «Listo, no lo hago» de un mensaje que ya se fue
+    private volatile String salioPara = "";
+    private volatile long salioEn;
+    /** Lo que se le dice a quien pide no mandarlo cuando ya salió, o null si no es eso. */
+    String yaSalio(String frase) {
+        // Si además está por hacer otra cosa (una programada que avisa, una llamada recién marcada), el «cancela» es para eso
+        if (SystemClock.uptimeMillis() < programadaAvisoHasta || marcando() || recienMarco()) return null;
+        if (salioEn == 0 || !Callar.llegaTarde(frase, salioPara, (SystemClock.uptimeMillis() - salioEn) / 1000)) return null;
+        Registro.i(TAG, "mensajes: pidió no mandarlo y ya había salido; se le dice");
+        return "Ese mensaje ya había salido" + (salioPara.isEmpty() ? "" : " para " + salioPara) + ". Si quieres, le escribo otro.";
+    }
     void anotarEnvio(String persona, String texto) {
+        salioPara = persona == null ? "" : persona.trim(); salioEn = SystemClock.uptimeMillis();
         if (BuildConfig.PUBLICA) Ajustes.envios(this, Limites.anotar(Ajustes.envios(this), System.currentTimeMillis(), persona, texto));
     }
 
@@ -4237,7 +4256,7 @@ public class ManosNexa extends AccessibilityService {
     private Hecho previa(String aviso, JSONObject a) {
         // 0.6.7: una programada ya dio su «di espera para frenarla» al llegar la hora: no se pregunta otra vez
         if (a.optBoolean("confirmado") || a.optBoolean("programada") || panel == null) return null;
-        String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
+        String oido = avisaEnvio(aviso);
         String lo = oido == null ? "" : norma(oido);
         if (oido != null && !Callar.soloCortesia(lo) && Callar.para(lo, aviso)) {
             Registro.i(TAG, "mensajes: la persona detuvo el envío");
@@ -6169,6 +6188,15 @@ public class ManosNexa extends AccessibilityService {
         return t;
     }
 
+    /** Lee lo que va a salir, entero, y después da tres segundos para «espera». Uno muy largo no lo lee todo ni sale solo: dice cómo empieza y cómo termina, y null hace que pregunte. */
+    private String avisaEnvio(String aviso) {
+        if (aviso.length() <= 900) return decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
+        int a = aviso.lastIndexOf(' ', 260), z = aviso.indexOf(' ', aviso.length() - 130);
+        Registro.i(TAG, "mensajes: muy largo para la cuenta atrás, pregunta");
+        String o = decirYEsperar(aviso.substring(0, a < 100 ? 260 : a) + "… Es largo, de " + aviso.length() / 100 * 100 + " letras. Termina así: … " + aviso.substring(z < 0 ? aviso.length() - 130 : z + 1), -1);
+        return o == null || o.isEmpty() ? null : o;
+    }
+
     private String decirYEsperar(String texto, long ms, PanelNexa.Tarjeta tj) {
         final PanelNexa p = panel;
         if (p == null) return null;
@@ -6176,7 +6204,11 @@ public class ManosNexa extends AccessibilityService {
         final java.util.concurrent.CountDownLatch listo = new java.util.concurrent.CountDownLatch(1);
         final PanelNexa.Oido r = t -> { oido[0] = t; listo.countDown(); };
         p.decirYOir(texto, ms, r, tj);
-        try { if (!listo.await(1500 + texto.length() * 85L + 4000 + ms + 3000, java.util.concurrent.TimeUnit.MILLISECONDS)) { p.sueltaHoja(r); return null; } }
+        try {
+            boolean ya = listo.await(1500 + texto.length() * 85L + 4000 + ms + 3000, java.util.concurrent.TimeUnit.MILLISECONDS);
+            for (int k = 0, no = 0; !ya && k < 180 && no < 2; k++) { no = p.sigueAviso(r) ? 0 : no + 1; ya = listo.await(700, java.util.concurrent.TimeUnit.MILLISECONDS); }      // voz lenta, o le hablaron encima y siguió donde iba
+            if (!ya) { p.sueltaHoja(r); return null; }
+        }
         catch (InterruptedException e) { Thread.currentThread().interrupt(); p.sueltaHoja(r); return null; }
         return oido[0];
     }
@@ -6253,7 +6285,7 @@ public class ManosNexa extends AccessibilityService {
                 esperar("confirmar", "si", null, null, confirmar);
                 return new Hecho(tipo, true, aviso + " ¿Lo envío? Dime sí o no.").reservado();
             }
-            String oido = decirYEsperar(aviso + " Lo envío en 3 segundos. Di «espera» para detenerlo.", 3000, hojaDeEnvio(aviso));
+            String oido = avisaEnvio(aviso);
             String lo = oido == null ? "" : norma(oido);
             if (oido != null && !Callar.soloCortesia(lo) && Callar.para(lo, aviso)) {
                 Registro.i(TAG, "mensajes: la persona detuvo la respuesta");
@@ -6791,6 +6823,7 @@ public class ManosNexa extends AccessibilityService {
                 Recordatorios.R x = fuera.get(0);
                 return new Hecho(tipo, true, fuera.size() == 1 ? "Listo, cancelé: " + x.texto + ", " + Recordatorios.diaDicho(x.cuando, ahora, tz) + " " + Programadas.horaConA(x.cuando, tz) + "." : "Listo, cancelé " + fuera.size() + " acciones programadas.");
             }
+            if ("no".equals(modo) && "lurveta".equals(a.optString("por"))) return new Hecho(tipo, false, "Los mensajes de Lurveta todavía no los sé dejar programados. Pídemelo a esa hora y lo mando.");
             if ("no".equals(modo)) return new Hecho(tipo, false, "Eso no lo dejo programado: apagar el celular, publicar, borrar, pagar o lo de los bancos lo haces tú en el momento.");
             // Guardar o mover: la hora
             boolean mover = "mover".equals(modo);
@@ -7025,8 +7058,11 @@ public class ManosNexa extends AccessibilityService {
         Registro.i(TAG, "programada: aviso antes de hacerla");
         if (panel == null || !pantallaLista()) {
             // Sin panel o con el teléfono bloqueado: lo dice y espera lo mismo antes de hacerla (lo que pida desbloquear, lo pide)
-            decirEnVoz(aviso);
-            ui.postDelayed(decidir, programadaAvisoHasta - SystemClock.uptimeMillis());
+            final PanelNexa p = panel; final PanelNexa.Tarjeta tj = tomar();
+            final long tope = SystemClock.uptimeMillis() + 2000 + (long) (aviso.length() * 85L / Math.min(1f, Ajustes.ritmo(this))) + 10000;
+            programadaAvisoHasta = tope;
+            if (p != null) p.anunciar(aviso, tj, () -> { programadaAvisoHasta = SystemClock.uptimeMillis() + 6000; ui.postDelayed(decidir, 6000); });
+            ui.postDelayed(decidir, tope - SystemClock.uptimeMillis() + 2000);      // si otra cosa la cortó, o no hay con qué decirlo
             return;
         }
         // Lo dice en voz alta y escucha unos segundos por si dice «espera»
@@ -7037,7 +7073,14 @@ public class ManosNexa extends AccessibilityService {
         };
         panel.decirYOir(aviso, hoja != null ? 3000 : 5000, deAviso[0], hoja != null ? PanelNexa.Tarjeta.arranca(primero, hoja, 3) : null);
         // Si otra orden corta la escucha, igual se decide al acabar el plazo
-        ui.postDelayed(decidir, programadaAvisoHasta - SystemClock.uptimeMillis() + 3000);
+        final int[] vueltas = { 0, 0 }; final Runnable[] plazo = new Runnable[1];
+        plazo[0] = () -> {
+            if (decidido[0]) return;
+            vueltas[1] = panel != null && panel.sigueAviso(deAviso[0]) ? 0 : vueltas[1] + 1;
+            if (vueltas[1] >= 2 || vueltas[0]++ > 180) { decidir.run(); return; }
+            programadaAvisoHasta = SystemClock.uptimeMillis() + 3000; ui.postDelayed(plazo[0], 700);      // todavía lo dice, u oye por si dicen «espera»
+        };
+        ui.postDelayed(plazo[0], programadaAvisoHasta - SystemClock.uptimeMillis() + 3000);
     }
 
     private volatile boolean programadaFrenada;

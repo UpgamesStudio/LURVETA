@@ -69,21 +69,26 @@ decir 'nexa cuentame un dato curioso' 1; espera_n 'panel: dice «El pulpo' 1 40;
 marca 'CON EL MICROFONO CERRADO' "$F|panel: " 40
 
 # Un apagado que sí pidió: lo dice, deja 3 segundos para «espera» (sin preguntar nada) y con «espera» no apaga
+# La captura va aparte: en un emulador lento tarda más que la cuenta, y la frase llegaba con el wifi ya apagado
 decir 'nexa apaga el wifi' 0
 espera_n 'panel: dice «Apago el wifi.»' 1 20
 foto e22-05-aviso-antes-de-apagar
-gancho "--es oido 'espera'" 1
-espera_n 'frenado con la voz antes de apagar' 1 15
-sleep 3
+prende() { [ "$(wifi)" = 1 ] && return; $ADB shell svc wifi enable > /dev/null 2>&1 || true; for i in $(seq 1 10); do [ "$(wifi)" = 1 ] && break; sleep 1; done; }
+sleep 12; gancho "--es oido 'gracias'" 2; prende; reposo
+# frena «frase»: la dice en los 3 segundos. Si el emulador se congeló y llegó después de apagarlo, eso no mide si la entiende: otra vez, una sola
+frena() {
+  for v in 1 2; do
+    prende; $ADB logcat -c || true; decir 'nexa apaga el wifi' 0; espera_n 'panel: dice «Apago el wifi.»' 1 20; gancho "--es oido '$1'" 1; espera_n 'frenado con la voz antes de apagar' 1 15; sleep 3
+    $ADB logcat -d -s ManosNexa | awk '/paso: Apagué el wifi/{a=1} /prueba: dicho/{if(a)t=1} END{exit !t}' && [ $v = 1 ] && [ "$(wifi)" = 0 ] && { echo "«$1» llegó tarde, el wifi ya estaba apagado: la digo otra vez"; gancho "--es oido 'gracias'" 2; continue; }
+    break
+  done
+}
+frena 'espera'
 echo "wifi tras «espera»: $(wifi)"
 marca 'APAGAR CON ESPERA' "$F" 20
 # Otras formas de decir que no en esos 3 segundos: «claro que no», «sí, espera», «no, así está bien»
 for t in 'claro que no' 'si espera' 'no asi esta bien'; do
-  decir 'nexa apaga el wifi' 0
-  espera_n 'panel: dice «Apago el wifi.»' 1 20
-  gancho "--es oido '$t'" 1
-  espera_n 'frenado con la voz antes de apagar' 1 15
-  sleep 3
+  frena "$t"
   echo "wifi tras «$t»: $(wifi)"
   $ADB logcat -c || true
 done

@@ -507,6 +507,13 @@ final class Ordenes {
     private static String brilloVolumen0(String frase) {
         String l = dictado(frase), del = extremo(l);
         if (del != null) return del;
+        // «Bájele todo», «súbale todo»: el volumen, o el brillo si fue lo último que se cambió
+        if (m("(?:baja|baje|bajale|bajele|bajame|bajeme)(?:lo|la)? (?:todo|del todo|por completo|al minimo|hasta (?:abajo|el fondo|el piso|el suelo))" + DE_QUE, l) != null) return paso("volumen", "nivel", "0", "segun", "ultimo");
+        if (m("(?:sube|suba|subale|subele|subame|subeme)(?:lo|la)? (?:todo|del todo|por completo|al maximo|a tope|hasta (?:arriba|el techo|el tope))" + DE_QUE, l) != null) return paso("volumen", "nivel", "100", "segun", "ultimo");
+        // «Póngale volumen cero», «deje el volumen en cero», «apague el sonido». «Todo el sonido» es también el timbre
+        if (m("(?:apag|quit|cort|calla|call)(?:a|e|ar|ue|uen|en|an)(?:le|me)? todos? (?:el |los )?(?:sonidos?|ruidos?|volumen|audio)" + DE_QUE + "|(?:apag|quit|cort)(?:a|e|ue)(?:le|me)? (?:el |los )?(?:sonidos?|volumen|audio) (?:del?|al|a) (?:todo el |mi |el )?(?:celular|telefono|cel)", l) != null)
+            return paso("volumen", "nivel", "0", "todo", "si", "musica", "si");
+        if (m("(?:(?:pon|ponga|deja|deje|baja|baje|quiero|coloca|coloque)(?:le|me|lo)? )?(?:(?:el|al) )?" + SON + DE_QUE + "(?: (?:en|a|al|hasta))?(?: el)? (?:cero|nada)|(?:apaga|apague)(?:le|me)? (?:el )?(?:sonido|volumen|audio)" + DE_QUE, l) != null) return paso("volumen", "nivel", "0");
         boolean poco = l.matches(".*\\b(?:un poco|un poquito|un tantico|tantito|poquito)\\b.*");
         Matcher x;
         // Brillo a un nivel
@@ -790,6 +797,8 @@ final class Ordenes {
         if (casa != null) return "[" + casa + "]";
         if (MensajeDia.pide(Parecido.llano(original))) return "[" + paso("mensajedia") + "]";
         // 0.7, lámina 17: «ponte en ámbar», «hoy háblame de ciencia», «ya no más de ánimo»
+        String enLurveta = EnLurveta.escribirle(original);
+        if (enLurveta != null) return "[" + enLurveta + "]";
         String gusto = Estilo.entender(original);
         if (gusto == null) gusto = MensajeDia.entender(original);
         if (gusto != null) return gusto;

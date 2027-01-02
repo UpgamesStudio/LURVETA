@@ -56,6 +56,21 @@ public class EnLurvetaPrueba {
         java.util.List<String> u = java.util.Arrays.asList("beto", "ana_99", "beto", "carlos23", "carla");
         ok("por nombre, el más nuevo", EnLurveta.aCual("Beto", 0, u, 3) == 0, EnLurveta.aCual("Beto", 0, u, 3)); ok("nombre sin los números", EnLurveta.aCual("carlos", 0, u, 3) == 3, EnLurveta.aCual("carlos", 0, u, 3)); ok("si dos se parecen pregunta", EnLurveta.aCual("carl", 0, u, 3) == -2, EnLurveta.aCual("carl", 0, u, 3));
         ok("quien no está, no se adivina", EnLurveta.aCual("pedro", 0, u, 3) == -1, ""); ok("sin decir a quién y varios leídos, pregunta", EnLurveta.aCual("", 0, u, 3) == -2, ""); ok("el segundo", EnLurveta.aCual("", 2, u, 3) == 1, ""); ok("el último que se leyó", EnLurveta.aCual("", -1, u, 3) == 2, ""); ok("uno solo", EnLurveta.aCual("", 0, java.util.Arrays.asList("beto"), 1) == 0, "");
+        // 0.7.2: un mensaje para alguien de Lurveta se reconoce por cómo empieza, diga lo que diga y sea tan largo como sea
+        String largo = "hola Camila te escribo para contarte que ayer vi tu publicación con calma y leí cada comentario me pareció muy buena sobre todo la parte de las pantallas y quería preguntarte si mañana a las 8 puedes pasarme la guía porque en mi celular no abre y me sale un aviso raro cuando la toco también quería saber si piensas publicar otra versión este mes y si va a seguir gratis para todos muchas gracias por tu trabajo";
+        for (String f : new String[] { "escríbele a Camila en Lurveta que ", "mándale un mensaje a Camila por Lurveta que diga ", "en Lurveta escríbele a Camila que ", "escríbale a Camila en Lurveta que " })
+            ok("largo: " + f, ("[{\"tipo\":\"lurveta\",\"que\":\"escribir\",\"a\":\"Camila\",\"texto\":\"" + largo + "\"}]").equals(Ordenes.entender(f + largo)), Ordenes.entender(f + largo));
+        ok("nombra un comentario", String.valueOf(Ordenes.entender("escríbele a Camila en Lurveta que me gustó tu comentario")).contains("\"texto\":\"me gustó tu comentario\""), "");
+        ok("responder un comentario sigue igual", String.valueOf(Ordenes.entender("respóndele al comentario de Camila en Lurveta que muchas gracias")).contains("\"que\":\"responder\""), "");
+        // …también con la conversación de Lurveta abierta, que es donde el «en Lurveta que» se iba dentro del mensaje
+        for (String tema : new String[] { "mensajes", "comentarios" }) for (String f : new String[] { "escríbele a mama en lurveta que ", "escríbale a mama en lurveta que " })
+            ok("siguiendo " + tema + ": " + f, String.valueOf(EnLurveta.sigue(f + largo, tema)).equals("{\"tipo\":\"lurveta\",\"que\":\"escribir\",\"a\":\"mama\",\"texto\":\"" + largo + "\"}"), EnLurveta.sigue(f + largo, tema));
+        ok("responder al comentario, con «en Lurveta»", "{\"tipo\":\"lurveta\",\"que\":\"responder\",\"a\":\"carlos\",\"texto\":\"ya lo arreglo\"}".equals(EnLurveta.sigue("respóndele a carlos en lurveta que ya lo arreglo", "comentarios")), EnLurveta.sigue("respóndele a carlos en lurveta que ya lo arreglo", "comentarios"));
+        ok("respóndele que…", "{\"tipo\":\"lurveta\",\"que\":\"escribir\",\"texto\":\"ya comí\"}".equals(EnLurveta.sigue("respóndele que ya comí", "mensajes")), EnLurveta.sigue("respóndele que ya comí", "mensajes"));
+        for (String f : new String[] { "dile a mama por whatsapp que ya voy", "escríbele a mama mañana a las 8 que ya voy", "dile a mama en diez minutos que ya voy" })
+            ok("no sigue el tema: " + f, EnLurveta.sigue(f, "mensajes") == null, EnLurveta.sigue(f, "mensajes"));
+        for (String f : new String[] { "dile a Nati que entre en Lurveta que ya subí la app", "dile a Nati por WhatsApp que la vi en Lurveta que está bonita" })
+            ok("es un recado de WhatsApp: " + f, String.valueOf(Ordenes.entender(f)).contains("\"tipo\":\"whatsapp\",\"contacto\":\"Nati\""), Ordenes.entender(f));
         String c = EnLurveta.compara("Musicor", new long[] { 12, 1, 3 }, "Carros", new long[] { 30, 4, 0 }, 9);
         ok("compara solo con cifras", c.equals("«Musicor» lleva 12 descargas, 1 favorito y 3 comentarios. La anterior, «Carros», 30 descargas, 4 favoritos y 0 comentarios. En descargas va 18 abajo. Ten en cuenta que la anterior lleva 9 días más publicada."), c);
         java.util.List<String[]> l = new java.util.ArrayList<>();

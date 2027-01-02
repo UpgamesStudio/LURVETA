@@ -26,6 +26,21 @@ for x in 'no lo mande' 'cancele' 'cancele eso' 'espérese' 'déjelo así' 'olví
   echo "cuenta atrás, «$x»: salió $(salio), preguntó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «No lo envié todavía')"; limpia
 done
 echo "--- CUENTA ATRAS ---"
+# 1a. Un mensaje largo: lo lee entero y solo entonces cuenta los tres segundos (antes contaba desde el primer pedazo y salía sin terminar de leerlo)
+LARGO='que mañana salimos temprano para la finca y que lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y que se acuerden de la comida de los perros y las llaves del portón grande y que el tío recoge a los niños a las siete en la esquina de la panadería y que si alguien quiere ir en el carro me avise antes de las seis para pasar por la casa y que también lleven efectivo porque allá falta cajero y la señal es mala'
+largo() {   # largo «lo que dicen» «cuándo: leyendo o contando»
+  limpia; decir "nexa dile a mamita $LARGO" 0; espera_n 'panel: dice «A Mamita, por WhatsApp' 1 40; [ "$2" = contando ] && espera_n 'panel: escuchando' 1 30
+  [ -n "$1" ] && gancho "--es oido '$1'" 1; [ -z "$1" ] && espera_n 'mensajes: enviado y comprobado' 1 60; sleep 9
+  echo "largo, $2 «$1»: salió $(salio), lo leyó entero $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «A Mamita, por WhatsApp.*la señal es mala.*Lo envío en 3 segundos'), partido $($ADB logcat -d -s ManosNexa | grep -c 'Di «sigue»'), dijo que no $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «\(Listo, no lo envié\|Listo, no lo hago\)'), preguntó $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «No lo envié todavía')"
+}
+largo '' contando; marca 'LARGO SIN FRENAR' "$P|panel: escuchando" 20; foto e43-00-largo
+for x in 'espera' 'cancela' 'no'; do largo "$x" contando; done
+for x in 'espera' 'cancela' 'no'; do largo "$x" leyendo; done
+largo 'sigue' contando; gancho "--es oido 'no'" 4; echo "largo, tras «sigue», «no»: salió $(salio)"
+# …uno larguísimo no sale solo ni se lee todo: dice cómo empieza y cómo termina, y pregunta
+limpia; decir "nexa dile a mamita $LARGO y además $LARGO y por último $LARGO" 0; espera_n 'panel: dice «No lo envié todavía' 1 60; sleep 8
+echo "larguísimo, en silencio: salió $(salio), dijo cómo termina $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «A Mamita, por WhatsApp.*Es largo, de .*Termina así')"; marca 'LARGUISIMO' "$P" 20; limpia
+echo "--- LARGOS ---"
 # 1b. Un sí que trae un «no» sí sale; y un pedazo de su propio aviso no es la persona
 for x in 'sí, no hay problema' 'dale, no importa' 'cómo no' 'mándalo así no más' 'dale no más' 'déjalo así y mándalo'; do
   decir 'nexa dile a mamita que ya voy' 0; espera_n 'panel: escuchando' 1 30; gancho "--es oido '$x'" 1; espera_n 'mensajes: enviado y comprobado' 1 40; echo "es un sí, «$x»: salió $(salio)"; limpia
@@ -78,3 +93,13 @@ decir 'nexa llama a Rosa' 1; espera_n 'terminado en' 1 25; sleep 1; foto e43-02-
 decir 'nexa llama a Nati' 0; echo "charla en la llamada, marcó: $(suena)"; sleep 2; $ADB logcat -c || true; gancho "--es oido 'abre la calculadora y mira cuánto da'" 8; echo "charla en la llamada, hizo: $($ADB logcat -d -s ManosNexa | grep -c 'fin ok\|paso:')"; marca 'CHARLA EN LLAMADA' "$P|en una llamada" 20; colgar_si_hay; sleep 2; limpia
 decir 'nexa llama a Carlos' 0; espera_n 'panel: dice «Llamo a Carlos Policia' 1 30; sleep 1; echo "Carlos, mientras avisa: $(estado_llamada)"; echo "Carlos, sin frenar: $(suena)"; marca 'CARLOS' "$P" 30; colgar_si_hay; sleep 2; limpia
 decir 'nexa llama a Carlos' 0; espera_n 'panel: dice «Llamo a Carlos Policia' 1 30; espera_n 'panel: escuchando' 1 12; gancho "--es oido 'no, ese no'" 5; echo "Carlos, frenado: $(estado_llamada)"; marca 'CARLOS NO' "$P" 30; colgar_si_hay; limpia
+# 6. «No lo mandes» cuando ya salió: dice la verdad. Y si habla de otra persona o de otra cosa, no es de ese mensaje
+for x in 'nexa no lo mandes' 'nexa cancela'; do
+  decir 'nexa dile a mamita que ya voy' 0; espera_n 'mensajes: enviado y comprobado' 1 40; espera_n 'fin ok' 1 12; sleep 3; decir "$x" 5
+  echo "ya había salido, «$x»: lo dijo $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Ese mensaje ya había salido para'), mintió $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Listo, no lo hago')"; marca 'YA SALIO' "$P" 20; limpia
+done
+decir 'nexa dile a mamita que ya voy' 0; espera_n 'mensajes: enviado y comprobado' 1 40; espera_n 'fin ok' 1 12; sleep 3; decir 'nexa no le escribas a Carlos' 5
+echo "de otra persona: lo dijo $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Ese mensaje ya había salido'), no lo hace $($ADB logcat -d -s ManosNexa | grep -c 'panel: dice «Listo, no lo hago')"; marca 'DE OTRA' "$P" 20; limpia
+# 7. Un mensaje para dentro de un minuto sale entero, con su «mañana» y su hora
+decir 'nexa en un minuto escríbele a mamita que mañana no voy' 1; espera_n 'fin ok' 1 20; gancho "--es oido 'gracias'" 1; espera_n 'mensajes: enviado y comprobado' 1 130; echo "programado, «mañana no voy»: salió $(salio), entero $($ADB logcat -d -s ManosNexa | grep -c 'WAFALSO ENVIADO mensaje a Mamita: «Mañana no voy')"; marca 'PROGRAMADO 1' "$P|programada" 30; limpia
+decir 'nexa en un minuto dile a mamita que nos vemos a las siete en el parque' 1; espera_n 'fin ok' 1 20; gancho "--es oido 'gracias'" 1; espera_n 'mensajes: enviado y comprobado' 1 130; echo "programado, «a las siete»: salió $(salio), entero $($ADB logcat -d -s ManosNexa | grep -ci 'WAFALSO ENVIADO mensaje a Mamita: «nos vemos a las siete en el parque'), recordatorio $($ADB logcat -d -s ManosNexa | grep -c 'paso: recordatorio')"; marca 'PROGRAMADO 2' "$P|programada" 30; limpia

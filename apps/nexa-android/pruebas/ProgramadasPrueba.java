@@ -103,6 +103,18 @@ public class ProgramadasPrueba {
         es("«llamar a mamita» al cancelar por la batería no coincide", Programadas.coincide("llamar a Mamita", "bateria"), false);
         es("el aviso de la batería coincide", Programadas.coincide("avisarte cuando la batería baje a 30 %", "bateria"), true);
 
+        // 0.7.2: la hora de enviarlo va antes del mensaje; las horas y los días que siguen al «que» son del mensaje y llegan tal cual
+        es("«en un minuto escríbele a Nati que mañana no voy»", tiene(Ordenes.entender("en un minuto escríbele a Nati que mañana no voy"), "\\\"texto\\\":\\\"mañana no voy\\\"", "\"en_segundos\":\"60\""), true);
+        es("«escríbele a Nati en un minuto que mañana no voy»", tiene(Ordenes.entender("escríbele a Nati en un minuto que mañana no voy"), "\\\"texto\\\":\\\"mañana no voy\\\"", "\"en_segundos\":\"60\""), true);
+        es("«en un minuto dile a Nati que nos vemos a las siete en el parque»", tiene(Ordenes.entender("en un minuto dile a Nati que nos vemos a las siete en el parque"), "\\\"texto\\\":\\\"nos vemos a las siete en el parque\\\"", "\"en_segundos\":\"60\""), true);
+        es("«en cinco minutos mándale un mensaje a Nati que nos vemos mañana a las siete»", tiene(Ordenes.entender("en cinco minutos mándale un mensaje a Nati que nos vemos mañana a las siete"), "\\\"texto\\\":\\\"nos vemos mañana a las siete\\\"", "\"en_segundos\":\"300\""), true);
+        es("«mañana a las 7 dile a mi mamá que hoy es la cita a las 3 de la tarde»", tiene(Ordenes.entender("mañana a las 7 dile a mi mamá que hoy es la cita a las 3 de la tarde"), "\\\"texto\\\":\\\"hoy es la cita a las 3 de la tarde\\\"", "\"dia\":\"manana\"", "\"hora\":\"7\""), true);
+        es("«en una hora pregúntale a Nati si mañana puede»", tiene(Ordenes.entender("en una hora pregúntale a Nati si mañana puede"), "\\\"texto\\\":\\\"si mañana puede\\\"", "\"en_segundos\":\"3600\""), true);
+        es("«dile a Nati que mañana no voy»", tiene(Ordenes.entender("dile a Nati que mañana no voy"), "\"tipo\":\"whatsapp\"", "\"texto\":\"mañana no voy\""), true);
+        es("«dile a Nati que llego en diez minutos»", tiene(Ordenes.entender("dile a Nati que llego en diez minutos"), "\"tipo\":\"whatsapp\"", "\"texto\":\"llego en diez minutos\""), true);
+        es("«en 20 minutos llama a mamita»", tiene(Ordenes.entender("en 20 minutos llama a mamita"), "\"en_segundos\":\"1200\"", "\\\"tipo\\\":\\\"llamar\\\""), true);
+        es("«en diez minutos escríbele a Camila en Lurveta que mañana subo la app»", tiene(Ordenes.entender("en diez minutos escríbele a Camila en Lurveta que mañana subo la app"), "\"modo\":\"no\"", "\"por\":\"lurveta\""), true);
+        es("«escríbele a Camila en Lurveta mañana a las 8 que ya subí la app»", tiene(Ordenes.entender("escríbele a Camila en Lurveta mañana a las 8 que ya subí la app"), "\"modo\":\"no\"", "\"por\":\"lurveta\""), true);
         Ordenes.relojDePrueba = 0; Ordenes.zonaDePrueba = null;
         System.out.println("Programadas: " + bien + " bien · " + mal + " mal");
         if (mal > 0) System.exit(1);
