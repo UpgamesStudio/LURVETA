@@ -1,0 +1,14 @@
+✓ a1 «» contando
+✓ a2 «no» leyendo
+✗ a3 «sí» contando
+✗ a4 «sí» contando
+✓ a5 «no» contando
+✓ se probaron las 5
+✓ Nexa no se reinició sola
+a1 cuenta: «» contando · esperado 0 · tocó 1 · salió 0
+a2 cuenta: «no» leyendo · esperado 0 · tocó 1 · salió 0
+a3 cuenta: «sí» contando · esperado 1 · tocó 1 · salió 0
+a4 cuenta: «sí» contando · esperado 1 · tocó 0 · salió 0
+a5 cuenta: «no» contando · esperado 0 · tocó 0 · salió 0
+CIERRES de más: 0
+TRAMO 249p: 5 bien · 2 mal
