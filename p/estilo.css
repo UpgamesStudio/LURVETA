@@ -77,6 +77,9 @@ em{color:var(--am);transition:color .6s}
 .casa.dia .sala em{color:#9E3E12}
 .chico{font:500 1.0625rem/1.35 Outfit,system-ui,sans-serif;letter-spacing:0;color:#CDBFB0;margin-bottom:.7rem}
 
+/* Business: el título en dos líneas, para que su pantalla se vea entera */
+@media(max-width:41.99rem){.sala[data-sala=business] h2{font-size:clamp(2.3rem,10.1vw,2.75rem)}}
+
 /* El menú que se camina: la bolita va a la sala elegida */
 .riel{position:relative;display:flex;align-items:center}
 .riel-in{position:relative;display:flex;gap:.2rem;overflow-x:auto;scrollbar-width:none;padding:0 var(--lado) .5rem}

@@ -1,0 +1,20 @@
+const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
+const raiz = path.resolve(process.argv[2]), sale = process.argv[3]; fs.mkdirSync(sale, { recursive: true }); const log = [], di = x => { log.push(x); console.log(x); };
+const tipos = { html: 'text/html', css: 'text/css', js: 'text/javascript', webp: 'image/webp', webm: 'video/webm', mp4: 'video/mp4', woff2: 'font/woff2' };
+const s = require('http').createServer((q, r) => { const f = path.join(raiz, q.url === '/' ? 'index.html' : q.url.split('?')[0]); if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': tipos[f.split('.').pop()], 'content-length': fs.statSync(f).size }); fs.createReadStream(f).pipe(r); });
+(async () => {
+  await new Promise(k => s.listen(0, k)); const url = `http://127.0.0.1:${s.address().port}/`, b = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+  const caso = async (n, d, o) => { const c = await b.newContext({ locale: 'es-CO', reducedMotion: 'no-preference', ...o }), p = await c.newPage(), cel = n === 'cel'; p.on('pageerror', e => di(`${n}${d} ERROR ${e.message}`)); await p.route(/lurveta\.com/, r => r.abort()); await p.goto(url); await p.waitForTimeout(1500); await p.evaluate(d => window.__botones.pon(d - 1), d); await p.waitForTimeout(1200);
+    const foto = async x => p.screenshot({ path: `${sale}/${n}${d}-${x}.jpg`, type: 'jpeg', quality: 88 }), toca = (s, v) => p.evaluate(([s, v]) => window.__botones.toca(s, v), [s, v]);
+    const T = '.sala.ve .tres ', par = async (x, s) => { await toca(s, true); await p.waitForTimeout(700); await foto(x); await toca(s, false); await p.waitForTimeout(500); };
+    await foto('a-entrada'); await par('b-toca-pri', T + '.pri'); await par('c-toca-pronto', T + '[data-pronto]'); await par('d-toca-nexa', T + 'a.sec'); await p.focus(T + '.pri'); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); await p.waitForTimeout(400); await foto('e-foco'); await p.evaluate(() => document.activeElement.blur());
+    for (const [k, i] of [[1, 2], [6, 6]]) { await p.evaluate(i => window.__casa.ir(i), i); await p.waitForTimeout(3500); await foto('f-sala' + i); if (k === 1) await par('g-toca-sala', '.sala.ve .fila .pri'); }
+    await p.evaluate(() => window.__casa.ir(0)); await p.waitForTimeout(900);
+    for (const q of ['#crear', '#entrar']) { await p.evaluate(q => { const r = document.querySelector(q).getBoundingClientRect(); scrollTo({ top: scrollY + r.top - (q === '#entrar' ? -innerHeight * .1 : 0), behavior: 'instant' }); }, q); await p.waitForTimeout(1800); await foto('h-' + q.slice(1)); }
+    await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(700);
+    await p.evaluate(s => { const q = document.querySelector(s); q.addEventListener('click', e => e.preventDefault()); q.click(); }, T + '.pri'); for (const t of [1, 2, 3]) { await p.waitForTimeout(90); await foto('i-paso' + t); }
+    di(`${n}${d} ` + JSON.stringify(await p.evaluate(() => ({ ancho: document.documentElement.scrollWidth, chicos: [...document.querySelectorAll('.bt,.probador')].filter(x => x.offsetWidth && (x.offsetHeight < 44 || x.offsetWidth < 44)).map(x => x.className + x.offsetWidth + 'x' + x.offsetHeight), corta: [...document.querySelectorAll('.bt')].filter(x => x.offsetWidth && [...x.querySelectorAll('span:not(.dec),small')].some(t => { const a = t.getBoundingClientRect(), b = x.getBoundingClientRect(); return a.left < b.left || a.right > b.right; })).map(x => x.textContent) }))));
+    await c.close(); };
+  const C = { viewport: { width: 391, height: 756 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, P = { viewport: { width: 1440, height: 860 } };
+  const R = await Promise.allSettled([1, 2, 3].flatMap(d => [caso('cel', d, C), caso('pc', d, P)])); R.forEach(r => r.reason && di('CASO ' + r.reason.message)); fs.writeFileSync(`${sale}/salida.txt`, log.join('\n')); await b.close(); s.close();
+})();
