@@ -1,0 +1,13 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-prueba.apk sha256 4f5e4c22e810d0d667d806392faf62e148d21a67bc9728b1c404a94f8abe4bd5
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2838
+oyendo: True
+  DESPERTÓ SOLA e042 supertonic#2 examen «El examen es la próxima semana.» -1277
+examen: 99 audios, despertó 1
+procesador usado por Nexa: 22 s en 449 s
+memoria: TOTAL 216556 172048 23316 0 384920 727363 702058 21602
+de su registro: ['    <string name="oido_diario">02/01 02:26:09 oído por texto: este celular puede (oido_texto_rapido)', '02/01 02:26:09 oído por texto: Whisper listo']
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

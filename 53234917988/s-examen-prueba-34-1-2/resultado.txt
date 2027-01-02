@@ -1,0 +1,24 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-prueba.apk sha256 4f5e4c22e810d0d667d806392faf62e148d21a67bc9728b1c404a94f8abe4bd5
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2878
+oyendo: True
+examen: 99 audios, despertó 0
+procesador usado por Nexa: 25 s en 442 s
+memoria: TOTAL 207799 163920 22748 0 374296 709211 695153 10013
+de su registro: ['    <string name="oido_diario">02/01 02:27:14 oído por texto: este celular puede (oido_texto_rapido)', '02/01 02:27:15 oído por texto: Whisper listo']
+BIEN caídas de Nexa: 0
+  caída: 01-02 02:26:47.536  1888  2319 F libc    : Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x74f7a0436573 in tid 2319 (BG Thread #3), pid 1888 (earchbox:search)
+  caída: 01-02 02:26:51.353  3433  3433 F DEBUG   : signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x000074f7a0436573
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #00 pc 00000000028a2573  /data/app/~~YFcfZy82SMhXm_uItUTh0w==/com.google.android.trichromelibrary_567263637-qEkqrCyLy2WHqC22VYEkBg==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #01 pc 00000000028a0377  /data/app/~~YFcfZy82SMhXm_uItUTh0w==/com.google.android.trichromelibrary_567263637-qEkqrCyLy2WHqC22VYEkBg==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #02 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #03 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #04 pc 00000000001824aa  /data/app/~~cVmXaskIodOeKyTPSvaePQ==/com.google.android.webview-IP01benGte2YPKg_XCa0Nw==/WebViewGoogle.apk (gP.d+210)
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #05 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #06 pc 000000000018239e  /data/app/~~cVmXaskIodOeKyTPSvaePQ==/com.google.android.webview-IP01benGte2YPKg_XCa0Nw==/WebViewGoogle.apk (gP.b+38)
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~cVmXaskIodOeKyTPSvaePQ==/com.google.android.webview-IP01benGte2YPKg_XCa0Nw==/WebViewGoogle.apk (ta.<init>+18)
+  caída: 01-02 02:26:51.354  3433  3433 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+BIEN Nexa no se cierra sola: 0

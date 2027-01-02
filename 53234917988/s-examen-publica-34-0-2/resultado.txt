@@ -1,0 +1,14 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-publica.apk sha256 cb9d82e78ba3a7c17b77de275c5617815815d9a96f83a6ae2f6a3224aa3c8615
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2
+abre: Status: ok TotalTime: 3873
+oyendo: True
+  DESPERTÓ SOLA e044 supertonic#2-aguda examen «El examen es la próxima semana.» -1204
+  DESPERTÓ SOLA e176 supertonic#2-aguda examen «Me fue bien en el examen.» -224
+examen: 99 audios, despertó 2
+procesador usado por Nexa: 47 s en 463 s
+memoria: TOTAL 217879 175080 21592 0 386172 736156 702943 29675
+de su registro: ['    <string name="oido_diario">02/01 02:29:39 oído por texto: este celular puede (oido_texto_rapido)', '02/01 02:29:40 oído por texto: Whisper listo']
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

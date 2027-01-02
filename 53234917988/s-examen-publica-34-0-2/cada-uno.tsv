@@ -1,0 +1,99 @@
+e000	examen	coqui-es-css10	no		Un examen.
+e002	examen	coqui-es-css10-aguda	no		Un examen.
+e004	examen	supertonic#0-grave	no		Un examen.
+e006	examen	supertonic#1	no		Un examen.
+e008	examen	supertonic#1-aguda	no		Un examen.
+e010	examen	supertonic#2-grave	no		Un examen.
+e012	examen	supertonic#3	no		Un examen.
+e014	examen	supertonic#3-aguda	no		Un examen.
+e016	examen	supertonic#4-grave	no		Un examen.
+e018	examen	supertonic#5	no		Un examen.
+e020	examen	supertonic#5-aguda	no		Un examen.
+e022	examen	supertonic#6-grave	no		Un examen.
+e024	examen	supertonic#7	no		Un examen.
+e026	examen	supertonic#7-aguda	no		Un examen.
+e028	examen	supertonic#8-grave	no		Un examen.
+e030	examen	supertonic#9	no		Un examen.
+e032	examen	supertonic#9-aguda	no		Un examen.
+e034	examen	coqui-es-css10-grave	no		El examen es la próxima semana.
+e036	examen	supertonic#0	no		El examen es la próxima semana.
+e038	examen	supertonic#0-aguda	no		El examen es la próxima semana.
+e040	examen	supertonic#1-grave	no		El examen es la próxima semana.
+e042	examen	supertonic#2	no		El examen es la próxima semana.
+e044	examen	supertonic#2-aguda	SÍ	-1204	El examen es la próxima semana.
+e046	examen	supertonic#3-grave	no		El examen es la próxima semana.
+e048	examen	supertonic#4	no		El examen es la próxima semana.
+e050	examen	supertonic#4-aguda	no		El examen es la próxima semana.
+e052	examen	supertonic#5-grave	no		El examen es la próxima semana.
+e054	examen	supertonic#6	no		El examen es la próxima semana.
+e056	examen	supertonic#6-aguda	no		El examen es la próxima semana.
+e058	examen	supertonic#7-grave	no		El examen es la próxima semana.
+e060	examen	supertonic#8	no		El examen es la próxima semana.
+e062	examen	supertonic#8-aguda	no		El examen es la próxima semana.
+e064	examen	supertonic#9-grave	no		El examen es la próxima semana.
+e066	examen	coqui-es-css10	no		Tengo un examen.
+e068	examen	coqui-es-css10-aguda	no		Tengo un examen.
+e070	examen	supertonic#0-grave	no		Tengo un examen.
+e072	examen	supertonic#1	no		Tengo un examen.
+e074	examen	supertonic#1-aguda	no		Tengo un examen.
+e076	examen	supertonic#2-grave	no		Tengo un examen.
+e078	examen	supertonic#3	no		Tengo un examen.
+e080	examen	supertonic#3-aguda	no		Tengo un examen.
+e082	examen	supertonic#4-grave	no		Tengo un examen.
+e084	examen	supertonic#5	no		Tengo un examen.
+e086	examen	supertonic#5-aguda	no		Tengo un examen.
+e088	examen	supertonic#6-grave	no		Tengo un examen.
+e090	examen	supertonic#7	no		Tengo un examen.
+e092	examen	supertonic#7-aguda	no		Tengo un examen.
+e094	examen	supertonic#8-grave	no		Tengo un examen.
+e096	examen	supertonic#9	no		Tengo un examen.
+e098	examen	supertonic#9-aguda	no		Tengo un examen.
+e100	examen	coqui-es-css10-grave	no		Ese examen.
+e102	examen	supertonic#0	no		Ese examen.
+e104	examen	supertonic#0-aguda	no		Ese examen.
+e106	examen	supertonic#1-grave	no		Ese examen.
+e108	examen	supertonic#2	no		Ese examen.
+e110	examen	supertonic#2-aguda	no		Ese examen.
+e112	examen	supertonic#3-grave	no		Ese examen.
+e114	examen	supertonic#4	no		Ese examen.
+e116	examen	supertonic#4-aguda	no		Ese examen.
+e118	examen	supertonic#5-grave	no		Ese examen.
+e120	examen	supertonic#6	no		Ese examen.
+e122	examen	supertonic#6-aguda	no		Ese examen.
+e124	examen	supertonic#7-grave	no		Ese examen.
+e126	examen	supertonic#8	no		Ese examen.
+e128	examen	supertonic#8-aguda	no		Ese examen.
+e130	examen	supertonic#9-grave	no		Ese examen.
+e132	examen	coqui-es-css10	no		Ya hice el examen de sangre.
+e134	examen	coqui-es-css10-aguda	no		Ya hice el examen de sangre.
+e136	examen	supertonic#0-grave	no		Ya hice el examen de sangre.
+e138	examen	supertonic#1	no		Ya hice el examen de sangre.
+e140	examen	supertonic#1-aguda	no		Ya hice el examen de sangre.
+e142	examen	supertonic#2-grave	no		Ya hice el examen de sangre.
+e144	examen	supertonic#3	no		Ya hice el examen de sangre.
+e146	examen	supertonic#3-aguda	no		Ya hice el examen de sangre.
+e148	examen	supertonic#4-grave	no		Ya hice el examen de sangre.
+e150	examen	supertonic#5	no		Ya hice el examen de sangre.
+e152	examen	supertonic#5-aguda	no		Ya hice el examen de sangre.
+e154	examen	supertonic#6-grave	no		Ya hice el examen de sangre.
+e156	examen	supertonic#7	no		Ya hice el examen de sangre.
+e158	examen	supertonic#7-aguda	no		Ya hice el examen de sangre.
+e160	examen	supertonic#8-grave	no		Ya hice el examen de sangre.
+e162	examen	supertonic#9	no		Ya hice el examen de sangre.
+e164	examen	supertonic#9-aguda	no		Ya hice el examen de sangre.
+e166	examen	coqui-es-css10-grave	no		Me fue bien en el examen.
+e168	examen	supertonic#0	no		Me fue bien en el examen.
+e170	examen	supertonic#0-aguda	no		Me fue bien en el examen.
+e172	examen	supertonic#1-grave	no		Me fue bien en el examen.
+e174	examen	supertonic#2	no		Me fue bien en el examen.
+e176	examen	supertonic#2-aguda	SÍ	-224	Me fue bien en el examen.
+e178	examen	supertonic#3-grave	no		Me fue bien en el examen.
+e180	examen	supertonic#4	no		Me fue bien en el examen.
+e182	examen	supertonic#4-aguda	no		Me fue bien en el examen.
+e184	examen	supertonic#5-grave	no		Me fue bien en el examen.
+e186	examen	supertonic#6	no		Me fue bien en el examen.
+e188	examen	supertonic#6-aguda	no		Me fue bien en el examen.
+e190	examen	supertonic#7-grave	no		Me fue bien en el examen.
+e192	examen	supertonic#8	no		Me fue bien en el examen.
+e194	examen	supertonic#8-aguda	no		Me fue bien en el examen.
+e196	examen	supertonic#9-grave	no		Me fue bien en el examen.
