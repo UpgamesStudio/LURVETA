@@ -83,7 +83,7 @@ function versionAnterior() {
     let ctx = await contexto(b, web);
     let r = await abrir(ctx, web, '/');
     C.prueba('la bienvenida abre antes de la biblioteca', r.url === '/' && await r.p.locator('#ug-explorar-biblioteca').count() === 1);
-    await Promise.all([r.p.waitForURL('**/public/biblioteca.html', { waitUntil: 'domcontentloaded' }), r.p.locator('#ug-explorar-biblioteca').click()]);
+    await Promise.all([r.p.waitForURL('**/public/biblioteca.html', { waitUntil: 'domcontentloaded' }), r.p.locator('#ug-explorar-biblioteca').press('Enter')]);   // con el ratón se abre deslizando: eso lo mira seo.js
     C.prueba('Explorar abre la aplicación', await r.p.locator('#main-view').count() === 1);
     await r.p.close();
 
