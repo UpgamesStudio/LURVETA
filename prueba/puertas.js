@@ -1,6 +1,6 @@
 // Las puertas: seis cuartos de verdad, calculados en la tarjeta gráfica. Cada pared tiene su arco con grosor; la cámara los cruza.
 // No hay fotos: todo se dibuja a la resolución de la pantalla, así que nada se estira, se corta ni deja filos. Sin librerías.
-window.Puertas = lienzo => {
+window.Puertas = (lienzo, noche) => {   // con «noche», la cámara ya está afuera, frente a la casa encendida
   'use strict';
   const gl = lienzo.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
   if (!gl) return null;
@@ -48,7 +48,7 @@ vec3 cielo(vec3 rd,float px,float es){
   vec2 a=vec2(atan(rd.x,rd.z),y)*26.;vec2 k=floor(a);float h=h1(k+3.7);
   if(es>.5&&h>.72&&y>.0){vec2 o=vec2(h1(k+9.1),h1(k+1.3))*.7+.15;float r=(.55+1.1*h1(k+5.))*px*26.;float d=length(fract(a)-o);
     c+=vec3(.95,.95,1.)*smoothstep(r*1.5,r*.3,d)*(.25+.75*h1(k+2.2))*(.8+.2*sin(T*1.1+h*60.))*smoothstep(.0,.12,y);}
-  return c;
+  return c*.66;
 }
 const vec2 CU=vec2(.9578,.2874);   // por dónde corre la fachada
 vec3 casa(vec3 ro,vec3 rd,float px,float es){
@@ -64,7 +64,7 @@ vec3 casa(vec3 ro,vec3 rd,float px,float es){
   f=mix(f,mix(vec3(1.05,.52,.24),vec3(.22,.05,.04),step(.5,h1(vec2(id,8.)))),smoothstep(a,-a,d2));
   if(q2.y<0.){float tf=-ro.y/rd.y;vec3 pf=ro+rd*tf;f=vec3(.55,.20,.09)*(.5+.3*smoothstep(0.,1.9,dot(pf.xz-P,n)));}
   w=mix(w,f,smoothstep(a,-a,d));
-  return mix(c,w,alto);
+  return mix(c,w*.74,alto);
 }
 // Un rayo cruza los cuartos; cada borde se mezcla según cuánto píxel cubre, para que no haya dientes ni filos
 vec3 traza(vec3 ro,vec3 rd,float px,bool rebote,out float tp){
@@ -88,7 +88,7 @@ vec3 traza(vec3 ro,vec3 rd,float px,bool rebote,out float tp){
   // afuera: una terraza de piedra y después el agua
   float zt=4.*D+TH+2.6;
   if(tf<1e8){vec3 p=ro+rd*tf;
-    if(p.z<zt){tp=tf;if(!rebote){vec3 b=vec3(.10,.12,.22)*(.85+.3*yeso(p.xz));vec2 q=abs(fract(vec2(p.x/1.9+.31,p.z/1.9))-.5)*1.9;b*=1.-.3*smoothstep(.02+tf*px,0.,.95-max(q.x,q.y))/(1.+tf*px*40.);b+=vec3(.20,.08,.04)*exp(-max(p.z-4.*D-TH,0.)*1.2);c+=paso*(b+bola(p,vec3(0,1,0),vec3(.3)));}return c;}
+    if(p.z<zt){tp=tf;if(!rebote){vec3 b=vec3(.045,.055,.11)*(.85+.3*yeso(p.xz));vec2 q=abs(fract(vec2(p.x/1.9+.31,p.z/1.9))-.5)*1.9;b*=1.-.3*smoothstep(.02+tf*px,0.,.95-max(q.x,q.y))/(1.+tf*px*40.);b+=vec3(.20,.08,.04)*exp(-max(p.z-4.*D-TH,0.)*1.2);c+=paso*(b+bola(p,vec3(0,1,0),vec3(.13)));}return c;}
     if(rebote)return c;
     vec2 nn=vec2(-CU.y,CU.x);float tc2=dot(vec2(0.,5.*D+6.5)-ro.xz,nn)/dot(rd.xz,nn);if(tc2>0.&&tc2<tf)return c+paso*casa(ro,rd,px,0.);
     float le=exp(-tf*.03);float w=(ruido(vec2(p.x*1.3,p.z*3.6-T*.35))+ruido(vec2(p.x*2.9+T*.2,p.z*8.))*.5-.75)*le;
@@ -122,7 +122,7 @@ void main(){
   }
   const lista = new Promise(ok => { const mira = () => par && !gl.getProgramParameter(pr, par.COMPLETION_STATUS_KHR) ? setTimeout(mira, 30) : ok(prepara()); setTimeout(mira, par ? 30 : 0); });
 
-  let w = 0, h = 0, z = 0, mira = 0, escala = 0, hecho = -1;
+  let w = 0, h = 0, z = 0, mira = 0;
   const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), sv = (a, b, x) => { x = lim((x - a) / (b - a)); return x * x * x * (x * (x * 6 - 15) + 10); }, mez = (a, b, t) => a + (b - a) * t;
   function camara(ancho) {
     const n = Math.min(4, Math.floor(z + 1e-6)), t = z - n, off = ancho ? .85 : .42, fin = D * 4 + TH + 1.1;
@@ -135,17 +135,18 @@ void main(){
     return [z > 4 ? mez(0, 1.1, sv(4.3, 5, z)) : x, 1.28 + .1 * Math.sin(reloj * 1.3) + .15 * Math.sin(Math.PI * t), adel + (z > 4 ? sv(4, 5, z) * 1.5 : 0)];
   }
   let reloj = 0;
+  const manda = (x, y, F, c, b, g) => { gl.viewport(0, 0, lienzo.width, lienzo.height); gl.uniform2f(U.C, x, y); gl.uniform1f(U.F, F); gl.uniform1f(U.T, reloj); gl.uniform1f(U.Q, .55); gl.uniform3f(U.O, ...c); gl.uniform3f(U.B, ...b); gl.uniform2f(U.giro, Math.cos(g), Math.sin(g)); gl.drawArrays(gl.TRIANGLES, 0, 3); };
   const api = {
     lista,
     get z() { return z; }, set z(v) { z = v; },
     mira(v) { mira = v; }, reloj(v) { reloj = v; },
-    tam(dpr) { const r = [lienzo.clientWidth, lienzo.clientHeight]; w = r[0]; h = r[1]; escala = dpr; const a = Math.max(1, Math.round(w * dpr)), b = Math.max(1, Math.round(h * dpr)); if (lienzo.width !== a || lienzo.height !== b) { lienzo.width = a; lienzo.height = b; } },
+    tam(dpr) { const r = [lienzo.clientWidth, lienzo.clientHeight]; w = r[0]; h = r[1]; const a = Math.max(1, Math.round(w * dpr)), b = Math.max(1, Math.round(h * dpr)); if (lienzo.width !== a || lienzo.height !== b) { lienzo.width = a; lienzo.height = b; } },
     pinta() {
       if (!w) return; const ancho = w >= 1000, k = lienzo.width / w, W = lienzo.width, H = lienzo.height;
-      const F = (ancho ? Math.min(h * 1.02, w * .66) : Math.min(h * .66, w * 1.34)) * k, c = camara(ancho);
-      c[2] += mira * .28; c[0] += mira * .05; const b = bolita(camara(ancho)), g = (ancho ? .03 : 0) * Math.sin(Math.min(1, z % 1) * Math.PI);
-      gl.viewport(0, 0, W, H); gl.uniform2f(U.C, W * (ancho ? .655 : .5), H * (1 - (ancho ? .565 : .405))); gl.uniform1f(U.F, F); gl.uniform1f(U.T, reloj); gl.uniform1f(U.Q, .55); gl.uniform3f(U.O, ...c); gl.uniform3f(U.B, ...b); gl.uniform2f(U.giro, Math.cos(g), Math.sin(g));
-      gl.drawArrays(gl.TRIANGLES, 0, 3); hecho = z;
+      if (noche) { const [g, f, y, x] = noche(ancho), t = reloj * .5; return manda(W * .5, H * (1 - y), W * f, [x, 1.5, D * 4 + TH + 1.1], [x + 4.6 * Math.sin(g + .12) + .25 * Math.sin(t * .31), 1.2 + .08 * Math.sin(t * 1.9), D * 4 + TH + 1.1 + 4.6 * Math.cos(g + .12)], g); }
+      const F = (ancho ? Math.min(h * 1.02, w * .66) : Math.min(h * .585, w * 1.2)) * k, c = camara(ancho);
+      c[2] += mira * .9; const b = bolita(camara(ancho)), g = (ancho ? .03 : 0) * Math.sin(Math.min(1, z % 1) * Math.PI);
+      manda(W * (ancho ? .675 : .5), H * (1 - (ancho ? .56 : .335)), F, c, b, g);
     },
   };
   return api;
