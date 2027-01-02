@@ -1,0 +1,28 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 cb9d82e78ba3a7c17b77de275c5617815815d9a96f83a6ae2f6a3224aa3c8615
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3110
+oyendo: True
+  vuelve a oír a los 0 s: True, proceso 4398 a 
+BIEN llamada 15 s después de volver a oír: hoja a los 5.0 s, rechazada True
+  vuelve a oír a los 7 s: True, proceso 6405 a 6748
+BIEN llamada 4 s después de volver a oír: hoja a los 6.3 s, rechazada True
+  vuelve a oír a los 19 s: True, proceso 6748 a 7190
+BIEN llamada 8 s después de volver a oír: hoja a los 3.7 s, rechazada True
+  vuelve a oír a los 0 s: True, proceso 7190 a 
+MAL  llamada 1 s después de volver a oír: hoja NO, rechazada False
+  vuelve a oír a los 40 s: False, proceso  a 7866
+BIEN llamada 15 s después de volver a oír: hoja a los 4.5 s, rechazada True
+  vuelve a oír a los 0 s: True, proceso 7866 a 
+MAL  llamada 25 s después de volver a oír: hoja NO, rechazada False
+  vuelve a oír a los 40 s: False, proceso  a 
+MAL  llamada 2 s después de volver a oír: hoja NO, rechazada False
+  vuelve a oír a los 40 s: False, proceso  a 
+MAL  llamada 15 s después de volver a oír: hoja NO, rechazada False
+BIEN caídas de Nexa: 0
+MAL  Nexa no se cierra sola: 5
+  cierre: 2027-01-02 02:43:59.809 2 (SIGNALED) 0 (UNKNOWN) · null
+  cierre: 2027-01-02 02:42:26.740 2 (SIGNALED) 0 (UNKNOWN) · null
+  cierre: 2027-01-02 02:41:46.499 2 (SIGNALED) 0 (UNKNOWN) · null
+  cierre: 2027-01-02 02:41:19.577 2 (SIGNALED) 0 (UNKNOWN) · null
+  cierre: 2027-01-02 02:40:50.366 2 (SIGNALED) 0 (UNKNOWN) · null

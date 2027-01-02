@@ -1,0 +1,40 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-prueba.apk sha256 4f5e4c22e810d0d667d806392faf62e148d21a67bc9728b1c404a94f8abe4bd5
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 4735
+oyendo: True
+  vuelve a oír a los 0 s: True, proceso 4157 a 
+BIEN llamada 15 s después de volver a oír: hoja a los 8.0 s, rechazada True
+  vuelve a oír a los 0 s: True, proceso 5975 a 
+BIEN llamada 4 s después de volver a oír: hoja a los 8.1 s, rechazada True
+  vuelve a oír a los 20 s: True, proceso 6738 a 7170
+BIEN llamada 8 s después de volver a oír: hoja a los 7.6 s, rechazada True
+  vuelve a oír a los 40 s: False, proceso 7170 a 
+MAL  llamada 1 s después de volver a oír: hoja NO, rechazada False
+  vuelve a oír a los 40 s: False, proceso 7817 a 
+MAL  llamada 15 s después de volver a oír: hoja NO, rechazada False
+  vuelve a oír a los 40 s: False, proceso  a 
+MAL  llamada 25 s después de volver a oír: hoja NO, rechazada False
+  vuelve a oír a los 40 s: False, proceso  a 
+MAL  llamada 2 s después de volver a oír: hoja NO, rechazada False
+  vuelve a oír a los 27 s: True, proceso  a 9330
+BIEN llamada 15 s después de volver a oír: hoja a los 6.1 s, rechazada True
+BIEN caídas de Nexa: 0
+  caída: 01-02 02:42:26.687  1895  2450 F libc    : Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x7e21d4770573 in tid 2450 (BG Thread #2), pid 1895 (earchbox:search)
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   : signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x00007e21d4770573
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #00 pc 00000000028a2573  /data/app/~~A4hA3HlXIvpYrQWqHPElNQ==/com.google.android.trichromelibrary_567263637-NorSGlVPOpetc-VAIbMUug==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #01 pc 00000000028a0377  /data/app/~~A4hA3HlXIvpYrQWqHPElNQ==/com.google.android.trichromelibrary_567263637-NorSGlVPOpetc-VAIbMUug==/TrichromeLibrary.apk!libmonochrome_64.so (offset
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #02 pc 0000000000391a4b  /apex/com.android.art/lib64/libart.so (art_quick_generic_jni_trampoline+219) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #03 pc 000000000036ec95  /apex/com.android.art/lib64/libart.so (nterp_helper+165) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #04 pc 00000000001824aa  /data/app/~~b-T22O5KLmVYrRLagcbXzA==/com.google.android.webview-DW41QNZp_U38ULGTTKcSAw==/WebViewGoogle.apk (gP.d+210)
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #05 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #06 pc 000000000018239e  /data/app/~~b-T22O5KLmVYrRLagcbXzA==/com.google.android.webview-DW41QNZp_U38ULGTTKcSAw==/WebViewGoogle.apk (gP.b+38)
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #07 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #08 pc 00000000000f05ee  /data/app/~~b-T22O5KLmVYrRLagcbXzA==/com.google.android.webview-DW41QNZp_U38ULGTTKcSAw==/WebViewGoogle.apk (ta.<init>+18)
+  caída: 01-02 02:42:30.870  3279  3279 F DEBUG   :       #09 pc 000000000036fa88  /apex/com.android.art/lib64/libart.so (nterp_helper+3736) (BuildId: b6dc79e02101ea00827a35a55ab6597a)
+MAL  Nexa no se cierra sola: 5
+  cierre: 2027-01-02 02:46:21.618 2 (SIGNALED) 0 (UNKNOWN) · null
+  cierre: 2027-01-02 02:45:16.641 2 (SIGNALED) 0 (UNKNOWN) · null
+  cierre: 2027-01-02 02:44:30.377 2 (SIGNALED) 0 (UNKNOWN) · null
+  cierre: 2027-01-02 02:44:07.461 2 (SIGNALED) 0 (UNKNOWN) · null
+  cierre: 2027-01-02 02:43:33.875 2 (SIGNALED) 0 (UNKNOWN) · null

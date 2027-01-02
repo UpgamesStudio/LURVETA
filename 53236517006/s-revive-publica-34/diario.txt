@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">02/01 02:40:06 oído por texto: este celular puede (oido_texto_rapido)
+02/01 02:40:06 empieza el oído propio
+02/01 02:40:07 oído por texto: Whisper listo
+02/01 02:40:07 oído propio abre el micrófono
+02/01 02:40:54 oído por texto: este celular puede (oido_texto_rapido)
+02/01 02:40:54 empieza el oído propio
+02/01 02:40:54 oído por texto: Whisper listo
+02/01 02:40:54 oído propio abre el micrófono
+02/01 02:41:05 oído propio suelta el micrófono: llamada
+02/01 02:41:05 oído propio suelta el micrófono: llamada
+02/01 02:41:07 oído propio suelta el micrófono: pausa
+02/01 02:41:11 oído propio suelta el micrófono: llamada
+02/01 02:41:11 oído propio suelta el micrófono: pausa
+02/01 02:41:13 oído propio abre el micrófono
+02/01 02:41:26 oído por texto: este celular puede (oido_texto_rapido)
+02/01 02:41:26 empieza el oído propio
+02/01 02:41:26 oído por texto: Whisper listo
+02/01 02:41:26 oído propio abre el micrófono
+02/01 02:41:31 oído propio suelta el micrófono: llamada
+02/01 02:41:31 oído propio suelta el micrófono: llamada
+02/01 02:41:33 oído propio suelta el micrófono: pausa
+02/01 02:41:35 oído propio suelta el micrófono: llamada
+02/01 02:41:36 oído propio suelta el micrófono: pausa
+02/01 02:41:38 oído propio suelta el micrófono: llamada
+02/01 02:41:39 oído propio abre el micrófono
+02/01 02:41:39 oído propio suelta el micrófono: pausa
+02/01 02:41:39 oído propio suelta el micrófono: pausa
+02/01 02:41:41 oído propio abre el micrófono
+02/01 02:42:05 oído por texto: este celular puede (oido_texto_rapido)
+02/01 02:42:05 empieza el oído propio
+02/01 02:42:05 oído por texto: Whisper listo
+02/01 02:42:05 oído propio abre el micrófono
+02/01 02:42:14 oído propio suelta el micrófono: llamada
+02/01 02:42:14 oído propio suelta el micrófono: llamada
+02/01 02:42:15 oído propio suelta el micrófono: pausa
+02/01 02:42:21 oído propio abre el micrófono
+02/01 02:43:33 oído por texto: este celular puede (oido_texto_rapido)
+02/01 02:43:33 empieza el oído propio
+02/01 02:43:33 oído por texto: Whisper listo
+02/01 02:43:33 oído propio abre el micrófono
+02/01 02:43:46 oído propio suelta el micrófono: llamada
+02/01 02:43:46 oído propio suelta el micrófono: llamada
+02/01 02:43:47 oído propio suelta el micrófono: pausa
+02/01 02:43:51 oído propio suelta el micrófono: llamada
+02/01 02:43:51 oído propio suelta el micrófono: pausa
+02/01 02:43:54 oído propio abre el micrófono</string>
+</map>

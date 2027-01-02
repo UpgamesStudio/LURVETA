@@ -1,0 +1,28 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.lurveta.nexa
+    Historical Process Exit for uid=10192
+        ApplicationExitInfo #0:
+          timestamp=2027-01-02 02:46:21.618 pid=7817 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.lurveta.nexa reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=125 pss=0.00 rss=0.00 description=null state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-02 02:45:16.641 pid=7170 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.lurveta.nexa reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=125 pss=138MB rss=247MB description=null state=empty trace=null
+        ApplicationExitInfo #2:
+          timestamp=2027-01-02 02:44:30.377 pid=6738 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.lurveta.nexa reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=125 pss=146MB rss=268MB description=null state=empty trace=null
+        ApplicationExitInfo #3:
+          timestamp=2027-01-02 02:44:07.461 pid=5975 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.lurveta.nexa reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=125 pss=150MB rss=274MB description=null state=empty trace=null
+        ApplicationExitInfo #4:
+          timestamp=2027-01-02 02:43:33.875 pid=4157 realUid=10192 packageUid=10192 definingUid=10192 user=0
+          process=com.lurveta.nexa reason=2 (SIGNALED) subreason=0 (UNKNOWN) status=9
+          importance=125 pss=175MB rss=339MB description=null state=empty trace=null
+        ApplicationExitInfo #5:
+          timestamp=2027-01-02 02:43:33.863 pid=4278 realUid=99000 packageUid=10192 definingUid=10134 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=1 (EXIT_SELF) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=400 pss=42MB rss=158MB description=isolated not needed state=empty trace=null
