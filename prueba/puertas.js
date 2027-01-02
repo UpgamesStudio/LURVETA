@@ -143,10 +143,10 @@ void main(){
     tam(dpr) { const r = [lienzo.clientWidth, lienzo.clientHeight]; w = r[0]; h = r[1]; const a = Math.max(1, Math.round(w * dpr)), b = Math.max(1, Math.round(h * dpr)); if (lienzo.width !== a || lienzo.height !== b) { lienzo.width = a; lienzo.height = b; } },
     pinta() {
       if (!w) return; const ancho = w >= 1000, k = lienzo.width / w, W = lienzo.width, H = lienzo.height;
-      if (noche) { const [g, f, y, x] = noche(ancho), t = reloj * .5; return manda(W * .5, H * (1 - y), W * f, [x, 1.5, D * 4 + TH + 1.1], [x + 4.6 * Math.sin(g + .12) + .25 * Math.sin(t * .31), 1.2 + .08 * Math.sin(t * 1.9), D * 4 + TH + 1.1 + 4.6 * Math.cos(g + .12)], g); }
+      if (noche) { const [g, f, y, x] = noche(ancho), t = reloj * .5; return manda(W * .6, H * (1 - y), W * f, [x, 1.5, D * 4 + TH + 1.1], [x + 4.6 * Math.sin(g + .12) + .25 * Math.sin(t * .31), 1.2 + .08 * Math.sin(t * 1.9), D * 4 + TH + 1.1 + 4.6 * Math.cos(g + .12)], g); }
       const F = (ancho ? Math.min(h * 1.02, w * .66) : Math.min(h * .585, w * 1.2)) * k, c = camara(ancho);
       c[2] += mira * .9; const b = bolita(camara(ancho)), g = (ancho ? .03 : 0) * Math.sin(Math.min(1, z % 1) * Math.PI);
-      manda(W * (ancho ? .675 : .5), H * (1 - (ancho ? .56 : .335)), F, c, b, g);
+      manda(W * (ancho ? .4 : .5), H * (1 - (ancho ? .5 : .335)), F, c, b, g);
     },
   };
   return api;
