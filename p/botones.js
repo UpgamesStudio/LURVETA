@@ -66,6 +66,7 @@
     raiz.dataset.b = i + 1; try { localStorage.setItem('botones', i); } catch { /* sin guardar */ } prueba.innerHTML = `<span>Botones</span><u aria-hidden="true">${N.map((_, k) => `<s${k === i ? ' class="ve"' : ''}></s>`).join('')}</u>`; prueba.setAttribute('aria-label', `Probar otros botones. Ahora: ${N[i][0]}, ${i + 1} de 3`);
     if (i === 1) casaBt.forEach(aro); if (dilo) { cartel.innerHTML = `${i + 1} · ${N[i][0]}<small>${N[i][1]}</small>`; cartel.classList.add('ve'); clearTimeout(tc); tc = setTimeout(() => cartel.classList.remove('ve'), 1300); }
   }
+  addEventListener('scroll', () => prueba.classList.toggle('lejos', scrollY > innerHeight * .4), { passive: true });
   let ini = 0; try { ini = +localStorage.getItem('botones') || 0; } catch { /* sin guardar */ } prueba.onclick = () => pon(+raiz.dataset.b % 3, true); pon(ini % 3);
   window.__botones = { pon, toca: (s, v) => { const b = [...document.querySelectorAll(s)].find(x => x.offsetWidth && getComputedStyle(x).visibility !== 'hidden'); b.classList.toggle('toca', v); if (v) toca(b); else { b.classList.remove('toca'); eco.ve(false); } }, cruza: s => cruza(document.querySelector(s)) };
 })();
