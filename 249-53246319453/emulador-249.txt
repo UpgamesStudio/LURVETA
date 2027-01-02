@@ -1,0 +1,303 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 04:10 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAADtNwzEN/D1WN5zdZgWdAbnpp+tHEPIzANCHTZMTL5VSqxNHDR8wVf3eKcVvCrJKyLBnYbHOi4bcH2IUAObFCUZ06mKaYlrUEQdMp8oEWcvK0hAIo9RMF3CLaqVYdyjC4XDiB2O95GzT8RkzBzM1T+TM3FNBPONyo/Ss8N18/GesN7LpRNBJJoEoqOF/th+GtraQnpmv4gqQDN4qxy8gDjcJUuvE4XKOgARU+l9bxH5T6F5y7kMNrkEqwgboDGcsVFyTnOxvEWl+/rVYwrdOtB3jv3xWt+wfIHTzCJnpWqCj8UjFW6XZ3WjVCQmESpUCfZbAgLRvleL5DVOvCgYMH997H2Wz7Q/rNgt9vCEz+eze8RHcFn4a2byhwsGmCdgCf1shNHZZZPpdKQ+Cf4UNNLej6iJ96eM4s5enp+Czzb3Vv/v5+HEhhUJ4eYthS8z0q+TIiWrWx5A3vw0oMhEsZdefhPPqVn9aUUgj2fVYkswwr91ylETXIxGlE2dJbAo/XbVJP43R2BnMB6mF9c5YbUpI7f8iy8mkCC3LRVw8ZhvVsE0pGtH9QmVFKUU+v+zSE2w1oADnJSpeCyekEGfXpuQc93vvON2L6iWHwcfyZzLz2FmgG1RaI1iSXlUXCl6i/GGrxX0ReRu93DBZw4cFLxKaBpE25rImcMMhRfgxl9P0+EE/jwEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7fcb4aa01000 as it is in the protected range from 0x7fcaaaa00000 to 0x7fcb4ac00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 27022 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.google.android.googlequicksearchbox][com.lurveta.nexa][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.nexuslauncher][com.google.android.as][com.google.android.youtube][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ a1 rutina al conectar los audífonos, 420 letras «» contando
+  oye: sí
+  oye: sí
+a1 partida: sí
+--- a1 guardar
+--------- beginning of main
+  01-02 04:12:41.414 prueba: api=http://10.0.2.2:8787
+  01-02 04:12:41.418 prueba: voz → orden «cuando conecte los audífonos escríbele a Nati que salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 04:12:45.949 panel: pedido aceptado
+  01-02 04:12:45.952 paso: Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería y el 
+  01-02 04:12:45.954 fin ok=true codigo= pasos=1
+  01-02 04:12:45.954 hilo: vuelta 1 en 2359 ms
+  01-02 04:12:45.994 panel: página «una nueva»
+  01-02 04:12:46.130 panel: dice «Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panaderí
+  01-02 04:12:52.480 panel: escuchando
+  01-02 04:12:52.482 panel: tono de escucha
+  01-02 04:12:52.886 prueba: api=http://10.0.2.2:8787
+  01-02 04:12:52.886 prueba: dicho
+  01-02 04:12:52.938 panel: tono de fin
+  01-02 04:12:53.044 panel: dice «dónde vamos y deja la luz del patio prendida y la abuela lleva las». Te pregunto cada vez antes de escribir. ¿La guardo?»
+  01-02 04:12:59.395 panel: escuchando
+  01-02 04:12:59.397 panel: tono de escucha
+  01-02 04:12:59.650 prueba: api=http://10.0.2.2:8787
+  01-02 04:12:59.650 prueba: dicho
+  01-02 04:12:59.701 panel: tono de fin
+  01-02 04:12:59.751 panel: pedido aceptado
+  01-02 04:12:59.753 automáticas: guardada (con), van 1
+  01-02 04:12:59.755 paso: Listo, la guardé. 
+  01-02 04:12:59.755 fin ok=true codigo= pasos=1
+  01-02 04:12:59.755 hilo: vuelta 2 en 51 ms
+  01-02 04:13:00.323 panel: dice «Listo, la guardé.»
+a1 guardada: 1 · quedan automáticas=1
+  oye: sí
+  oye: sí
+--- a1 a su momento
+--------- beginning of main
+  01-02 04:14:20.197 prueba: api=http://10.0.2.2:8787
+  01-02 04:14:20.215 automáticas: toca (con:audifonos, 1 cosas, pregunto antes de enviar)
+  01-02 04:14:20.226 panel: hoja «» bajo «Conectaste los audífonos»
+  01-02 04:14:20.247 panel: dice «Conectaste los audífonos. ¿Le escribo a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería y e
+  01-02 04:14:27.206 panel: escuchando
+  01-02 04:14:27.216 panel: tono de escucha
+a1 cuenta: «» contando · esperado 0 · tocó 1 · salió 0
+@@ fin a1
+@@ a2 rutina al conectar los audífonos, 420 letras «no» leyendo
+  oye: sí
+  oye: sí
+a2 partida: sí
+--- a2 guardar
+--------- beginning of main
+  01-02 04:14:57.464 prueba: api=http://10.0.2.2:8787
+  01-02 04:14:57.465 prueba: voz → orden «cuando conecte los audífonos escríbele a Nati que salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 04:14:59.765 panel: pedido aceptado
+  01-02 04:14:59.767 paso: Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería y el 
+  01-02 04:14:59.768 fin ok=true codigo= pasos=1
+  01-02 04:14:59.768 hilo: vuelta 3 en 1290 ms
+  01-02 04:14:59.777 panel: página «una nueva»
+  01-02 04:14:59.914 panel: dice «Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panaderí
+  01-02 04:15:06.264 panel: escuchando
+  01-02 04:15:06.265 panel: tono de escucha
+  01-02 04:15:06.675 prueba: api=http://10.0.2.2:8787
+  01-02 04:15:06.676 prueba: dicho
+  01-02 04:15:06.725 panel: tono de fin
+  01-02 04:15:06.821 panel: dice «dónde vamos y deja la luz del patio prendida y la abuela lleva las». Te pregunto cada vez antes de escribir. ¿La guardo?»
+  01-02 04:15:13.171 panel: escuchando
+  01-02 04:15:13.172 panel: tono de escucha
+  01-02 04:15:13.328 prueba: api=http://10.0.2.2:8787
+  01-02 04:15:13.328 prueba: dicho
+  01-02 04:15:13.378 panel: tono de fin
+  01-02 04:15:13.438 panel: pedido aceptado
+  01-02 04:15:13.439 automáticas: guardada (con), van 1
+  01-02 04:15:13.440 paso: Listo, la guardé. 
+  01-02 04:15:13.441 fin ok=true codigo= pasos=1
+  01-02 04:15:13.441 hilo: vuelta 4 en 60 ms
+  01-02 04:15:13.499 panel: dice «Listo, la guardé.»
+a2 guardada: 1 · quedan automáticas=1
+  oye: sí
+--- a2 a su momento
+--------- beginning of main
+  01-02 04:16:33.091 prueba: api=http://10.0.2.2:8787
+  01-02 04:16:33.102 automáticas: toca (con:audifonos, 1 cosas, pregunto antes de enviar)
+  01-02 04:16:33.110 panel: hoja «» bajo «Conectaste los audífonos»
+  01-02 04:16:33.124 panel: dice «Conectaste los audífonos. ¿Le escribo a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería y e
+  01-02 04:16:37.633 prueba: api=http://10.0.2.2:8787
+  01-02 04:16:37.634 prueba: dicho
+  01-02 04:16:38.510 panel: tono de fin
+  01-02 04:16:38.910 panel: pedido aceptado
+  01-02 04:16:39.015 paso: Listo, esta vez no.
+  01-02 04:16:39.033 fin ok=true codigo= pasos=1
+  01-02 04:16:39.034 hilo: vuelta 5 en 490 ms
+  01-02 04:16:40.009 panel: dice «Listo, esta vez no.»
+  01-02 04:16:43.716 conversación: abierta, escucho sin «nexa»
+  01-02 04:16:43.716 panel: escuchando (conversación abierta)
+  01-02 04:16:43.718 panel: tono de escucha
+  01-02 04:16:51.824 conversación: cerrada por silencio
+  01-02 04:16:51.824 panel: tono de fin
+  01-02 04:16:51.825 horizonte: suena el fin
+a2 cuenta: «no» leyendo · esperado 0 · tocó 1 · salió 0
+@@ fin a2
+@@ a3 rutina al conectar los audífonos, 420 letras «sí» contando
+  oye: sí
+  oye: sí
+a3 partida: sí
+--- a3 guardar
+--------- beginning of main
+  01-02 04:17:07.933 prueba: api=http://10.0.2.2:8787
+  01-02 04:17:07.934 prueba: voz → orden «cuando conecte los audífonos escríbele a Nati que salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 04:17:09.721 panel: pedido aceptado
+  01-02 04:17:09.723 paso: Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería y el 
+  01-02 04:17:09.724 fin ok=true codigo= pasos=1
+  01-02 04:17:09.724 hilo: vuelta 6 en 1014 ms
+  01-02 04:17:09.733 panel: página «una nueva»
+  01-02 04:17:09.854 panel: dice «Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panaderí
+  01-02 04:17:16.204 panel: escuchando
+  01-02 04:17:16.205 panel: tono de escucha
+  01-02 04:17:16.396 prueba: api=http://10.0.2.2:8787
+  01-02 04:17:16.397 prueba: dicho
+  01-02 04:17:16.444 panel: tono de fin
+  01-02 04:17:16.526 panel: dice «dónde vamos y deja la luz del patio prendida y la abuela lleva las». Te pregunto cada vez antes de escribir. ¿La guardo?»
+  01-02 04:17:22.876 panel: escuchando
+  01-02 04:17:22.877 panel: tono de escucha
+  01-02 04:17:23.071 prueba: api=http://10.0.2.2:8787
+  01-02 04:17:23.072 prueba: dicho
+  01-02 04:17:23.117 panel: tono de fin
+  01-02 04:17:23.165 panel: pedido aceptado
+  01-02 04:17:23.169 automáticas: guardada (con), van 1
+  01-02 04:17:23.170 paso: Listo, la guardé. 
+  01-02 04:17:23.170 fin ok=true codigo= pasos=1
+  01-02 04:17:23.171 hilo: vuelta 7 en 51 ms
+  01-02 04:17:23.372 panel: dice «Listo, la guardé.»
+a3 guardada: 1 · quedan automáticas=1
+  oye: sí
+  oye: sí
+--- a3 a su momento
+--------- beginning of main
+  01-02 04:18:43.196 prueba: api=http://10.0.2.2:8787
+  01-02 04:18:43.207 automáticas: toca (con:audifonos, 1 cosas, pregunto antes de enviar)
+  01-02 04:18:43.216 panel: hoja «» bajo «Conectaste los audífonos»
+  01-02 04:18:43.220 panel: dice «Conectaste los audífonos. ¿Le escribo a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería y e
+  01-02 04:18:49.895 panel: escuchando
+  01-02 04:18:49.896 panel: tono de escucha
+  01-02 04:18:50.691 prueba: api=http://10.0.2.2:8787
+  01-02 04:18:50.691 prueba: dicho
+  01-02 04:18:51.124 panel: tono de fin
+  01-02 04:18:51.134 panel: dice «vamos y deja la luz del patio prendida y la abuela lleva las»?»
+  01-02 04:18:57.675 panel: escuchando
+  01-02 04:18:57.677 panel: tono de escucha
+a3 cuenta: «sí» contando · esperado 1 · tocó 1 · salió 0
+@@ fin a3
+@@ a4 rutina al conectar los audífonos, 1300 letras «sí» contando
+  oye: sí
+  oye: sí
+a4 partida: sí
+NO LLEGÓ A TIEMPO: 1 × «dice «Listo, la guardé»
+--- a4 guardar
+--------- beginning of main
+  01-02 04:19:21.840 prueba: api=http://10.0.2.2:8787
+  01-02 04:19:21.841 prueba: voz → orden «cuando conecte los audífonos escríbele a Nati que salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 04:19:25.841 panel: pedido aceptado
+  01-02 04:19:25.844 paso: Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería y el 
+  01-02 04:19:25.845 fin ok=true codigo= pasos=1
+  01-02 04:19:25.845 hilo: vuelta 8 en 2360 ms
+  01-02 04:19:25.945 panel: página «una nueva»
+  01-02 04:19:26.080 panel: dice «Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panaderí
+  01-02 04:19:32.431 panel: escuchando
+  01-02 04:19:32.432 panel: tono de escucha
+  01-02 04:19:32.700 prueba: api=http://10.0.2.2:8787
+  01-02 04:19:32.701 prueba: dicho
+  01-02 04:19:32.749 panel: tono de fin
+  01-02 04:19:32.816 panel: dice «dónde vamos y deja la luz del patio prendida y la abuela lleva las cobijas y los juegos de mesa y el parlante y la carpa verde y los primos llegan en la moto con el pan y la leche y las frutas y el mercado lo hacemos entre tod
+  01-02 04:19:39.166 panel: escuchando
+  01-02 04:19:39.167 panel: tono de escucha
+  01-02 04:19:39.370 prueba: api=http://10.0.2.2:8787
+  01-02 04:19:39.370 prueba: dicho
+  01-02 04:19:39.437 panel: tono de fin
+  01-02 04:19:39.503 panel: dice «comer arepas donde doña Carmen y el perro viaja adelante con el abuelo porque se marea y las bicicletas van amarradas en el techo con la cuerda roja y el botiquín va en la guantera con las pastas del mareo y la linterna grande
+  01-02 04:19:45.853 panel: escuchando
+  01-02 04:19:45.854 panel: tono de escucha
+a4 guardada: 0 · quedan automáticas=0
+  oye: sí
+NO LLEGÓ A TIEMPO: 1 × «automáticas: toca»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «»
+NO ABRIÓ EL MICRÓFONO tras: 
+  oye: sí
+--- a4 a su momento
+--------- beginning of main
+  01-02 04:21:08.824 prueba: api=http://10.0.2.2:8787
+  01-02 04:22:57.336 prueba: api=http://10.0.2.2:8787
+  01-02 04:22:57.336 prueba: dicho
+  01-02 04:22:57.376 panel: ya estaba callada, no tomo lo que llegó tarde
+a4 cuenta: «sí» contando · esperado 1 · tocó 0 · salió 0
+@@ fin a4
+@@ a5 rutina al conectar los audífonos, 1300 letras «no» contando
+  oye: sí
+  oye: sí
+a5 partida: sí
+NO LLEGÓ A TIEMPO: 1 × «dice «Listo, la guardé»
+--- a5 guardar
+--------- beginning of main
+  01-02 04:23:27.501 prueba: api=http://10.0.2.2:8787
+  01-02 04:23:27.502 prueba: voz → orden «cuando conecte los audífonos escríbele a Nati que salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la p
+  01-02 04:23:31.342 panel: pedido aceptado
+  01-02 04:23:31.350 paso: Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panadería y el 
+  01-02 04:23:31.351 fin ok=true codigo= pasos=1
+  01-02 04:23:31.351 hilo: vuelta 9 en 2216 ms
+  01-02 04:23:31.519 panel: página «una nueva»
+  01-02 04:23:31.709 panel: dice «Al conectar los audífonos voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el tío recoge a los niños en la esquina de la panaderí
+  01-02 04:23:38.059 panel: escuchando
+  01-02 04:23:38.060 panel: tono de escucha
+  01-02 04:23:38.328 prueba: api=http://10.0.2.2:8787
+  01-02 04:23:38.328 prueba: dicho
+  01-02 04:23:38.370 panel: tono de fin
+  01-02 04:23:38.435 panel: dice «dónde vamos y deja la luz del patio prendida y la abuela lleva las cobijas y los juegos de mesa y el parlante y la carpa verde y los primos llegan en la moto con el pan y la leche y las frutas y el mercado lo hacemos entre tod
+  01-02 04:23:44.786 panel: escuchando
+  01-02 04:23:44.787 panel: tono de escucha
+  01-02 04:23:44.983 prueba: api=http://10.0.2.2:8787
+  01-02 04:23:44.983 prueba: dicho
+  01-02 04:23:45.041 panel: tono de fin
+  01-02 04:23:45.107 panel: dice «comer arepas donde doña Carmen y el perro viaja adelante con el abuelo porque se marea y las bicicletas van amarradas en el techo con la cuerda roja y el botiquín va en la guantera con las pastas del mareo y la linterna grande
+  01-02 04:23:51.457 panel: escuchando
+  01-02 04:23:51.458 panel: tono de escucha
+a5 guardada: 0 · quedan automáticas=0
+  oye: sí
+NO LLEGÓ A TIEMPO: 1 × «automáticas: toca»
+NO LLEGÓ A TIEMPO: 1 × «panel: dice «»
+NO ABRIÓ EL MICRÓFONO tras: 
+  oye: sí
+--- a5 a su momento
+--------- beginning of main
+  01-02 04:25:14.459 prueba: api=http://10.0.2.2:8787
+  01-02 04:27:02.961 prueba: api=http://10.0.2.2:8787
+  01-02 04:27:02.961 prueba: dicho
+  01-02 04:27:03.031 panel: callada por la persona
+  01-02 04:27:03.031 panel: tono de fin
+  01-02 04:27:03.032 horizonte: suena el fin
+a5 cuenta: «no» contando · esperado 0 · tocó 0 · salió 0
+@@ fin a5
+--- FIN DEL 249 ---
+CIERRES de más: 0
