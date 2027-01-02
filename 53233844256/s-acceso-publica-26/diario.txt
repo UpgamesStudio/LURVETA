@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">02/01 02:11:05 oído por texto: este celular puede (oido_texto_rapido)
+02/01 02:11:05 empieza el oído propio
+02/01 02:11:05 oído por texto: Whisper listo
+02/01 02:11:05 oído propio abre el micrófono
+02/01 02:11:29 empieza el oído propio
+02/01 02:11:30 oído propio abre el micrófono
+02/01 02:12:09 empieza el oído propio
+02/01 02:12:09 oído propio abre el micrófono
+02/01 02:12:33 empieza el oído propio
+02/01 02:12:34 oído propio abre el micrófono
+02/01 02:13:01 oído por texto: este celular puede (oido_texto_rapido)
+02/01 02:13:01 empieza el oído propio
+02/01 02:13:01 oído por texto: Whisper listo
+02/01 02:13:01 oído propio abre el micrófono
+02/01 02:13:25 empieza el oído propio
+02/01 02:13:26 oído propio abre el micrófono</string>
+</map>

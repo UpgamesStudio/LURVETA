@@ -1,0 +1,22 @@
+Android 10 · página 4096 · procesador avx2 fma f16c bmi2
+archivo nueva-publica.apk sha256 cb9d82e78ba3a7c17b77de275c5617815815d9a96f83a6ae2f6a3224aa3c8615
+instala: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 4451
+oyendo: True
+ventanas antes: ['com.lurveta.nexa.app', 'com.lurveta.nexa.app', 'com.lurveta.nexa.app/com.lurveta.nexa.MainActivity']
+BIEN 00 boton a los 0.2 s, guardado: estado 2 en 0.9 s con 1 toques en 2100 · hoja vista a los 9.9 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 01 boton a los 1.5 s, sin guardar: estado 2 en 0.6 s con 1 toques en 2100 · hoja vista a los 3.6 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 02 rechazo a los 1 s, guardado: estado 0 en 0.7 s con 1 toques en 2100 · hoja vista a los 5.5 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 03 boton a los 3 s, sin guardar: estado 2 en 0.7 s con 1 toques en 2100 · hoja vista a los 4.1 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 04 tecla a los 1.5 s, guardado: estado 2 en 0.6 s con 1 toques en 2226 · hoja vista a los 5.4 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 05 boton a los 0.2 s, sin guardar: estado 2 en 0.8 s con 1 toques en 2100 · hoja vista a los 6.0 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 06 rechazo a los 3 s, guardado: estado 0 en 1.6 s con 1 toques en 2100 · hoja vista a los 4.1 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 07 boton a los 5 s, sin guardar: estado 2 en 0.7 s con 1 toques en 2100 · hoja vista a los 4.2 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 08 cuelga a los 1.5 s, guardado: estado 0 en 0.5 s con 0 toques en 2226 · hoja vista a los 3.1 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 09 boton a los 0.8 s, sin guardar: estado 2 en 0.5 s con 1 toques en 2100 · hoja vista a los 4.1 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 10 boton a los 2 s, guardado: estado 2 en 0.6 s con 1 toques en 2100 · hoja vista a los 4.0 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+BIEN 11 rechazo a los 0.2 s, sin guardar: estado 0 en 0.9 s con 1 toques en 2100 · hoja vista a los 4.5 s · proceso igual · sobra [] · sonando [(1.5, 0), (3.5, 0), (7, 0)]
+RESULTADO de llamadas: {'boton': '7 de 7', 'rechazo': '3 de 3', 'tecla': '1 de 1', 'cuelga': '1 de 1'}
+BIEN después de todas, Nexa oye
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

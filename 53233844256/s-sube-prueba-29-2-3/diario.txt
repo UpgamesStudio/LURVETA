@@ -1,0 +1,1 @@
+cat: /data/data/com.lurveta.nexa/shared_prefs/nexa_oido.xml: No such file or directory

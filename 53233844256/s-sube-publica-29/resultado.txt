@@ -1,0 +1,29 @@
+Android 10 · página 4096 · procesador avx2 fma f16c bmi2
+archivo vieja-publica.apk sha256 cf93aac47739dd5a55018de6dce0548259a5c0a0e1062a655cd771bc8021d1a5
+instala: Success · versionCode=21 minSdk=26 targetSdk=36 versionName=0.7.1 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3825
+  el servicio antes: True · su proceso: 6811
+encima, nueva-publica.apk sha256 cb9d82e78ba3a7c17b77de275c5617815815d9a96f83a6ae2f6a3224aa3c8615: Success · versionCode=23 minSdk=26 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+BIEN no se pierde ningún dato guardado (10 archivos; faltan {})
+  valores que cambiaron: {}
+BIEN la marca sigue
+BIEN los mismos 16 permisos
+  antes: ('com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa', True) · después: ('com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa', True)
+BIEN siguen la accesibilidad y el acceso a los avisos
+MAL  el servicio de accesibilidad vuelve solo, sin abrir la app
+BIEN y oye sin abrir la app
+abre: Status: ok TotalTime: 1025
+BIEN abre y no se cae (caídas 0)
+  su registro: ['02/01 02:12:55 oído por texto: este celular puede (oido_texto_rapido)', '02/01 02:12:55 empieza el oído propio', '02/01 02:12:56 oído por texto: Whisper listo', '02/01 02:12:56 oído propio abre el micrófono</string>']
+  pantallas: 4
+BIEN pantalla ApoyoActivity: sin caída · mCurrentFocus=Window{cfee2c7 u0 com.lurveta.nexa.app/com.lurveta.nexa.ApoyoActiv 
+BIEN pantalla CamaraNexa: sin caída · mCurrentFocus=Window{c2867f5 u0 com.google.android.apps.nexuslauncher/com.google 
+BIEN pantalla CreacionActivity: sin caída · mCurrentFocus=Window{7fef9c0 u0 com.lurveta.nexa.app/com.lurveta.nexa.CreacionAc 
+BIEN pantalla MainActivity: sin caída · mCurrentFocus=Window{38061d4 u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivi 
+== recién instalada, sin permisos ni ajustes
+instala: Success
+abre: Status: ok TotalTime: 1986
+BIEN recién instalada abre y sigue abierta un minuto
+  clases o bibliotecas que no abren: []
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

@@ -1,0 +1,367 @@
+01-02 02:16:37.358 I/ActivityManager(  514): Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10113; uidState: BTOP; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<broadcast:1000:android.intent.action.LOCKED_BOOT_COMPLETED,reason:,reasonCode:LOCKED_BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null]
+01-02 02:16:38.718 I/ActivityManager(  514): Start proc 4010:com.google.android.settings.intelligence/u0a107 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.contextualcards.impl.JobBootBroadcastReceiver}
+01-02 02:16:38.845 I/BlockstoreStorage( 1381): Clearing Blockstore Data for package com.lurveta.nexa.app [CONTEXT service_id=258 ]
+01-02 02:16:39.764 I/ActivityManager(  514): com.google.android.packageinstaller is exempt from freezer
+01-02 02:16:39.772 I/ActivityManager(  514): Start proc 4067:com.google.android.packageinstaller/u0a81 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver}
+01-02 02:16:40.178 I/ActivityManager(  514): Start proc 4089:com.google.android.documentsui/u0a85 for broadcast {com.google.android.documentsui/com.android.documentsui.PreBootReceiver}
+01-02 02:16:40.597 I/ActivityManager(  514): Start proc 4120:com.google.android.apps.docs/u0a126 for content provider {com.google.android.apps.docs/com.google.android.apps.docs.storagebackend.StorageBackendContentProvider}
+01-02 02:16:40.619 I/ActivityManager(  514): Start proc 4134:com.lurveta.nexa.app/u0a174 for service {com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}
+01-02 02:16:40.746 D/nativeloader( 4134): Configuring classloader-namespace for other apk /data/app/~~EyCBx3aQk-rZ8ywuXtKG0A==/com.lurveta.nexa.app-ZmwRg6TdPAU6tHVIqee8Sg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~EyCBx3aQk-rZ8ywuXtKG0A==/com.lurveta.nexa.app-ZmwRg6TdPAU6tHVIqee8Sg==/lib/x86_64:/data/app/~~EyCBx3aQk-rZ8ywuXtKG0A==/com.lurveta.nexa.app-ZmwRg6TdPAU6tHVIqee8Sg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.lurveta.nexa.app
+01-02 02:16:40.750 V/GraphicsEnvironment( 4134): ANGLE Developer option for 'com.lurveta.nexa.app' set to: 'default'
+01-02 02:16:40.750 V/GraphicsEnvironment( 4134): ANGLE GameManagerService for com.lurveta.nexa.app: false
+01-02 02:16:40.791 I/ActivityManager(  514): Posting BOOT_COMPLETED user #0
+01-02 02:16:40.791 D/SystemServerTimingAsync(  514): ssm.onUnlockedUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+01-02 02:16:40.793 V/SystemServerTimingAsync(  514): ssm.onUnlockedUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 2ms
+01-02 02:16:40.793 D/SystemServerTimingAsync(  514): ssm.onUnlockedUser-0_com.android.server.am.ActivityManagerService$Lifecycle
+01-02 02:16:40.793 V/SystemServerTimingAsync(  514): ssm.onUnlockedUser-0_com.android.server.am.ActivityManagerService$Lifecycle took to complete: 0ms
+01-02 02:16:40.820 W/ActivityManager(  514): UserLifecycleEvent 6 received without an active userJourneySession.
+01-02 02:16:41.129 I/AiAiEcho( 1725): EchoSearch: AppFetcherImpl is initialized with [19] apps [time=46, reason=com.lurveta.nexa.app is added]
+01-02 02:16:41.469 I/ActivityManager(  514): Start proc 4186:com.android.traceur/u0a101 for broadcast {com.android.traceur/com.android.traceur.Receiver}
+01-02 02:16:41.679 I/ActivityManager(  514): Start proc 4222:com.google.android.tts/u0a133 for service {com.google.android.tts/com.google.android.apps.speech.tts.googletts.service.GoogleTtsService}
+01-02 02:16:42.246 I/Choreographer( 1110): Skipped 53 frames!  The application may be doing too much work on its main thread.
+01-02 02:16:42.355 D/CoreBackPreview(  514): Window{13ecc04 u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ed660ce, mPriority=0}
+01-02 02:16:42.421 D/CoreBackPreview(  514): Window{d87980b u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@ee61101, mPriority=0}
+01-02 02:16:43.189 I/Choreographer( 4134): Skipped 40 frames!  The application may be doing too much work on its main thread.
+01-02 02:16:44.699 I/ActivityManager(  514): Start proc 4381:com.google.android.calendar/u0a124 for broadcast {com.google.android.calendar/com.google.android.calendar.SyncUpgradeReceiver}
+01-02 02:16:45.104 W/system_server(  514): Long monitor contention with owner binder:514_F (1248) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5077) waiters=0 in void com.android.server.am.ContentProviderHelper.handleProviderRemoval(com.android.server.am.ContentProviderConnection, boolean, boolean) for 270ms
+01-02 02:16:45.827 I/ActivityManager(  514): reportOnUserCompletedEvent(0): stored=10, eligible=111
+01-02 02:16:45.869 D/SystemServerTimingAsync(  514): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+01-02 02:16:45.869 V/SystemServerTimingAsync(  514): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+01-02 02:16:45.869 D/SystemServerTimingAsync(  514): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.am.ActivityManagerService$Lifecycle
+01-02 02:16:45.869 V/SystemServerTimingAsync(  514): ssm.onCompletedEventUser-0_{|Unlocked|}_com.android.server.am.ActivityManagerService$Lifecycle took to complete: 0ms
+01-02 02:16:47.131 I/Choreographer(  832): Skipped 50 frames!  The application may be doing too much work on its main thread.
+01-02 02:16:47.319 D/ProfileInstaller( 4134): Installing profile for com.lurveta.nexa.app
+01-02 02:16:47.427 I/ActivityManager(  514): Start proc 4495:com.android.camera2/u0a142 for broadcast {com.android.camera2/com.android.camera.SetActivitiesCameraReceiver}
+01-02 02:16:47.549 W/ActivityManager(  514): Slow operation: 56ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+01-02 02:16:47.702 I/ActivityManager(  514): Start proc 4521:com.android.dynsystem/1000 for broadcast {com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}
+01-02 02:16:47.790 I/ActivityManager(  514): Start proc 4539:com.android.dynsystem:dynsystem/1000 for service {com.android.dynsystem/com.android.dynsystem.DynamicSystemInstallationService}
+01-02 02:16:47.811 I/ActivityManager(  514): Start proc 4541:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcBootCompletedReceiver}
+01-02 02:16:48.343 I/ActivityManager(  514): Killing 4541:com.android.nfc/1027 (adj 0): change com.android.nfc
+01-02 02:16:48.457 V/ActivityManager(  514): Got obituary of 4541:com.android.nfc
+01-02 02:16:48.918 I/ActivityManager(  514): com.android.shell is exempt from freezer
+01-02 02:16:48.925 I/ActivityManager(  514): Start proc 4605:com.android.shell/2000 for broadcast {com.android.shell/com.android.shell.HeapDumpReceiver}
+01-02 02:16:49.496 I/ActivityManager(  514): Start proc 4636:com.google.android.apps.maps/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.geofence.RestartDetectionBroadcastReceiver}
+01-02 02:16:50.540 W/system_server(  514): Long monitor contention with owner ActivityManager (545) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:1156) waiters=0 in int com.android.server.am.ActivityManagerService$LocalService.broadcastIntent(android.content.Intent, android.content.IIntentReceiver, java.lang.String[], boolean, int, int[], android.os.Bundle) for 385ms
+01-02 02:16:50.542 W/system_server(  514): Long monitor contention with owner ActivityManager (545) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:1156) waiters=4 in void com.android.server.am.ActivityManagerService.unregisterReceiver(android.content.IIntentReceiver) for 337ms
+01-02 02:16:50.543 W/system_server(  514): Long monitor contention with owner ActivityManager (545) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:1156) waiters=6 in boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection) for 267ms
+01-02 02:16:50.933 W/ActivityManager(  514): Unable to start service Intent { cmp=com.google.android.projection.gearhead/com.google.android.apps.auto.carservice.service.impl.GearheadCarStartupService } U=0: not found
+01-02 02:16:50.935 W/ActivityManager(  514): Unbind failed: could not find connection for android.os.BinderProxy@711f843
+01-02 02:16:51.421 I/ActivityManager(  514): Start proc 4747:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:16:54.943 W/system_server(  514): Long monitor contention with owner binder:514_20 (2991) at android.util.Pair com.android.server.am.ProcessList.getNumForegroundServices()(ProcessList.java:5159) waiters=0 in void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int) for 153ms
+01-02 02:16:55.707 W/ActivityManager(  514): Receiver with filter android.content.IntentFilter@a3bdb0a already registered for pid 1110, callerPackage is com.google.android.apps.nexuslauncher
+01-02 02:16:55.970 I/ActivityManager(  514): Start proc 4905:com.google.android.configupdater/u0a105 for broadcast {com.google.android.configupdater/com.google.android.configupdater.MainReceiver}
+01-02 02:16:56.360 I/ActivityManager(  514): Killing 2895:com.google.android.gm/u0a145 (adj 0): change com.google.android.gm
+01-02 02:16:56.361 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gm/androidx.work.impl.background.systemjob.SystemJobService in 1000ms for connection
+01-02 02:16:56.361 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gm/com.android.email.job.UpgradeJob$UpgradeJobService in 11000ms for connection
+01-02 02:16:56.374 W/ActivityManager(  514): ProcessRecord{7cac43a 0:com.google.android.gm/u0a145} is attached to a previous process 2895
+01-02 02:16:56.401 V/ActivityManager(  514): Got obituary of 2895:com.google.android.gm
+01-02 02:16:56.421 I/ActivityManager(  514): Start proc 4971:com.google.android.gm/u0a145 for broadcast {com.google.android.gm/com.google.android.libraries.internal.growth.growthkit.tiktok.GrowthKitBootCompletedListener_Receiver}
+01-02 02:16:58.035 I/ActivityManager(  514): Start proc 5126:com.google.android.onetimeinitializer/u0a109 for broadcast {com.google.android.onetimeinitializer/com.google.android.onetimeinitializer.OneTimeInitializerReceiver}
+01-02 02:16:58.218 I/ActivityManager(  514): Killing 833:com.google.android.permissioncontroller/u0a162 (adj 0): change com.google.android.permissioncontroller
+01-02 02:16:58.219 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.permissioncontroller/com.android.permissioncontroller.role.service.RoleControllerServiceImpl in 1000ms for connection
+01-02 02:16:58.219 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.permissioncontroller/com.android.permissioncontroller.permission.service.PermissionControllerServiceImpl in 11000ms for connection
+01-02 02:16:58.220 W/ActivityManager(  514): ProcessRecord{575e6c2 0:com.google.android.permissioncontroller/u0a162} is attached to a previous process 833
+01-02 02:16:58.256 V/ActivityManager(  514): Got obituary of 833:com.google.android.permissioncontroller
+01-02 02:16:58.264 I/ActivityManager(  514): Start proc 5162:com.google.android.permissioncontroller/u0a162 for broadcast {com.google.android.permissioncontroller/com.android.permissioncontroller.safetycenter.service.SafetyCenterBackgroundRefreshJobService$SetupSafetyCenterBackgroundRefreshReceiver}
+01-02 02:16:58.348 I/ActivityManager(  514): Start proc 5186:com.google.android.projection.gearhead:shared/u0a108 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.FzeroReceiver}
+01-02 02:16:58.421 I/ActivityManager(  514): Killing 4010:com.google.android.settings.intelligence/u0a107 (adj 0): change com.google.android.settings.intelligence
+01-02 02:16:58.429 W/ActivityManager(  514): ProcessRecord{3d8af24 0:com.google.android.settings.intelligence/u0a107} is attached to a previous process 4010
+01-02 02:16:58.441 V/ActivityManager(  514): Got obituary of 4010:com.google.android.settings.intelligence
+01-02 02:16:58.450 I/ActivityManager(  514): Start proc 5213:com.google.android.settings.intelligence/u0a107 for broadcast {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.batterywidget.impl.BatteryWidgetBootBroadcastReceiver}
+01-02 02:16:58.611 I/ActivityManager(  514): Finished processing BOOT_COMPLETED for u0
+01-02 02:16:59.528 I/ActivityManager(  514): Start proc 5302:com.android.emergency/u0a156 for content provider {com.android.emergency/com.android.emergency.EmergencySearchIndexablesProvider}
+01-02 02:16:59.541 I/ActivityManager(  514): Start proc 5315:com.google.android.gms.ui/u0a120 for content provider {com.google.android.gms/com.google.android.gms.app.search.GmsSearchIndexablesProvider}
+01-02 02:16:59.556 I/ActivityManager(  514): Start proc 5332:com.google.android.marvin.talkback/u0a144 for content provider {com.google.android.marvin.talkback/com.google.android.accessibility.talkback.preference.search.TalkBackSearchIndexablesProvider}
+01-02 02:17:00.316 W/InputManager-JNI(  514): Input channel object 'd87980b com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:17:00.317 W/InputManager-JNI(  514): Input channel object '13ecc04 com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:17:00.398 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:00.400 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:02.953 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 4747) has died: fg  RCVR
+01-02 02:17:02.971 I/ActivityManager(  514): Start proc 5459:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:03.081 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 5459) has died: fg  RCVR
+01-02 02:17:04.146 W/ActivityManager(  514): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 02:17:04.476 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:04.486 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:04.817 D/CoreBackPreview(  514): Window{7dc2663 u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@5766d78, mPriority=0}
+01-02 02:17:04.825 D/CoreBackPreview(  514): Window{a42739a u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@e1c24a8, mPriority=0}
+01-02 02:17:13.476 W/ActivityManager(  514): Unable to start service Intent { act=com.google.android.play.core.splitinstall.BIND_SPLIT_INSTALL_SERVICE pkg=com.android.vending } U=0: not found
+01-02 02:17:13.811 I/ActivityManager(  514): Background started FGS: Allowed [callingPackage: com.google.android.inputmethod.latin; callingUid: 10137; uidState: IMPB; intent: Intent { cmp=com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService }; code:BOOT_COMPLETED; tempAllowListReason:<broadcast:1000:android.intent.action.BOOT_COMPLETED,reason:,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:33; callerTargetSdkVersion:33; startForegroundCount:0; bindFromPackage:null]
+01-02 02:17:13.816 W/ActivityManager(  514): Foreground service started from background can not have location/camera/microphone access: service com.google.android.inputmethod.latin/com.google.android.apps.inputmethod.libs.dataservice.superpacks.SuperpacksForegroundTaskService
+01-02 02:17:17.288 I/ActivityManager(  514): Start proc 5791:com.google.android.webview/u0a123 for broadcast {com.google.android.webview/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+01-02 02:17:17.754 I/ActivityManager(  514): Start proc 5853:com.google.android.googlequicksearchbox/u0a119 for broadcast {com.google.android.googlequicksearchbox/com.google.android.libraries.phenotype.client.stable.PhenotypeUpdateBackgroundBroadcastReceiver}
+01-02 02:17:17.759 I/ActivityManager(  514): Killing 5213:com.google.android.settings.intelligence/u0a107 (adj 0): change com.google.android.settings.intelligence
+01-02 02:17:17.764 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 1000ms for connection
+01-02 02:17:17.764 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 11000ms for connection
+01-02 02:17:17.764 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 21000ms for connection
+01-02 02:17:17.764 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 31000ms for connection
+01-02 02:17:17.888 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 19876ms for mem-pressure-event
+01-02 02:17:17.888 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.appsearchindexing.impl.AppSearchIndexUpdateJobService in 49876ms for mem-pressure-event
+01-02 02:17:17.888 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 79876ms for mem-pressure-event
+01-02 02:17:17.888 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 109876ms for mem-pressure-event
+01-02 02:17:17.903 V/ActivityManager(  514): Got obituary of 5213:com.google.android.settings.intelligence
+01-02 02:17:18.117 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 9647ms for mem-pressure-event
+01-02 02:17:18.117 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 29647ms for mem-pressure-event
+01-02 02:17:18.117 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 49647ms for mem-pressure-event
+01-02 02:17:18.459 I/init    (    0): processing action (persist.device_config.lmkd_native.thrashing_limit_critical=*) from (/system/etc/init/lmkd.rc:44)
+01-02 02:17:18.466 I/init    (    0): processing action (lmkd.reinit=1) from (/system/etc/init/lmkd.rc:10)
+01-02 02:17:18.470 I/init    (    0): starting service 'exec 23 (/system/bin/lmkd --reinit)'...
+01-02 02:17:18.281 I/lowmemorykiller(  147): lmkd data connection established
+01-02 02:17:18.320 I/lowmemorykiller(  147): Using psi monitors for memory pressure detection
+01-02 02:17:18.320 I/lowmemorykiller(  147): Properties reinitilized
+01-02 02:17:18.320 I/lowmemorykiller( 5889): lmkd updated properties successfully
+01-02 02:17:18.320 I/lowmemorykiller(  147): lmkd data connection dropped
+01-02 02:17:18.320 I/lowmemorykiller(  147): closing lmkd data connection
+01-02 02:17:18.527 I/init    (    0): Service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5889) exited with status 0 oneshot service took 0.052000 seconds in background
+01-02 02:17:18.534 I/init    (    0): Sending signal 9 to service 'exec 23 (/system/bin/lmkd --reinit)' (pid 5889) process group...
+01-02 02:17:18.529 I/ActivityManager(  514): Start proc 5899:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:19.124 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.ComputeNewInferencesJobService in 0ms for mem-pressure-event
+01-02 02:17:19.124 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.PruneDatabaseJobService in 0ms for mem-pressure-event
+01-02 02:17:19.124 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.settings.intelligence/.modules.routines.impl.RoutinesJobIntentService in 0ms for mem-pressure-event
+01-02 02:17:19.131 I/ActivityManager(  514): Start proc 5923:com.google.android.settings.intelligence/u0a107 for service {com.google.android.settings.intelligence/com.google.android.settings.intelligence.modules.routines.impl.ComputeNewInferencesJobService}
+01-02 02:17:21.754 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 5899) has died: fg  RCVR
+01-02 02:17:24.563 I/ActivityManager(  514): Start proc 6013:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:24.633 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6013) has died: fg  RCVR
+01-02 02:17:26.328 W/InputManager-JNI(  514): Input channel object 'a42739a com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:17:26.332 W/InputManager-JNI(  514): Input channel object '7dc2663 com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:17:26.464 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:26.467 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:26.467 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:26.467 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:26.498 W/ActivityManager(  514): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 02:17:26.593 I/ActivityManager(  514): Start proc 6087:com.google.android.apps.messaging:rcs/u0a111 for service {com.google.android.apps.messaging/com.google.android.ims.binding.SystemBindingService}
+01-02 02:17:26.848 I/ActivityManager(  514): Start proc 6107:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:27.004 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6107) has died: fg  RCVR
+01-02 02:17:27.616 I/ActivityManager(  514): Process com.google.android.gms.ui (pid 5315) has died: cch+85 CEM 
+01-02 02:17:27.666 I/ActivityManager(  514): Killing 1147:com.google.android.gms.persistent/u0a120 (adj 0): Can't deliver broadcast
+01-02 02:17:27.666 W/ActivityManager(  514): ProcessRecord{80b3943 1147:com.google.android.gms.persistent/u0a120} is attached to a previous process
+01-02 02:17:27.666 W/ActivityManager(  514): Existing proc ProcessRecord{80b3943 1147:com.google.android.gms.persistent/u0a120} was killed 0ms ago when adding ProcessRecord{bc357bc 0:com.google.android.gms.persistent/u0a120}
+01-02 02:17:27.673 W/ActivityManager(  514): Exception when unbinding service com.google.android.gms/.nearby.exposurenotification.WakeUpService
+01-02 02:17:27.673 W/ActivityManager(  514): android.os.DeadObjectException
+01-02 02:17:27.673 W/ActivityManager(  514): 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at android.os.BinderProxy.transact(BinderProxy.java:584)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1346)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:4923)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:5441)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:12441)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3246)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3353)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1478)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at android.os.IBinder$DeathRecipient.binderDied(IBinder.java:317)
+01-02 02:17:27.673 W/ActivityManager(  514): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:704)
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.fused.FusedLocationService in 10000ms for connection
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentApiService in 30000ms for connection
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/com.google.android.contextmanager.service.ContextManagerService in 50000ms for start-requested
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.network.NetworkLocationService in 70000ms for connection
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentBoundBrokerService in 90000ms for connection
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.nearby.sharing.ReceiveSurfaceService in 110000ms for start-requested
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.auth.setup.devicesignals.LockScreenService in 130000ms for start-requested
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.lockbox.service.LockboxBrokerService in 150000ms for connection
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.thunderbird.EmergencyPersistentService in 170000ms for start-requested
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureMatchingService in 190000ms for start-requested
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.location.persistent.LocationPersistentService in 210000ms for start-requested
+01-02 02:17:27.675 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.HardwareArProviderService in 230000ms for connection
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.gcm.GcmService in 249999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.deviceconnection.service.DeviceConnectionWatcherService in 269999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.GoogleLocationManagerService in 289999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.common.stats.GmsCoreStatsService in 309999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.gcm.nts.SchedulerService in 329999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.nearby.messages.service.NearbyMessagesService in 349999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentIntentOperationService in 369999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.geotimezone.GeoTimeZoneService in 389999ms for connection
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.location.geocode.GeocodeService in 409999ms for connection
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.clearcut.debug.ClearcutDebugDumpService in 429999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/com.google.android.location.internal.server.GoogleLocationService in 449999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.chimera.PersistentDirectBootAwareApiService in 469999ms for connection
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.fido.fido2.pollux.CableAuthenticatorService in 489999ms for start-requested
+01-02 02:17:27.676 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.nearby.exposurenotification.service.ExposureNotificationInternalService in 509999ms for start-requested
+01-02 02:17:27.683 I/ActivityManager(  514): Process com.google.android.gms (pid 1381) has died: fg  BTOP
+01-02 02:17:27.683 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 529992ms for connection
+01-02 02:17:27.683 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 549992ms for start-requested
+01-02 02:17:27.683 W/ActivityManager(  514): Scheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 569992ms for start-requested
+01-02 02:17:27.709 I/ActivityManager(  514): Start proc 6194:com.google.android.gms.persistent/u0a120 for broadcast {com.google.android.gms/com.google.android.gms.chimera.GmsIntentOperationService$PersistentInternalReceiver}
+01-02 02:17:27.725 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsBoundBrokerService in 9958ms for other
+01-02 02:17:27.725 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.gms/.chimera.container.ExternalFileApkService in 29958ms for other
+01-02 02:17:27.725 W/ActivityManager(  514): Rescheduling restart of crashed service com.google.android.gms/.chimera.GmsIntentOperationService in 49958ms for other
+01-02 02:17:27.835 I/ActivityManager(  514): Start proc 6246:com.google.android.gms/u0a120 for service {com.google.android.gms/com.google.android.gms.chimera.GmsIntentOperationService}
+01-02 02:17:28.247 I/ActivityManager(  514): Start proc 6365:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:28.369 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6365) has died: fg  RCVR
+01-02 02:17:28.482 W/ActivityManager(  514): Unable to start service Intent { act=com.google.android.gms.home.service.START pkg=com.google.android.gms } U=0: not found
+01-02 02:17:28.484 W/ActivityManager(  514): Unbind failed: could not find connection for android.os.BinderProxy@f1e5499
+01-02 02:17:30.365 I/ActivityTaskManager(  514): START u0 {flg=0x10000000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.MainActivity} from uid 0
+01-02 02:17:30.382 D/CoreBackPreview(  514): Window{f3b08fb u0 Splash Screen com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@b4fc371, mPriority=0}
+01-02 02:17:30.848 I/cr_VariationsUtils( 4134): Failed reading seed file "/data/user/0/com.lurveta.nexa.app/app_webview/variations_seed_new"
+01-02 02:17:30.848 I/cr_VariationsUtils( 4134): Failed reading seed file "/data/user/0/com.lurveta.nexa.app/app_webview/variations_seed"
+01-02 02:17:30.979 I/ActivityManager(  514): Start proc 6474:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0ai9000 for  {com.lurveta.nexa.app/org.chromium.content.app.SandboxedProcessService0:0}
+01-02 02:17:31.099 I/ActivityManager(  514): Background started FGS: Allowed [callingPackage: com.google.android.googlequicksearchbox; callingUid: 10119; uidState: BTOP; intent: Intent { cmp=com.google.android.googlequicksearchbox/com.google.android.libraries.mdi.download.foreground.sting.ForegroundDownloadService (has extras) }; code:ACTIVITY_STARTER; tempAllowListReason:<null>; targetSdkVersion:31; callerTargetSdkVersion:31; startForegroundCount:0; bindFromPackage:null]
+01-02 02:17:31.444 I/ActivityManager(  514): Start proc 6518:com.google.android.webview:webview_apk/u0a123 for service {com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}
+01-02 02:17:31.461 D/ConnectivityService(  514): requestNetwork for uid/pid:10174/4134 activeRequest: null callbackRequest: 150 [NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.lurveta.nexa.app UnderlyingNetworks: Null] ]] callback flags: 0 order: 2147483647
+01-02 02:17:31.492 D/WifiNetworkFactory(  514): got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.lurveta.nexa.app UnderlyingNetworks: Null] ]
+01-02 02:17:31.492 D/UntrustedWifiNetworkFactory(  514): got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.lurveta.nexa.app UnderlyingNetworks: Null] ]
+01-02 02:17:31.492 D/OemPaidWifiNetworkFactory(  514): got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.lurveta.nexa.app UnderlyingNetworks: Null] ]
+01-02 02:17:31.492 D/MultiInternetWifiNetworkFactory(  514): got request NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.lurveta.nexa.app UnderlyingNetworks: Null] ]
+01-02 02:17:31.916 D/CoreBackPreview(  514): Window{b147f5e u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@95ee00c, mPriority=0}
+01-02 02:17:32.452 I/Choreographer( 4134): Skipped 37 frames!  The application may be doing too much work on its main thread.
+01-02 02:17:32.982 I/ActivityTaskManager(  514): Displayed com.lurveta.nexa.app/com.lurveta.nexa.MainActivity: +2s531ms
+01-02 02:17:33.030 W/WindowManager(  514): Attempted to set replacing window on app token with no content Token{8a50942 ActivityRecord{2233d53 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8}}
+01-02 02:17:33.067 I/GoogleInputMethodService( 1627): GoogleInputMethodService.onStartInput():1877 onStartInput(EditorInfo{inputType=0x0(NULL) imeOptions=0x12000000 privateImeOptions=null actionName=UNSPECIFIED actionLabel=null actionId=0 initialSelStart=-1 initialSelEnd=-1 initialCapsMode=0x0 hintText=null label=null packageName=com.lurveta.nexa.app fieldId=2131230921 fieldName=null extras=null}, false)
+01-02 02:17:33.667 I/Choreographer(  832): Skipped 30 frames!  The application may be doing too much work on its main thread.
+01-02 02:17:33.762 I/Choreographer( 1110): Skipped 37 frames!  The application may be doing too much work on its main thread.
+01-02 02:17:33.881 I/ActivityTaskManager(  514): Activity reported stop, but no longer stopping: ActivityRecord{2233d53 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity} t8} STOPPED
+01-02 02:17:33.881 W/WindowManager(  514): Failed looking up window session=Session{b7c1d2b 1859:u0a10119} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6050 com.android.server.wm.Session.setOnBackInvokedCallbackInfo:943 android.view.IWindowSession$Stub.onTransact:1180 
+01-02 02:17:33.881 E/WindowManager(  514): setOnBackInvokedCallback(): No window state for package:com.google.android.googlequicksearchbox
+01-02 02:17:33.986 D/CoreBackPreview(  514): Window{f3b08fb u0 Splash Screen com.lurveta.nexa.app EXITING}: Setting back callback null
+01-02 02:17:33.994 W/InputManager-JNI(  514): Input channel object 'f3b08fb Splash Screen com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:17:34.000 W/WindowManager(  514): Failed looking up window session=Session{b7c1d2b 1859:u0a10119} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6050 com.android.server.wm.Session.setOnBackInvokedCallbackInfo:943 android.view.IWindowSession$Stub.onTransact:1180 
+01-02 02:17:34.000 E/WindowManager(  514): setOnBackInvokedCallback(): No window state for package:com.google.android.googlequicksearchbox
+01-02 02:17:35.171 I/ActivityManager(  514): Start proc 6597:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:35.379 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6597) has died: fg  RCVR
+01-02 02:17:35.425 I/ActivityManager(  514): Start proc 6632:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:35.567 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6632) has died: fg  RCVR
+01-02 02:17:35.802 I/Choreographer( 4134): Skipped 105 frames!  The application may be doing too much work on its main thread.
+01-02 02:17:40.446 I/ActivityManager(  514): Start proc 6784:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:40.499 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6784) has died: fg  RCVR
+01-02 02:17:40.518 I/ActivityManager(  514): Start proc 6807:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:40.581 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6807) has died: fg  RCVR
+01-02 02:17:40.588 I/ActivityManager(  514): Start proc 6826:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:40.641 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6826) has died: fg  RCVR
+01-02 02:17:40.812 W/BroadcastQueue(  514): 	at com.android.server.am.ActivityManagerService.finishReceiver(ActivityManagerService.java:14656)
+01-02 02:17:40.812 W/BroadcastQueue(  514): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:2329)
+01-02 02:17:40.812 W/BroadcastQueue(  514): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2628)
+01-02 02:17:40.881 I/ActivityManager(  514): Start proc 6859:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:40.936 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6859) has died: fg  RCVR
+01-02 02:17:41.293 W/ActivityManager(  514): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+01-02 02:17:44.443 I/ActivityManager(  514): Start proc 6892:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:44.517 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6892) has died: fg  RCVR
+01-02 02:17:44.715 I/ActivityManager(  514): Start proc 6916:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:44.775 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6916) has died: fg  RCVR
+01-02 02:17:44.790 I/ActivityManager(  514): Start proc 6935:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:44.860 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6935) has died: fg  RCVR
+01-02 02:17:44.876 I/ActivityManager(  514): Start proc 6955:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:44.930 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6955) has died: fg  RCVR
+01-02 02:17:44.939 I/ActivityManager(  514): Start proc 6974:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:44.986 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6974) has died: fg  RCVR
+01-02 02:17:44.993 I/ActivityManager(  514): Start proc 6993:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.047 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 6993) has died: fg  RCVR
+01-02 02:17:45.064 I/ActivityManager(  514): Start proc 7012:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.132 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7012) has died: fg  RCVR
+01-02 02:17:45.140 I/ActivityManager(  514): Start proc 7031:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.201 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7031) has died: fg  RCVR
+01-02 02:17:45.209 I/ActivityManager(  514): Start proc 7050:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.264 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7050) has died: fg  RCVR
+01-02 02:17:45.272 I/ActivityManager(  514): Start proc 7069:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.329 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7069) has died: fg  RCVR
+01-02 02:17:45.337 I/ActivityManager(  514): Start proc 7088:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.401 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7088) has died: fg  RCVR
+01-02 02:17:45.408 I/ActivityManager(  514): Start proc 7107:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.463 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7107) has died: fg  RCVR
+01-02 02:17:45.469 I/ActivityManager(  514): Start proc 7126:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.527 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7126) has died: fg  RCVR
+01-02 02:17:45.540 I/ActivityManager(  514): Start proc 7145:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.604 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7145) has died: fg  RCVR
+01-02 02:17:45.611 I/ActivityManager(  514): Start proc 7164:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.664 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7164) has died: fg  RCVR
+01-02 02:17:45.670 I/ActivityManager(  514): Start proc 7183:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.715 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7183) has died: fg  RCVR
+01-02 02:17:45.721 I/ActivityManager(  514): Start proc 7202:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.784 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7202) has died: fg  RCVR
+01-02 02:17:45.796 I/ActivityManager(  514): Start proc 7221:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.853 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7221) has died: fg  RCVR
+01-02 02:17:45.860 I/ActivityManager(  514): Start proc 7240:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.922 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7240) has died: fg  RCVR
+01-02 02:17:45.933 I/ActivityManager(  514): Start proc 7259:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:45.996 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7259) has died: fg  RCVR
+01-02 02:17:46.004 I/ActivityManager(  514): Start proc 7278:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:46.068 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7278) has died: fg  RCVR
+01-02 02:17:46.076 I/ActivityManager(  514): Start proc 7297:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:46.121 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7297) has died: fg  RCVR
+01-02 02:17:46.128 I/ActivityManager(  514): Start proc 7316:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:46.189 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7316) has died: fg  RCVR
+01-02 02:17:47.182 I/ActivityManager(  514): Start proc 7371:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:47.191 W/ActivityManager(  514): Slow operation: 53ms so far, now at startProcess: done updating pids map
+01-02 02:17:47.445 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7371) has died: fg  RCVR
+01-02 02:17:47.533 I/ActivityManager(  514): Start proc 7403:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:47.708 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7403) has died: fg  RCVR
+01-02 02:17:47.739 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:47.741 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:47.773 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:47.773 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:17:47.980 D/CoreBackPreview(  514): Window{df28474 u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@96a3212, mPriority=0}
+01-02 02:17:47.983 D/CoreBackPreview(  514): Window{5ed73e0 u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@db55d5e, mPriority=0}
+01-02 02:17:58.399 I/ActivityManager(  514): Start proc 7571:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:58.494 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7571) has died: fg  RCVR
+01-02 02:17:58.516 I/ActivityManager(  514): Start proc 7590:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:58.571 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7590) has died: fg  RCVR
+01-02 02:17:58.579 I/ActivityManager(  514): Start proc 7609:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:17:58.632 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7609) has died: fg  RCVR
+01-02 02:18:02.627 I/ActivityManager(  514): Start proc 7664:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:18:02.722 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7664) has died: fg  RCVR
+01-02 02:18:02.745 I/ActivityManager(  514): Start proc 7687:com.google.android.apps.maps:server_recovery_process/u0a138 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.plugins.serverrecovery.PhenotypeServerRecoveryHandlerImpl}
+01-02 02:18:02.817 I/ActivityManager(  514): Process com.google.android.apps.maps:server_recovery_process (pid 7687) has died: fg  RCVR
+01-02 02:18:08.250 W/InputManager-JNI(  514): Input channel object '5ed73e0 com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:18:08.251 W/InputManager-JNI(  514): Input channel object 'df28474 com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:18:08.274 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:08.275 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:08.275 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:08.275 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:08.285 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:08.286 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:08.350 W/ActivityManager(  514): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 02:18:12.369 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:12.369 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:12.369 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:12.370 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:12.371 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:12.371 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:12.473 D/CoreBackPreview(  514): Window{c353a47 u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@9adb39d, mPriority=0}
+01-02 02:18:12.475 D/CoreBackPreview(  514): Window{d8133e3 u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2b6ec99, mPriority=0}
+01-02 02:18:32.821 W/InputManager-JNI(  514): Input channel object 'd8133e3 com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:18:32.823 W/InputManager-JNI(  514): Input channel object 'c353a47 com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:18:32.837 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:32.837 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:32.837 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:32.837 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:32.837 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:32.838 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:32.838 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:32.844 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:18:32.892 W/ActivityManager(  514): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 02:18:36.894 I/ActivityManager(  514): Force stopping com.lurveta.nexa.app appid=10174 user=0: from pid 7883
+01-02 02:18:36.894 I/ActivityManager(  514): Killing 4134:com.lurveta.nexa.app/u0a174 (adj 0): stop com.lurveta.nexa.app due to from pid 7883
+01-02 02:18:36.895 I/ActivityManager(  514): Killing 6474:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0/u0a174i0 (adj 0): isolated not needed
+01-02 02:18:36.896 W/ActivityTaskManager(  514): Force removing ActivityRecord{2c9ea2c u0 com.lurveta.nexa.app/com.lurveta.nexa.MainActivity} t9 f}}: app died, no saved state
+01-02 02:18:36.926 D/ConnectivityService(  514): releasing NetworkRequest [ REQUEST id=151, [ Capabilities: INTERNET&NOT_RESTRICTED&TRUSTED&NOT_VCN_MANAGED Uid: 10174 RequestorUid: 10174 RequestorPkg: com.lurveta.nexa.app UnderlyingNetworks: Null] ] (release request)
+01-02 02:18:37.104 W/InputManager-JNI(  514): Input channel object 'b147f5e com.lurveta.nexa.app/com.lurveta.nexa.MainActivity (client)' was disposed without first being removed with the input manager!
+01-02 02:18:37.110 W/system_server(  514): Long monitor contention with owner binder:514_14 (2307) at void com.android.server.wm.ActivityTaskManagerService$LocalService.handleAppDied(com.android.server.wm.WindowProcessController, boolean, java.lang.Runnable)(ActivityTaskManagerService.java:6151) waiters=3 in void com.android.server.wm.WindowContextListenerController$WindowContextListenerImpl$DeathRecipient.binderDied() for 182ms
+01-02 02:18:37.116 W/system_server(  514): Long monitor contention with owner binder:514_14 (2307) at android.app.ApplicationExitInfo com.android.server.am.AppExitInfoTracker.obtainRawRecord(com.android.server.am.ProcessRecord, long)(AppExitInfoTracker.java:1013) waiters=1 in void com.android.server.am.ActivityManagerService$LocalService.notifyNetworkPolicyRulesUpdated(int, long) for 219ms
+01-02 02:18:37.125 V/WindowManager(  514): Unknown focus tokens, dropping reportFocusChanged
+01-02 02:18:37.133 W/WindowManager(  514): Failed looking up window session=Session{ef52de6 4134:u0a10174} callers=com.android.server.wm.WindowManagerService.windowForClientLocked:6050 com.android.server.wm.WindowState$DeathRecipient.binderDied:3119 android.os.IBinder$DeathRecipient.binderDied:317 
+01-02 02:18:37.134 I/WindowManager(  514): WIN DEATH: null
+01-02 02:18:37.199 W/system_server(  514): Long monitor contention with owner binder:514_14 (2307) at void com.android.server.am.ActivityManagerService.forceStopPackage(java.lang.String, int)(ActivityManagerService.java:4068) waiters=1 in void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied() for 274ms
+01-02 02:18:37.200 V/ActivityManager(  514): Got obituary of 4134:com.lurveta.nexa.app
+01-02 02:18:37.203 W/system_server(  514): Long monitor contention with owner binder:514_14 (2307) at void com.android.server.am.ActivityManagerService.forceStopPackage(java.lang.String, int)(ActivityManagerService.java:4068) waiters=3 in int com.android.server.am.ActivityManagerService.broadcastIntentWithFeature(android.app.IApplicationThread, java.lang.String, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], java.lang.String[], java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 273ms
+01-02 02:18:37.230 W/ActivityManager(  514): setHasOverlayUi called on unknown pid: 4134
+01-02 02:18:37.231 D/CarrierSvcBindHelper( 1076): onHandleForceStop: [com.lurveta.nexa.app]
+01-02 02:18:39.244 I/ActivityTaskManager(  514): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:18:40.271 I/ActivityManager(  514): Start proc 7907:com.lurveta.nexa.app/u0a174 for service {com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}
+01-02 02:18:40.316 D/nativeloader( 7907): Configuring classloader-namespace for other apk /data/app/~~EyCBx3aQk-rZ8ywuXtKG0A==/com.lurveta.nexa.app-ZmwRg6TdPAU6tHVIqee8Sg==/base.apk. target_sdk_version=36, uses_libraries=, library_path=/data/app/~~EyCBx3aQk-rZ8ywuXtKG0A==/com.lurveta.nexa.app-ZmwRg6TdPAU6tHVIqee8Sg==/lib/x86_64:/data/app/~~EyCBx3aQk-rZ8ywuXtKG0A==/com.lurveta.nexa.app-ZmwRg6TdPAU6tHVIqee8Sg==/base.apk!/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.lurveta.nexa.app
+01-02 02:18:40.323 V/GraphicsEnvironment( 7907): ANGLE Developer option for 'com.lurveta.nexa.app' set to: 'default'
+01-02 02:18:40.323 V/GraphicsEnvironment( 7907): ANGLE GameManagerService for com.lurveta.nexa.app: false
+01-02 02:18:40.498 D/CoreBackPreview(  514): Window{c01b2d8 u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@2d46116, mPriority=0}
+01-02 02:18:40.500 D/CoreBackPreview(  514): Window{b4b2484 u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@d2d78a2, mPriority=0}
+01-02 02:18:45.987 D/ProfileInstaller( 7907): Skipping profile installation for com.lurveta.nexa.app
+01-02 02:19:01.266 W/InputManager-JNI(  514): Input channel object 'b4b2484 com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:19:01.266 W/InputManager-JNI(  514): Input channel object 'c01b2d8 com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:19:01.271 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:19:01.273 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:19:01.341 W/ActivityManager(  514): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
+01-02 02:19:05.339 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:19:05.342 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:19:05.483 D/CoreBackPreview(  514): Window{4f9081d u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@93bdc63, mPriority=0}
+01-02 02:19:05.485 D/CoreBackPreview(  514): Window{ca30919 u0 com.lurveta.nexa.app}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@a05dbbf, mPriority=0}
+01-02 02:19:26.379 W/InputManager-JNI(  514): Input channel object 'ca30919 com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:19:26.380 W/InputManager-JNI(  514): Input channel object '4f9081d com.lurveta.nexa.app (client)' was disposed without first being removed with the input manager!
+01-02 02:19:26.392 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:19:26.399 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:19:26.400 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:19:26.400 W/WindowManager(  514): Cannot find window which accessibility connection is added to
+01-02 02:19:26.445 W/ActivityManager(  514): Unable to start service Intent { cmp=com.google.android.apps.tachyon/.clientapi.ClientApiService } U=0: not found
