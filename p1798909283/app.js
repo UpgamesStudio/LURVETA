@@ -143,7 +143,7 @@
     if (!vEnt.src) { vEnt.src = clip('entrada-' + lado()); vEnt.addEventListener('playing', () => { if (act === 0) vEnt.classList.add('ve'); }, { once: true }); }
     vEnt.play().catch(() => {});
   }
-  addEventListener('load', () => { setTimeout(entrada); pintaPared(img); const c = navigator.connection || {}; if (!c.saveData && !/(^|-)[23]g$/.test(c.effectiveType || '')) setTimeout(() => { cargar(); SALAS.forEach((_, i) => i && trae(i)); }, 1500); });
+  addEventListener('load', () => { setTimeout(entrada); pintaPared(img); const c = navigator.connection || {}; if (!c.saveData && !/(^|-)[23]g$/.test(c.effectiveType || '')) { const t = setInterval(() => { if (!dentro || document.hidden) return; clearInterval(t); cargar(); SALAS.forEach((_, i) => i && trae(i)); }, 2500); } });   // el recorrido se trae solo si te quedas en la casa; quien baja de una vez no lo descarga
   ancho.addEventListener('change', () => { lista = null; v.removeAttribute('src'); vEnt.removeAttribute('src'); [v, vEnt].forEach(x => x.classList.remove('ve')); quitaFija(); act = 0; rCasa.ve(0); pared(0); texto(0); rafaga = null; encuadra(SALAS[0].m); setTimeout(() => { pintaPared(img); entrada(); }, 300); });
   desliza(casa, d => { const n = act + d; if (n >= 0 && n < SALAS.length) ir(n); });
 
