@@ -83,7 +83,7 @@ function versionAnterior() {
     let ctx = await contexto(b, web);
     let r = await abrir(ctx, web, '/');
     C.prueba('la bienvenida abre antes de la biblioteca', r.url === '/' && await r.p.locator('#ug-explorar-biblioteca').count() === 1);
-    await Promise.all([r.p.waitForURL('**/public/biblioteca.html', { waitUntil: 'domcontentloaded' }), r.p.locator('#ug-explorar-biblioteca').click()]);
+    await Promise.all([r.p.waitForURL('**/public/biblioteca.html', { waitUntil: 'domcontentloaded' }), r.p.locator('#ug-explorar-biblioteca').press('Enter')]);   // con el ratón se abre deslizando: eso lo mira seo.js
     C.prueba('Explorar abre la aplicación', await r.p.locator('#main-view').count() === 1);
     await r.p.close();
 
@@ -146,7 +146,7 @@ function versionAnterior() {
       p.on('response', x => { if (x.url().startsWith(web.url) && x.status() >= 400) rotos.push(`${x.status()} ${x.url().slice(web.url.length)}`); });
       p.on('pageerror', e => { if (!esErrorSandboxPlaywright(e)) err.push(e.message); });
       await p.goto(web.url + '/'); await espera(3000);
-      const v = await p.evaluate(() => ({ base: document.baseURI, landing: !!document.querySelector('body.lp-body') && getComputedStyle(document.body).backgroundColor !== 'rgba(0, 0, 0, 0)', explorar: !!document.getElementById('ug-explorar-biblioteca'), sobra: document.documentElement.scrollWidth - innerWidth }));
+      const v = await p.evaluate(() => ({ base: document.baseURI, landing: !!document.querySelector('body.lh #casa .sala.ve') && getComputedStyle(document.documentElement).backgroundColor === 'rgb(7, 7, 10)', explorar: !!document.getElementById('ug-explorar-biblioteca'), sobra: document.documentElement.scrollWidth - innerWidth }));
       const conocidos = err.filter(e => e === 'undefined');   // rechazo sin motivo con la API simulada: igual en ${ANTERIOR} (ver navegacion.js)
       if (conocidos.length) console.log(`  ⚠ conocido (también en ${ANTERIOR.slice(0, 7)}): ${conocidos.length} rechazo(s) sin motivo con la API simulada`);
       C.prueba(`${n}: sin recursos 404 ni errores de JavaScript`, !rotos.length && err.length === conocidos.length && v.landing && v.explorar && !v.base.endsWith('/public/'), JSON.stringify({ rotos, err: err.slice(0, 3), v }));

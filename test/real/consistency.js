@@ -42,7 +42,7 @@ async function snapshot(browser,web,c,width,mode,version){
  await p.goto(web.url+c.route,{waitUntil:'domcontentloaded',timeout:20000});
  if(c.ready)await p.waitForSelector(c.ready,{timeout:7000});
  await wait(200);
- const v=await p.evaluate(()=>{const title=document.querySelector('.lp-brillo');let titleRight=0;if(title){const range=document.createRange();range.selectNodeContents(title);titleRight=Math.max(0,...[...range.getClientRects()].map(r=>r.right))}return {page:document.body.dataset.lvPage,mode:document.documentElement.dataset.modo,overflow:document.documentElement.scrollWidth-innerWidth,titleRight,viewport:innerWidth,mask:document.querySelector('.hero-cover')?getComputedStyle(document.querySelector('.hero-cover')).maskImage:null}});
+ const v=await p.evaluate(()=>{const title=document.querySelector('.casa h1');let titleRight=0;if(title){const range=document.createRange();range.selectNodeContents(title);titleRight=Math.max(0,...[...range.getClientRects()].map(r=>r.right))}return {page:document.body.dataset.lvPage,mode:document.documentElement.dataset.modo,overflow:document.documentElement.scrollWidth-innerWidth,titleRight,viewport:innerWidth,mask:document.querySelector('.hero-cover')?getComputedStyle(document.querySelector('.hero-cover')).maskImage:null}});
  assert.equal(v.mode,mode);assert.equal(v.page,c.name);
  await p.screenshot({path:'consistency-output/'+version+'/'+c.name+'-'+width+'-'+mode+'.png',animations:'disabled',timeout:7000});
  if(version==='after'){
