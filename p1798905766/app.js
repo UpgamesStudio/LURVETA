@@ -1,0 +1,248 @@
+// Home de Lurveta (prototipo): la casa que se recorre por salas, una sola luz de fondo, la arena (campo.js), los videos, crear, ganar, los arcos y las preguntas. Sin librerías.
+(() => {
+  'use strict';
+  const $ = (s, n = document) => n.querySelector(s), todos = (s, n = document) => [...n.querySelectorAll(s)];
+  const raiz = document.documentElement; raiz.classList.add('js'); const casa = $('#casa'), barra = $('#barra'), ancho = matchMedia('(min-width:64rem)');
+  const mez = (a, b, t) => a + (b - a) * t, rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), suave = x => x * x * (3 - 2 * x), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  let quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ── El menú que se camina: la luz va a la opción elegida ──
+  function riel(nav) {
+    const caja = $('.riel-in', nav), bs = todos('button', caja), bola = $('.bolita', caja); let n = 0;
+    const mueve = () => { const b = bs[n]; bola.style.transform = `translateX(${b.offsetLeft + b.offsetWidth / 2 - bola.offsetWidth / 2}px)`; }; new ResizeObserver(mueve).observe(caja);
+    return { bs, ve(i) { n = i; bs.forEach((b, k) => k === i ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); mueve(); const b = bs[i]; caja.scrollTo({ left: b.offsetLeft - (caja.clientWidth - b.offsetWidth) / 2, behavior: quieto ? 'auto' : 'smooth' }); } };
+  }
+  const muestra = (salas, i) => salas.forEach((s, k) => { s.classList.toggle('ve', k === i); s.inert = k !== i; });
+  function desliza(zona, alPasar) {   // en el celular también se pasa deslizando el dedo
+    let x0 = null, y0 = 0; zona.style.touchAction = 'pan-y';
+    zona.addEventListener('pointerdown', e => { x0 = e.target.closest('.riel') || e.pointerType === 'mouse' ? null : e.clientX; y0 = e.clientY; });
+    zona.addEventListener('pointerup', e => { if (x0 === null) return; const d = e.clientX - x0; x0 = null; if (Math.abs(d) > 50 && Math.abs(d) > Math.abs(e.clientY - y0) * 1.6) alPasar(d < 0 ? 1 : -1); });
+  }
+
+  // ── La arena ──
+  const lienzo = $('#campo'), C = window.Campo(lienzo), S = C.S, NIT = Math.min(devicePixelRatio || 1, ancho.matches ? 1.5 : 2); let nit = NIT; const FIJO = navigator.webdriver;   // en las pruebas la nitidez no cambia
+  const mundos = $('#mundos'), oro = $('#oro'), cuarto = $('#cuarto'), lago = $('#lago'), cintas = { video: $('#video .pantalla'), orbita: $('#orbita .pantalla') };
+  let nCrear = 0, nGanar = 0, nPase = 0, giro = .5, empuje = 0, agarre = null, z = 0, vz = 0;
+  const caja = e => e.getBoundingClientRect(), centro = e => { const r = caja(e); return [r.left + r.width / 2, r.top + r.height / 2]; };
+  const talla = e => Math.min(e.clientWidth * .47, e.clientHeight * .47, 330), figura = i => { const R = C.pc ? talla(mundos) * .98 : Math.min(mundos.clientWidth * .47, (mundos.clientHeight - 70) * .56); return [() => C.F.juego(R), () => C.F.app(R * 1.12), () => C.F.historia(R * 1.05), () => C.F.video2(R)][i](); };
+  const pasillo = () => { const h = Math.min(cuarto.clientHeight * .86, 600), w = Math.min(cuarto.clientWidth * .74, h * .78, 470); return C.F.controles(w, h, 6, nPase + 1); };
+  const HAZ = {
+    casa: () => C.formaPared(), video: () => C.F.video(cintas.video.clientWidth, cintas.video.clientHeight), crear: () => figura(nCrear), orbita: () => C.F.video(cintas.orbita.clientWidth, cintas.orbita.clientHeight),
+    ganar: () => C.F.lurs(talla(oro), nGanar), confianza: pasillo, preguntas: () => { const w = C.W * 1.12, h = lienzo.clientHeight * 1.06; return C.pc ? C.F.pregunta(w, h, -C.W * .39, -C.H * .1, C.H * .46) : C.F.reticula(w, h); }, entrar: () => C.F.arcada(), marca: () => C.F.marca(abierta0 && abierta0.nexa),
+  }, PARTES = Object.keys(HAZ).slice(0, 8), sec = k => document.getElementById(k);
+  function asegura(k) { const s = S[k] ||= { off: [0, 0], esc: 1 }; if (!s.cur || s.cur.length !== C.N * 5) { s.cur = HAZ[k](); s.va = null; s.nueva = true; } return s; }
+
+  // ── Dónde va cada forma según lo que has bajado ──
+  let paradas = [], vh = 1, sucio = true;
+  function plano() {
+    vh = innerHeight; const nueva = C.mide(nit); if (nueva) { for (const k in S) S[k].cur = null; asegura('casa'); tine(0, act); } planoLuz(); const y = e => caja(e).top + scrollY, max = raiz.scrollHeight - vh;
+    paradas = [[0, vh * .1], [y(cintas.video) + cintas.video.offsetHeight / 2 - vh * .5, vh * .16], [y(sec('crear')) + (sec('crear').offsetHeight - vh) / 2, vh * .16], [y(cintas.orbita) + cintas.orbita.offsetHeight / 2 - vh * .5, vh * .16], [y(sec('ganar')) + (sec('ganar').offsetHeight - vh) / 2, vh * .16], [y(sec('confianza')) + (sec('confianza').offsetHeight - vh) / 2, vh * .16], [y(sec('preguntas')) + sec('preguntas').offsetHeight / 2 - vh / 2, Math.max(0, sec('preguntas').offsetHeight - vh * .8) / 2], [Math.min(max, y(lago) + lago.offsetHeight * .5 - vh * (C.pc ? .62 : .3)), vh * .05]];
+    sucio = true; pide();
+  }
+  const dedo = new Float32Array(18); let punta = 0, viva = 0;
+  addEventListener('pointermove', e => { if (quieto) return; const u = ((punta || 1) - 1) * 3; if (!viva || Math.hypot(e.clientX - dedo[u], e.clientY - dedo[u + 1]) > 20) { const n = (punta % 6) * 3; dedo[n] = e.clientX; dedo[n + 1] = e.clientY; dedo[n + 2] = 1; punta = punta % 6 + 1; viva = 1; } pide(); }, { passive: true });
+
+  // ── Las salas: segundo donde la cámara se queda, color de la pared (computador) y encuadre (celular) ──
+  const SALAS = [
+    { id: 'entrada', t: 1.7, pared: '#EDB180', dia: true, m: ['4%', '-17.1%', 1.16] },
+    { id: 'academy', t: 7.2, pared: '#6B5140', m: ['-3.5%', '1.7%', 1.08] },
+    { id: 'biblioteca', t: 12.1, pared: '#CDBAA0', dia: true, m: ['3%', '1.7%', 1.08] },
+    { id: 'videos', t: 17, pared: '#240D0B', m: ['3%', '1.7%', 1.08] },
+    { id: 'blogs', t: 22.1, pared: '#77432A', m: ['-3%', '1.7%', 1.08] },
+    { id: 'chats', t: 27.25, pared: '#8E412E', m: ['2%', '1.7%', 1.08] },
+    { id: 'business', t: 32.7, pared: '#5A412F', m: ['-4.5%', '3.4%', 1.08] },
+    { id: 'ia', t: 41.1, pared: '#211914', m: ['-3%', '1.7%', 1.08] },
+  ];
+  const fondo = $('#fondo'), cae = $('.cae'), vEnt = $('.v-entrada'), v = $('.v-casa'), img = $('.ventana picture img'), ventana = $('.ventana'), ambiente = $('.ambiente'), fijas = todos('.fija'), textos = todos('.salas .sala'), rCasa = riel($('.riel', casa));
+  let act = 0, reloj = 0, lista = null, dentro = true, fija = null, estreno = 0;
+  const webm = v.canPlayType('video/webm; codecs="av01.0.04M.08"') === 'probably', lado = () => ancho.matches ? 'd' : 'n';
+  const clip = n => `m/${n}.${webm ? 'webm' : 'mp4'}`, rollo = () => clip(ancho.matches ? 'casa' : 'casa-n'), cuadro = i => `m/${lado()}-${SALAS[i].id}.webp`;
+  const cargar = () => lista ||= new Promise(ok => { v.src = rollo(); v.preload = 'auto'; v.addEventListener('loadeddata', ok, { once: true }); v.addEventListener('error', () => { if (/webm$/.test(v.src)) { v.src = v.src.replace(/webm$/, 'mp4'); v.load(); } }, { once: true }); v.load(); });
+  const salta = t => new Promise(ok => { const z = setTimeout(ok, 1500); v.addEventListener('seeked', () => { clearTimeout(z); ok(); }, { once: true }); v.currentTime = t; });
+
+  // Computador: la pared sigue fuera del cuadro, estirando los bordes del video en un lienzo diminuto
+  const cx = ambiente.getContext('2d'), mini = (a, b) => { const l = document.createElement('canvas'); l.width = a; l.height = b; return l; };
+  const l1 = mini(4, 40), l2 = mini(1, 10), l3 = mini(1, 5), [c1, c2, c3] = [l1, l2, l3].map(l => l.getContext('2d'));
+  function pintaPared(f, fuerza = 1) {
+    if (!ancho.matches) return;
+    const w = ambiente.width, h = ambiente.height, S = fondo.getBoundingClientRect(), R = ventana.getBoundingClientRect(), fw = f.videoWidth || f.naturalWidth, fh = f.videoHeight || f.naturalHeight; if (!S.width || !fw) return;
+    const k = Math.max(R.width / fw, R.height / fh), sw = R.width / k, sh = R.height / k, sx = (fw - sw) / 2, e = fw / 624;
+    const x0 = (R.left - S.left) / S.width * w, x1 = (R.right - S.left) / S.width * w, y0 = (R.top - S.top) / S.height * h, y1 = (R.bottom - S.top) / S.height * h;
+    try {
+      cx.globalAlpha = fuerza;
+      const tira = (ox, dx, dw) => { c1.drawImage(f, ox, 0, 10 * e, sh, 0, 0, 4, 40); c2.drawImage(l1, 0, 0, 4, 40, 0, 0, 1, 10); c3.drawImage(l2, 0, 0, 1, 10, 0, 0, 1, 5); cx.drawImage(l3, 0, 0, 1, 5, dx, y0, dw, y1 - y0); };
+      cx.drawImage(f, sx, 0, sw, sh, x0, y0, x1 - x0, y1 - y0);
+      if (x0 > 1) { tira(sx + sw * .03, 0, x0 + (x1 - x0) * .14); tira(sx + sw * .95, x1 - (x1 - x0) * .14, w); }
+    } catch { /* cuadro aún no listo */ }
+  }
+  const fuente = () => fija || (v.classList.contains('ve') ? v : vEnt.classList.contains('ve') ? vEnt : img);
+  let corre = 0, ultimo = 0, funde = 0;
+  function paso(t) {
+    corre = 0; const S = SALAS[act];
+    if (!v.paused && v.classList.contains('ve') && v.currentTime >= S.t) { v.pause(); if (v.currentTime > S.t + .07) v.currentTime = S.t; ponFija(act); }   // llegó: se enciende la imagen nítida
+    if (t - ultimo > 32) { ultimo = t; const f = fuente(); if (funde > 0) { funde--; pintaPared(f, .16); } else pintaPared(f); }
+    if (!v.paused || (!vEnt.paused && act === 0) || funde > 0) corre = requestAnimationFrame(paso);
+  }
+  const anda = () => { corre ||= requestAnimationFrame(paso); };
+  for (const x of [v, vEnt]) x.addEventListener('playing', anda);
+  const traida = {}, trae = i => traida[lado() + i] ||= (() => { const m = new Image(); m.src = cuadro(i); return m.decode().catch(() => {}); })();
+  async function ponFija(i) {
+    await trae(i); if (act !== i) return;
+    const n = fijas[estreno ^= 1], o = fijas[estreno ^ 1]; n.src = cuadro(i); await n.decode().catch(() => {}); if (act !== i) return;
+    n.style.zIndex = 2; o.style.zIndex = 1; n.classList.add('ve'); fija = n; funde = 30; anda(); setTimeout(() => { if (fija === n) o.classList.remove('ve'); }, 750);
+  }
+  const quitaFija = () => { fijas.forEach(f => f.classList.remove('ve')); fija = null; };
+
+  const alto = s => fondo.style.setProperty('--alto', s.offsetHeight + 'px');
+  const mide = new ResizeObserver(es => { for (const e of es) if (e.target.classList.contains('ve')) alto(e.target); }); textos.forEach(s => mide.observe(s));
+  new ResizeObserver(() => { pintaPared(fuente()); if (!fondo.classList.contains('camina')) encuadra(SALAS[act].m); }).observe(fondo);
+  const textoDe = i => textos.find(s => s.dataset.sala === SALAS[i].id);
+  function texto(i) { muestra(textos, textos.indexOf(textoDe(i))); alto(textoDe(i)); fondo.classList.remove('camina'); }
+  function pared(i) { const S = SALAS[i], d = ancho.matches; fondo.style.setProperty('--pared', d ? S.pared : '#07070A'); casa.classList.toggle('dia', d && !!S.dia); tono(); }
+  // La sala llena el alto de la pantalla en cualquier celular: si hace falta, se acerca un poco más
+  const acerca = m => { const falta = fondo.clientHeight * (m[1][0] === '-' ? .93 : 1) / ventana.offsetHeight - parseFloat(m[1]) / 100; return ancho.matches ? m[2] : Math.min(1.5, Math.max(m[2], falta)); };
+  function encuadra(m) { ['--mx', '--my', '--mk'].forEach((p, k) => ventana.style.setProperty(p, k === 2 ? acerca(m) : m[k])); }
+  const marco = i => { const w = ventana.offsetWidth, h = ventana.offsetHeight, m = SALAS[i].m; if (ancho.matches) return { x: ventana.offsetLeft, y: 0, w, h }; const k = acerca(m); return { x: w / 2 - w * k / 2 + parseFloat(m[0]) / 100 * w, y: parseFloat(m[1]) / 100 * h, w: w * k, h: h * k }; };
+  const tine = (cual, i) => S.casa && S.casa.cur && C.tinta(cual, i, marco(i), ancho.matches ? rgb(SALAS[i].pared) : null, S.casa.cur);
+
+    let rafaga = null; const sopla = (de, a) => { if (quieto) { tine(0, a); return; } const sigue = a === de + 1; tine(0, de); tine(1, a); rafaga = { t0: performance.now() + (sigue ? 350 : 0), ms: sigue ? 1700 : 1150, k: sigue ? .5 : .9, d: a > de ? 1 : -1, a }; movido = performance.now(); pide(); };
+  async function ir(i) {
+    i = (i + SALAS.length) % SALAS.length; if (i === act) return;
+    const antes = act, S = SALAS[i]; act = i; clearTimeout(reloj); sopla(antes, i); rCasa.ve(i); textos.forEach(x => { x.classList.remove('ve'); x.inert = true; });
+    const camina = i === antes + 1 && !quieto;
+    const llega = ms => { reloj = setTimeout(() => { if (act === i) { pared(i); texto(i); encuadra(S.m); } }, ms); };
+    if (i === 0) { v.pause(); llega(150); entrada(); vEnt.classList.add('ve'); v.classList.remove('ve'); quitaFija(); funde = 30; anda(); return; }
+    if (!camina) {   // salto: una sala se funde en la otra, y la cámara queda puesta detrás
+      llega(200); await ponFija(i); if (act !== i) return; vEnt.pause(); vEnt.classList.remove('ve'); v.classList.add('ve'); v.pause();
+      await cargar(); if (act === i) await salta(S.t); return;
+    }
+    const espera = setTimeout(() => { if (act === i) { pared(i); texto(i); encuadra(S.m); ponFija(i); } }, 1400);   // si la red va lenta, no se espera al video
+    await cargar(); if (act !== i) return clearTimeout(espera);
+    if (antes === 0) { const f = vEnt.duration ? vEnt.currentTime / vEnt.duration : 0; vEnt.pause(); await salta(1.15 + 1.1 * (1 - Math.cos(2 * Math.PI * f)) / 2); } else if (Math.abs(v.currentTime - SALAS[antes].t) > .3) await salta(SALAS[antes].t);
+    if (act !== i) return clearTimeout(espera); if (fija && fija.src.endsWith(cuadro(i))) return; clearTimeout(espera);
+    fondo.classList.add('camina'); if (!ancho.matches) fondo.style.setProperty('--alto', '.4rem'); v.classList.add('ve'); vEnt.classList.remove('ve'); quitaFija(); encuadra(['0%', '0%', 1.06]);
+    const falta = S.t - v.currentTime, ritmo = lim(falta / 3.2, 1, 2.2); v.playbackRate = ritmo; v.play().catch(() => {});
+    const ms = falta / ritmo * 1000; llega(Math.max(0, ms - 950)); setTimeout(() => { if (act === i) v.playbackRate = Math.min(ritmo, .9); }, Math.max(0, ms - 500)); anda();
+  }
+
+  function entrada() {
+    if (quieto || document.readyState !== 'complete' || !dentro) { vEnt.pause(); return; }
+    if (!vEnt.src) { vEnt.src = clip('entrada-' + lado()); vEnt.addEventListener('playing', () => { if (act === 0) vEnt.classList.add('ve'); }, { once: true }); }
+    vEnt.play().catch(() => {});
+  }
+  addEventListener('load', () => { setTimeout(entrada); pintaPared(img); const c = navigator.connection || {}; if (!c.saveData && !/(^|-)[23]g$/.test(c.effectiveType || '')) setTimeout(() => { cargar(); SALAS.forEach((_, i) => i && trae(i)); }, 1500); });
+  ancho.addEventListener('change', () => { lista = null; v.removeAttribute('src'); vEnt.removeAttribute('src'); [v, vEnt].forEach(x => x.classList.remove('ve')); quitaFija(); act = 0; rCasa.ve(0); pared(0); texto(0); rafaga = null; encuadra(SALAS[0].m); setTimeout(() => { pintaPared(img); entrada(); }, 300); });
+  desliza(casa, d => { const n = act + d; if (n >= 0 && n < SALAS.length) ir(n); });
+
+  // ── Una sola luz: dos tonos de fondo y dos resplandores (x, y, radio, color, fuerza) que se mezclan según por dónde vas ──
+  const L = (a, b, g, h) => ({ a: rgb(a), b: rgb(b), g: [...g.slice(0, 3), rgb(g[3]), g[4]], h: [...h.slice(0, 3), rgb(h[3]), h[4]] });
+  const LUZ = {
+    casa: L('#07070A', '#07070A', [.5, .3, .6, '#8a5526', 0], [.5, 1, .6, '#6b3d1a', .05]),
+    video: L('#0A0807', '#120B07', [.5, .66, .55, '#a4602a', .34], [.1, .05, .5, '#5a3216', .22]),
+    crear: L('#0B0912', '#0E0A16', [.66, .28, .55, '#5b3aa6', .4], [.06, .86, .5, '#8a4436', .26]),
+    orbita: L('#0B0910', '#100A10', [.5, .42, .6, '#5a41a8', .3], [.92, .96, .5, '#a4602a', .28]),
+    ganar: L('#0C0806', '#140C06', [.42, .3, .6, '#c07a2c', .36], [.95, .9, .5, '#7b3a2f', .24]),
+    confianza: L('#0D0806', '#160B08', [.5, .36, .62, '#8a5f38', .36], [.5, 1.05, .5, '#6b2a1c', .26]),
+    preguntas: L('#090B17', '#151C38', [.5, 1.1, .7, '#4a5c98', .42], [.95, .0, .4, '#4a2f5a', .16]),
+    entrar: L('#1B2342', '#414C7C', [.5, .92, .5, '#8a6a78', .2], [.5, .2, .5, '#2c3866', .2]),
+    fin: L('#323C66', '#1A2040', [.5, .2, .5, '#6a5a78', .16], [.5, 1, .5, '#10152c', .5]),
+  };
+  const luz = $('#luz'), cl = luz.getContext('2d', { alpha: false }), LW = luz.width, LH = luz.height, dib = cl.createImageData(LW, LH), px = dib.data, bruma = $('#bruma'), cb = bruma.getContext('2d');
+  const grano = Float32Array.from({ length: LW * LH }, () => Math.random() + Math.random() - 1);   // un grano mínimo para que el degradado no haga franjas
+  const ex = Float32Array.from({ length: 256 }, (_, i) => Math.exp(-i / 42)); let tramos = [], pedida = 0, alumbra = null, sombra = -1;
+  const destello = mini(8, 12), cd = destello.getContext('2d'), halo = mini(2, 3), ch = halo.getContext('2d');
+  function planoLuz() { const y = e => e.getBoundingClientRect().top + scrollY, t = raiz.scrollHeight;
+    tramos = [[0, LUZ.casa], [vh * .35, LUZ.casa], ...['video', 'crear', 'orbita', 'ganar', 'confianza', 'preguntas', 'entrar'].map(k => { const e = document.getElementById(k); return [Math.min(t - vh * 1.2, y(e) + Math.min(e.offsetHeight, vh * 1.2) / 2 - vh / 2), LUZ[k]]; }), [t - vh, LUZ.fin]];
+    pideLuz();
+  }
+  function pintaLuz() {
+    pedida = 0; const s = scrollY; let i = 0; while (i < tramos.length - 2 && s > tramos[i + 1][0]) i++;
+    if (!tramos.length) return; const [p0, A] = tramos[i], [p1, B] = tramos[i + 1], t = suave(lim((s - p0) / Math.max(1, p1 - p0))), m = (x, y) => Array.isArray(x) ? x.map((q, n) => mez(q, y[n], t)) : mez(x, y, t);
+    const a = m(A.a, B.a), b = m(A.b, B.b), asp = luz.clientHeight / luz.clientWidth, gl = [A.g, A.h].map((g, n) => { const q = n ? B.h : B.g; return [m(g[0], q[0]), m(g[1], q[1]), m(g[2], q[2]), m(g[3], q[3]), m(g[4], q[4])]; });
+    const kx = Math.min(1, 1.5 / asp) < 1 ? 1 / asp : 1, ky = asp < 1 ? asp : 1;   // manchas redondas en celular y en computador
+    for (let y = 0, o = 0, n = 0; y < LH; y++) {
+      const fy = (y + .5) / LH, r0 = mez(a[0], b[0], fy), g0 = mez(a[1], b[1], fy), b0 = mez(a[2], b[2], fy);
+      for (let x = 0; x < LW; x++, n++, o += 4) {
+        const fx = (x + .5) / LW; let r = r0, g = g0, c = b0;
+        for (const q of gl) { const dx = (fx - q[0]) * (kx < 1 ? kx * 1.5 : 1), dy = (fy - q[1]) * ky, d = (dx * dx + dy * dy) / (q[2] * q[2]) * 110 | 0; if (d < 255) { const e = ex[d] * q[4]; r += (q[3][0] - r) * e; g += (q[3][1] - g) * e; c += (q[3][2] - c) * e; } }
+        const w = grano[n] * .9; px[o] = r + w + .5; px[o + 1] = g + w + .5; px[o + 2] = c + w + .5; px[o + 3] = 255;
+      }
+    }
+    cl.putImageData(dib, 0, 0);
+    if (alumbra && alumbra.v.readyState > 1) { try { cd.drawImage(alumbra.v, 0, 0, 8, 12); ch.drawImage(destello, 0, 0, 2, 3); cl.globalCompositeOperation = 'lighter'; cl.globalAlpha = (ancho.matches ? .5 : .36) * alumbra.parte * alumbra.parte; cl.drawImage(halo, -LW * .3, -LH * .3, LW * 1.6, LH * 1.6); } catch { /* aún sin cuadro */ } cl.globalCompositeOperation = 'source-over'; cl.globalAlpha = 1; }
+    const fb = Math.max(1, Math.round(LH * (bruma.offsetHeight / luz.clientHeight))); cb.drawImage(luz, 0, 0, LW, fb, 0, 0, bruma.width, bruma.height);
+    bruma.style.opacity = lim((s / (vh * .78) - .25) * 1.6);
+  }
+  const pideLuz = () => { pedida ||= requestAnimationFrame(pintaLuz); };
+  addEventListener('scroll', pideLuz, { passive: true });
+  function tono() { barra.classList.toggle('dia', sombra < .4 && casa.classList.contains('dia')); }
+  function enCasa() { if (!dentro) { vEnt.pause(); v.pause(); } else if (act === 0) entrada(); else if (v.currentTime < SALAS[act].t && !fija && !quieto) v.play().catch(() => {}); }
+  // La pared se deshace de abajo hacia arriba mientras la página sube: la noche cae detrás y los granos salen con el color de la casa
+  function deshace(s) {
+    const p = lim(s / (vh * .66)); if (p === sombra) return; sombra = p; const o = lim(1.04 - p * 1.9); $('.salas', casa).style.opacity = $('.riel', casa).style.opacity = casa.style.opacity = o; casa.style.pointerEvents = p > .5 ? 'none' : '';
+    if (!C.gl || quieto) { cae.style.transform = 'translate3d(0,-82%,0)'; cae.style.opacity = suave(p); } else { cae.style.opacity = 1; cae.style.transform = `translate3d(0,${(-p * 82).toFixed(2)}%,0)`; } fondo.style.visibility = p >= 1 ? 'hidden' : ''; const d = p < .8; if (d !== dentro) { dentro = d; enCasa(); } tono();
+  }
+  casa.addEventListener('focusin', () => { if (sombra > .4) scrollTo({ top: 0, behavior: 'instant' }); });   // con teclado o lector de pantalla, volver a la casa la enciende
+
+  // Abrir con «Señal»: los puntos de toda la página se ordenan en el aro de Lurveta, desde el botón hacia afuera
+  let abierta0 = null; const abreSenal = (x, y, nexa) => { const a = ultima; abierta0 = { nexa, t0: performance.now(), e: 0, a, sale: 0 }; if (S.marca) S.marca.cur = null; asegura('marca').off = [C.W / 2, C.H * .47]; C.ola(x, y, S.marca); pide(); }, cierraSenal = ya => { if (!abierta0) return; if (ya || quieto) { abierta0 = null; C.ola(null); sucio = true; } else if (!abierta0.sale) { abierta0.sale = performance.now(); abierta0.de = abierta0.e; } pide(); };
+  let ultima = 'casa', pedido = 0, antes = 0, ultC = 0, lento = 0, cuadros = 0, movido = 0; const pide = () => { pedido ||= requestAnimationFrame(late); };
+  addEventListener('scroll', () => { movido = performance.now(); pide(); }, { passive: true }); addEventListener('resize', plano); new ResizeObserver(plano).observe($('#contenido'));
+  function late(t) {
+    pedido = 0; deshace(scrollY); if (document.hidden) { antes = 0; return; } const activo = sucio || abierta0 || rafaga || viva || agarre || t - movido < 400 || Math.abs(nPase - z) > .001 || PARTES.some(k => S[k] && S[k].va);
+    if (!activo && !quieto && t - ultC < 31) return pide(); const dt = antes ? lim((t - antes) / 1000, .001, .06) : 1 / 60; if (antes && activo) { lento = lento * .9 + Math.min(60, t - antes) * .1; if (!FIJO && ++cuadros > 24 && lento > 27 && nit > 1) { nit = Math.max(1, nit * .8); cuadros = 0; lento = 0; C.mide(nit); } } antes = ultC = t; sucio = false;
+    const s = scrollY; let i = 0; while (i < paradas.length - 2 && s > paradas[i + 1][0]) i++; const a = PARTES[i], b = PARTES[i + 1], p = paradas[i], q = paradas[i + 1], m = quieto ? +(s > (p[0] + q[0]) / 2) : lim((s - p[0] - p[1]) / Math.max(1, q[0] - q[1] - p[0] - p[1])), seg = quieto ? 2 : t / 1000 % 3600;
+    asegura(a); asegura(b); for (const k of [a, b]) if (S[k].va) C.avanza(k, t);
+    let rf = null; if (rafaga) { const u = (t - rafaga.t0) / rafaga.ms; if (u >= 1) { tine(0, rafaga.a); rafaga = null; } else if (u > 0) rf = [Math.max(.001, u * (1.6 - .6 * u)), rafaga.k, rafaga.d]; }
+    { const d = nPase - z; if (quieto || Math.abs(d) < .0008 && Math.abs(vz) < .003) { z = nPase; vz = 0; } else for (let k = 0; k < 3; k++) { const h = dt / 3; vz += (26 * (nPase - z) - 10.5 * vz) * h; z += vz * h; } }
+    empuje *= Math.exp(-dt * 2.2); if (!agarre) giro += empuje * dt; const vai = Math.sin(seg * .5);
+    for (const k of abierta0 ? [a, b, abierta0.a] : [a, b]) { const f = S[k]; if (k === 'casa') f.off = [C.W / 2, 0]; else if (k === 'video' || k === 'orbita') { f.off = centro(cintas[k]); f.gira = vai * .05; } else if (k === 'crear') { f.off = centro(mundos); if (!C.pc) f.off[1] -= 40; f.gira = giro + [seg * .22, .62 + vai * .16, -.3 + vai * .14, .32 + vai * .16][nCrear]; f.sube = [0, .2, .08, .06][nCrear]; } else if (k === 'ganar') { f.off = centro(oro); f.gira = vai * .28; f.sube = Math.cos(seg * .41) * .12; } else if (k === 'confianza') { f.off = centro(cuarto); f.z = z * 620; f.gira = 0; } else if (k === 'preguntas') f.off = [C.W / 2, lienzo.clientHeight / 2]; else { const r = caja(lago); f.off = [C.W / 2, r.top + r.height * (C.pc ? .68 : .62)]; f.onda = C.pc ? 20 : 13; f.sube = -.05; f.gira = vai * .035; } }
+    viva = 0; for (let k = 2; k < 18; k += 3) { dedo[k] *= Math.exp(-dt * 3.4); if (dedo[k] < .02) dedo[k] = 0; else viva = 1; }
+    ultima = m < .5 ? a : b;
+    if (abierta0) { const o = abierta0; o.e = o.sale ? o.de * (1 - lim((t - o.sale) / 700)) : lim((t - o.t0) / 1250); if (o.sale && o.e <= 0) { abierta0 = null; C.ola(null); } else C.pinta(o.a, 'marca', o.e, seg, dedo, { e: o.a === 'casa' ? sombra : 0 }); } if (!abierta0) C.pinta(a, b, m, seg, dedo, { e: quieto ? 0 : sombra, rafaga: rf });
+    if (!quieto || rafaga || PARTES.some(k => S[k] && S[k].va)) pide();
+  }
+  document.addEventListener('visibilitychange', pide);
+
+  // ── Crear, ganar y confianza: el mismo menú ──
+  function estancia(seccion, alCambiar) {
+    const r = riel($('.riel', seccion)), ss = todos('.sala', seccion), fx = todos('.fx', seccion); let n = -1;
+    const pon = i => { if (i === n || i < 0 || i >= ss.length) return; const primera = n < 0; n = i; r.ve(i); muestra(ss, i); fx.forEach((f, k) => f.classList.toggle('ve', k === i)); alCambiar(i, primera); pide(); };
+    r.bs.forEach((b, i) => { b.onclick = () => pon(i); }); desliza($('.texto', seccion), d => pon(n + d)); pon.n = () => n; pon(0); return pon;
+  }
+  const otra = (k, haz, ms) => { if (S[k] && S[k].cur) C.cambia(k, haz(), quieto ? 0 : ms, performance.now()); };
+  const crear = estancia(sec('crear'), (i, p) => { nCrear = i; if (!p) { giro = 0; empuje = 0; otra('crear', () => figura(i), 1300); } }), ganar = estancia(sec('ganar'), (i, p) => { nGanar = i; if (!p) otra('ganar', () => C.F.lurs(talla(oro), i), 1200); }), puerta = estancia(sec('confianza'), (i, p) => { nPase = i; if (!p) otra('confianza', pasillo, 700); });
+  desliza(cuarto, d => puerta(puerta.n() + d)); desliza(oro, d => ganar(ganar.n() + d));
+  mundos.addEventListener('pointerdown', e => { agarre = { id: e.pointerId, x: e.clientX, t: e.timeStamp }; empuje = 0; mundos.setPointerCapture?.(e.pointerId); }); mundos.addEventListener('pointermove', e => { if (!agarre || e.pointerId !== agarre.id) return; const d = (e.clientX - agarre.x) * .009, dt = Math.max(8, e.timeStamp - agarre.t) / 1000; giro += d; empuje = lim(d / dt, -7, 7); agarre.x = e.clientX; agarre.t = e.timeStamp; pide(); }); for (const n of ['pointerup', 'pointercancel']) mundos.addEventListener(n, () => { agarre = null; });
+
+  // ── Sus dos videos: andan solos y en silencio mientras están a la vista. Un toque los pausa ──
+  const rollos = [], cintasV = [];
+  todos('.pantalla').forEach(marco => {
+    const c = $('video', marco), fu = $('source', c), toque = $('.toque', marco), enlace = $('.enlace', marco), ui = $('.ui', marco), red = navigator.connection || {}; if (!c.canPlayType(fu.type)) { c.hidden = true; return; }
+    let quiere = !quieto && !red.saveData && !/(^|-)2g$/.test(red.effectiveType || ''), roto = false, parte = 0; c.muted = true; toque.hidden = false; marco.classList.add('listo');
+    const aplicar = () => { marco.classList.toggle('parado', !quiere); toque.setAttribute('aria-label', quiere ? 'Pausar el video' : 'Reproducir el video'); if (roto) return; if (quiere && !document.hidden && parte >= .12) { if (c.paused) c.play().catch(e => { if (e.name === 'NotAllowedError') { quiere = false; aplicar(); } }); } else if (!c.paused) c.pause(); };
+    const yo = { v: c, get parte() { return parte; } }; cintasV.push(yo); rollos.push(q => { quiere = !q; aplicar(); }); toque.onclick = () => { quiere = !quiere; aplicar(); }; c.addEventListener('playing', () => marco.classList.add('anda')); document.addEventListener('visibilitychange', aplicar);
+    c.addEventListener('timeupdate', () => { if (c.duration) ui.style.setProperty('--va', (c.currentTime / c.duration).toFixed(3)); if (enlace) enlace.hidden = !(c.currentTime > 42.2); });
+    fu.addEventListener('error', () => { roto = true; c.hidden = toque.hidden = true; marco.classList.remove('listo', 'anda', 'parado'); });
+    new IntersectionObserver(e => { parte = e[e.length - 1].intersectionRatio; if (parte > 0 && quiere) c.preload = 'auto'; aplicar(); }, { threshold: [0, .05, .12, .3, .6, .9] }).observe(marco); aplicar();
+  });
+
+  setInterval(() => { const m = quieto ? null : cintasV.filter(o => !o.v.paused && o.parte > .1).sort((a, b) => b.parte - a.parte)[0] || null; if (m || alumbra) { alumbra = m; pideLuz(); } }, 90);   // la pantalla ilumina el cuarto
+
+  // ── Preguntas: la luz baja hasta la que abres ──
+  const hilo = $('.hilo'), luzP = $('.hilo .bolita'), preg = todos('details', hilo); let abierta = preg[0]; const baja = () => { const s = $('summary', abierta); luzP.style.transform = `translateY(${abierta.offsetTop + s.offsetHeight / 2 - luzP.offsetHeight / 2}px)`; }; preg.forEach(d => d.addEventListener('toggle', () => { if (d.open) { abierta = d; baja(); } })); new ResizeObserver(baja).observe(hilo);
+
+  // ── Menú y avisos ──
+  const menu = $('#menu'); $('#abre').onclick = () => menu.showModal(); $('[data-cierra]', menu).onclick = () => menu.close(); menu.addEventListener('click', e => { if (e.target === menu || e.target.closest('a')) menu.close(); });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ir]'); if (b) { if (menu.open) menu.close(); if (!b.closest('.casa')) scrollTo({ top: 0, behavior: 'instant' }); ir(+b.dataset.ir); if (b.classList.contains('sigue')) setTimeout(() => textoDe(act).querySelector('.pri').focus({ preventScroll: true, focusVisible: false }), 2600); return; }
+    const p = e.target.closest('[data-pronto]'); if (p) document.getElementById(p.getAttribute('aria-describedby')).textContent = 'La app de Lurveta está en camino. Mientras tanto, todo funciona en la web.';
+  });
+
+  // ── Pausa ──
+  const bq = $('#quieto'); function calma() { raiz.classList.toggle('quieto', quieto); bq.setAttribute('aria-pressed', String(quieto)); bq.textContent = quieto ? 'Encender el movimiento' : 'Pausar el movimiento'; sucio = true; sombra = -1; pide(); pideLuz(); if (act === 0) entrada(); } bq.onclick = () => { quieto = !quieto; rollos.forEach(r => r(quieto)); calma(); };
+  rCasa.ve(0); texto(0); pared(0); encuadra(SALAS[0].m); calma(); plano(); document.fonts?.ready.then(() => { if (S.preguntas) S.preguntas.cur = null; plano(); });
+  const ocio = window.requestIdleCallback || (f => setTimeout(f, 400)); addEventListener('load', () => { const cola = PARTES.slice(1), una = () => { const k = cola.shift(); if (!k) return; asegura(k); ocio(una); }; setTimeout(() => ocio(una), 600); });
+  window.__casa = { abreSenal, cierraSenal, ir, crear, ganar, puerta, campo: C, estado: () => ({ gl: C.gl, N: C.N, nit, lento: +lento.toFixed(1), z: +z.toFixed(3), act }) };
+})();
