@@ -58,7 +58,7 @@
   let corre = 0, ultimo = 0, funde = 0;
   function paso(t) {
     corre = 0; const S = SALAS[act];
-    if (!v.paused && v.classList.contains('ve') && v.currentTime >= S.t) { v.pause(); if (v.currentTime > S.t + .25) v.currentTime = S.t; ponFija(act); }   // llegó: se enciende la imagen nítida
+    if (!v.paused && v.classList.contains('ve') && v.currentTime >= S.t) { v.pause(); if (v.currentTime > S.t + .07) v.currentTime = S.t; ponFija(act); }   // llegó: se enciende la imagen nítida
     if (t - ultimo > 32) { ultimo = t; const f = fuente(); if (funde > 0) { funde--; pintaPared(f, .16); } else pintaPared(f); }
     if (!v.paused || (!vEnt.paused && act === 0) || funde > 0) corre = requestAnimationFrame(paso);
   }
@@ -122,16 +122,17 @@
   // Las puertas: un paseo en 3D por seis cuartos (puertas.js). Tocar otra puerta a mitad de camino cambia el rumbo sin frenazos.
   const PAREDES = ['#8a5f38', '#857a66', '#5e1b17', '#94541f', '#8f3520', '#3a4478'].map(rgb), cuarto = $('#cuarto'), conf = $('#confianza');
   const TOPE = Math.min(devicePixelRatio || 1, ancho.matches ? 1.25 : 1.6), QUIETA = Math.min(devicePixelRatio || 1, 2);
-  let P = null, hay = false, sinGl = false, seVeC = false, z = 0, meta = 0, guia = 0, vel = 0, antesC = 0, cuadroC = 0, nitidez = TOPE, medida = 0, cuenta = 0, empuje = 0;
+  let P = null, hay = false, sinGl = false, calmaC = false, seVeC = false, z = 0, meta = 0, guia = 0, vel = 0, antesC = 0, cuadroC = 0, nitidez = TOPE, medida = 0, cuenta = 0, empuje = 0;
   function pintaC(nit, t) { P.tam(nit); P.z = z; P.reloj(t / 1000 % 3600); P.mira(empuje); P.pinta(); const i = Math.min(4, Math.floor(z)), u = suave(z - i); LUZ.confianza.g[3] = PAREDES[i].map((c, n) => mez(c, PAREDES[i + 1][n], u)); pideLuz(); }
   function andaC(t) {
     cuadroC = 0; if (!hay || !seVeC) { antesC = 0; return; }
+    if (calmaC && antesC && t - antesC < 30 && meta === z) { cuadroC = requestAnimationFrame(andaC); return; }   // en reposo, solo el agua y la luz: media velocidad
     const dt = antesC ? Math.min(.05, (t - antesC) / 1000) : 1 / 60, real = antesC ? t - antesC : 16; antesC = t;
     const r = conf.getBoundingClientRect(), e0 = lim(-r.top / r.height, -1, 1); empuje = quieto ? 0 : empuje + (e0 - empuje) * Math.min(1, dt * 12);
     if (quieto) { z = guia = meta; vel = 0; } else for (let k = 0; k < 2; k++) { const d = dt / 2; guia += lim(meta - guia, -2.4 * d, 2.4 * d); vel += (30 * (guia - z) - 11 * vel) * d; z = lim(z + vel * d, 0, 5); }
     const para = quieto || (Math.abs(meta - z) < .0015 && Math.abs(vel) < .004 && Math.abs(e0 - empuje) < .002);
-    if (para) { z = guia = meta; vel = 0; } else { medida = medida ? medida * .85 + real * .15 : real; if (++cuenta > 10 && medida > 21 && nitidez > .75) { nitidez = Math.max(.75, nitidez * .8); cuenta = 0; medida = 0; } }   // si el celular no alcanza, baja la nitidez solo mientras camina
-    const viva = nitidez === TOPE && !quieto; pintaC(para && !viva ? QUIETA : nitidez, t);
+    if (para) { z = guia = meta; vel = 0; } else { medida = medida ? medida * .85 + Math.min(60, real) * .15 : 16; if (++cuenta > 10 && medida > 21 && nitidez > .75) { nitidez = Math.max(.75, nitidez * .8); cuenta = 0; medida = 0; } }   // si el celular no alcanza, baja la nitidez solo mientras camina
+    calmaC = para; const viva = nitidez === TOPE && !quieto; pintaC(para && !viva ? QUIETA : nitidez, t);
     if (!para || viva) cuadroC = requestAnimationFrame(andaC); else antesC = 0;
   }
   const pideC = () => { cuadroC ||= requestAnimationFrame(andaC); }, camina = i => { meta = i; pideC(); if (sinGl) cuarto.style.backgroundImage = `url(m/p${i}.webp)`; };
@@ -175,7 +176,7 @@
       }
     }
     cl.putImageData(dib, 0, 0);
-    if (alumbra && alumbra.v.readyState > 1) { try { cd.drawImage(alumbra.v, 0, 0, 8, 12); ch.drawImage(destello, 0, 0, 2, 3); cl.globalCompositeOperation = 'lighter'; cl.globalAlpha = (ancho.matches ? .5 : .36) * alumbra.parte; cl.drawImage(halo, -LW * .3, -LH * .3, LW * 1.6, LH * 1.6); } catch { /* aún sin cuadro */ } cl.globalCompositeOperation = 'source-over'; cl.globalAlpha = 1; }
+    if (alumbra && alumbra.v.readyState > 1) { try { cd.drawImage(alumbra.v, 0, 0, 8, 12); ch.drawImage(destello, 0, 0, 2, 3); cl.globalCompositeOperation = 'lighter'; cl.globalAlpha = (ancho.matches ? .5 : .36) * alumbra.parte * alumbra.parte; cl.drawImage(halo, -LW * .3, -LH * .3, LW * 1.6, LH * 1.6); } catch { /* aún sin cuadro */ } cl.globalCompositeOperation = 'source-over'; cl.globalAlpha = 1; }
     const fb = Math.max(1, Math.round(LH * (bruma.offsetHeight / luz.clientHeight))); cb.drawImage(luz, 0, 0, LW, fb, 0, 0, bruma.width, bruma.height);
     // Anochece en la casa mientras la página sube por delante
     const p = lim(s / (vh * .78)); if (p !== sombra) { sombra = p; casa.style.opacity = 1 - suave(p); $('.salas', casa).style.opacity = $('.riel', casa).style.opacity = lim(1 - p * 3.2); casa.style.pointerEvents = p > .5 ? 'none' : ''; bruma.style.opacity = lim((p - .25) * 1.6); const d = p < .55; if (d !== dentro) { dentro = d; enCasa(); } tono(); }
