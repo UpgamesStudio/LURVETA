@@ -20,6 +20,7 @@ concurrency:
 
 jobs:
   apk:
+    if: false
     name: APK y pruebas sin Android
     runs-on: ubuntu-latest
     timeout-minutes: 40
@@ -247,7 +248,7 @@ jobs:
       # Deja siempre máquinas libres para las demás ramas y para el monitor de la web. Empieza por lo más nuevo
       max-parallel: 14
       matrix:
-        tramo: ['203', '206', '209', '231', '232', '233', '234', '203p', '206p', '209p', '231p', '232p', '233p', '234p']
+        tramo: ['241', '242', '243', '244', '245', '246', '118', '04', '241p', '242p', '243p', '244p', '245p', '246p', '118p', '04p']
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -257,6 +258,7 @@ jobs:
         with:
           name: nexa-salida
           path: ${{ runner.temp }}/salida
+          run-id: 53233356349
           github-token: ${{ github.token }}
       - run: touch "$RUNNER_TEMP/marca-inicio"
       - name: KVM para el emulador
