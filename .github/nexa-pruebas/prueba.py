@@ -188,7 +188,7 @@ def boton(x):
 def perdida(como, toques, n):
     """Cada cuatro toques sin efecto: si la hoja de Nexa ya no está, toca «Answer» o «Decline» en la tarjeta de Android. ¿Se puede contestar así?"""
     if como not in ("boton", "rechazo") or toques % 4 or negro(): return 0
-    foto(f"sin-hoja-{n}-{toques}"); sh(f"input tap {774 if como == 'boton' else 307} 362"); return 1
+    foto(f"sin-hoja-{n}-{toques}"); sh(f"input tap {774 if como == 'boton' else 307} 362"); time.sleep(.3); negro() or sh(f"input tap {774 if como == 'boton' else 307} 426") ; return 1
 def caso_contesta():
     """Muchas llamadas seguidas, guardadas y sin guardar: contestar con el botón de Nexa o con la tecla, rechazar, o que cuelgue quien llama. ¿Contesta, rechaza, deja algo pegado o se reinicia?"""
     pon(ARCH, ajustes(True, True)); di("abre:", abre()); manos(); casa()

@@ -12,18 +12,19 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        c: ["contesta prueba 35 0/2", "contesta publica 35 0/2", "contesta prueba 35 1/2", "contesta publica 35 1/2"]
+        c: ["sube prueba 34", "contesta prueba 35 0/2", "contesta prueba 35 1/2", "sube prueba 29", "sube prueba 35", "acceso prueba 26", "acceso prueba 33", "contesta prueba 29", "llamada prueba 34", "llamadas prueba 34 0/2", "llamadas prueba 34 1/2", "reales prueba 34 0/2", "reales prueba 34 1/2", "parecidas prueba 34", "cercanas prueba 34", "camara prueba 34"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Los archivos, con su huella
         env: { GH_TOKEN: "${{ github.token }}", R: "${{ github.repository }}" }
         run: |
           A="$RUNNER_TEMP/apk"; mkdir -p "$A"; trae() { for i in 1 2 3 4; do rm -rf "$RUNNER_TEMP/x"; gh run download "$1" -R "$R" -n "$2" -D "$RUNNER_TEMP/x" && mv "$RUNNER_TEMP"/x/*.apk "$A/$3" && return 0; sleep 9; done; return 1; }
-          trae 53162662260 Nexa-apk nueva-prueba.apk; trae 53162662260 Nexa-publica-apk nueva-publica.apk; trae 52035943103 Nexa-apk vieja-prueba.apk; trae 52035943197 Nexa-publica-apk vieja-publica.apk; trae 53084382750 Nexa-apk antes-prueba.apk; trae 53084382750 Nexa-publica-apk antes-publica.apk
-          cd "$A"; sha256sum -c <<< "f54851594c29ab89b1f63e240dcde8c0472b2b924b39e4021ba834979f6ad815  nueva-prueba.apk
-          7cbe3737a87121a26d0c29a100c85e29d62525df566c7ab3c8487b9d2cf101cf  nueva-publica.apk
+          trae 53212568740 Nexa-apk nueva-prueba.apk; trae 53212568740 Nexa-publica-apk nueva-publica.apk; trae 52035943103 Nexa-apk vieja-prueba.apk; trae 52035943197 Nexa-publica-apk vieja-publica.apk; trae 53084382750 Nexa-apk antes-prueba.apk; trae 53084382750 Nexa-publica-apk antes-publica.apk
+          cd "$A"; sha256sum -c <<< "4f5e4c22e810d0d667d806392faf62e148d21a67bc9728b1c404a94f8abe4bd5  nueva-prueba.apk
+          cb9d82e78ba3a7c17b77de275c5617815815d9a96f83a6ae2f6a3224aa3c8615  nueva-publica.apk
           925139139c43771945de609db2f3030b401659799161e7b8ce021b728e1340ca  vieja-prueba.apk
           cf93aac47739dd5a55018de6dce0548259a5c0a0e1062a655cd771bc8021d1a5  vieja-publica.apk"; sha256sum antes-*.apk
+          for i in 1 2 3; do gh run download 53132988607 -R "$R" -n voces -D "$RUNNER_TEMP/voces" && break; sleep 9; done; gh run download 53131522884 -R "$R" -n voces -D "$RUNNER_TEMP/voces2"; cat "$RUNNER_TEMP/voces2/lista.tsv" >> "$RUNNER_TEMP/voces/lista.tsv"; cp "$RUNNER_TEMP"/voces2/*.pcm "$RUNNER_TEMP/voces/"; wc -l "$RUNNER_TEMP/voces/lista.tsv"
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null; sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; sleep 2
           set -- ${{ matrix.c }}; PARTE="${4:-0/1}" timeout 3700 python3 .github/nexa-pruebas/prueba.py "$1" "$2" "$3"
