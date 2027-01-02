@@ -1,0 +1,3 @@
+error Failed to load resource: the server responded with a status of 404 (Not Found)
+x4-abre-teclado cuadros 52 más de 20 ms: 1 peor 33.3 mayor paso del campo 66.2
+x4-imagen cuadros 390 más de 20 ms: 0 peor 16.8 mayor paso del campo 66.5

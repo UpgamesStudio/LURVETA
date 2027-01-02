@@ -1,0 +1,2 @@
+error Failed to load resource: the server responded with a status of 404 (Not Found)
+habla cuadros 346 más de 20 ms: 0 peor 16.8 mayor paso del campo 0.0
