@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const $ = (s, n = document) => n.querySelector(s), todos = (s, n = document) => [...n.querySelectorAll(s)];
-  const raiz = document.documentElement, casa = $('#casa'), barra = $('#barra'), ancho = matchMedia('(min-width:64rem)');
+  const raiz = document.documentElement; raiz.classList.add('js'); const casa = $('#casa'), barra = $('#barra'), ancho = matchMedia('(min-width:64rem)');
   const lim = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), suave = x => x * x * (3 - 2 * x), ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   let quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -41,7 +41,7 @@
   const mundos = $('#mundos'), oro = $('#oro'), cuarto = $('#cuarto'), lago = $('#lago'), cintas = { video: $('#video .pantalla'), orbita: $('#orbita .pantalla') };
   let nCrear = 0, nGanar = 0, nPase = 0, giro = .5, empuje = 0, agarre = null, z = 0, vz = 0;
   const caja = e => e.getBoundingClientRect(), centro = e => { const r = caja(e); return [r.left + r.width / 2, r.top + r.height / 2]; };
-  const talla = e => Math.min(e.clientWidth * .47, e.clientHeight * .47, 330), figura = i => { const R = talla(mundos) * .98; return [() => C.F.juego(R), () => C.F.app(R * 1.12), () => C.F.historia(R * 1.05), () => C.F.video2(R)][i](); };
+  const talla = e => Math.min(e.clientWidth * .47, e.clientHeight * .47, 330), figura = i => { const R = C.pc ? talla(mundos) * .98 : Math.min(mundos.clientWidth * .47, (mundos.clientHeight - 70) * .56); return [() => C.F.juego(R), () => C.F.app(R * 1.12), () => C.F.historia(R * 1.05), () => C.F.video2(R)][i](); };
   const pasillo = () => { const w = Math.min(cuarto.clientWidth * .84, 620), h = Math.min(cuarto.clientHeight * .84, 560); return C.F.controles(w, h, 6, nPase + 1); };
   const HAZ = {
     casa: () => { C.pared(SALAS, sitio); const a = C.formaPared(); C.luces(a, lugar * C.cols); return a; }, video: () => C.F.video(cintas.video.clientWidth, cintas.video.clientHeight), crear: () => figura(nCrear), orbita: () => C.F.video(cintas.orbita.clientWidth, cintas.orbita.clientHeight),
@@ -71,7 +71,7 @@
     if (camina) { const u = lim((t - camina.t0) / camina.ms); lugar = camina.de + (camina.a - camina.de) * ease(u); C.luces(S.casa.cur, lugar * C.cols); S.casa.nueva = true; if (u >= 1) camina = null; }
     { const d = nPase - z; if (quieto || Math.abs(d) < .0008 && Math.abs(vz) < .003) { z = nPase; vz = 0; } else for (let k = 0; k < 3; k++) { const h = dt / 3; vz += (26 * (nPase - z) - 10.5 * vz) * h; z += vz * h; } }
     empuje *= Math.exp(-dt * 2.2); if (!agarre) giro += empuje * dt; const vai = Math.sin(seg * .5);
-    for (const k of abierta0 ? [a, b, abierta0.a] : [a, b]) { const f = S[k]; if (k === 'casa') f.off = [C.W / 2, caja(casa).top]; else if (k === 'video' || k === 'orbita') { f.off = centro(cintas[k]); f.gira = vai * .05; } else if (k === 'crear') { f.off = centro(mundos); f.gira = giro + [seg * .22, .62 + vai * .16, -.3 + vai * .14, .32 + vai * .16][nCrear]; f.sube = [0, .2, .08, .06][nCrear]; } else if (k === 'ganar') { f.off = centro(oro); f.gira = vai * .28; f.sube = Math.cos(seg * .41) * .12; } else if (k === 'confianza') { f.off = centro(cuarto); f.z = z * 620; f.gira = 0; } else if (k === 'preguntas') f.off = [C.W / 2, lienzo.clientHeight / 2]; else { const r = caja(lago); f.off = [C.W / 2, r.top + r.height * .2]; f.onda = C.pc ? 62 : 44; } }
+    for (const k of abierta0 ? [a, b, abierta0.a] : [a, b]) { const f = S[k]; if (k === 'casa') f.off = [C.W / 2, caja(casa).top]; else if (k === 'video' || k === 'orbita') { f.off = centro(cintas[k]); f.gira = vai * .05; } else if (k === 'crear') { f.off = centro(mundos); if (!C.pc) f.off[1] -= 40; f.gira = giro + [seg * .22, .62 + vai * .16, -.3 + vai * .14, .32 + vai * .16][nCrear]; f.sube = [0, .2, .08, .06][nCrear]; } else if (k === 'ganar') { f.off = centro(oro); f.gira = vai * .28; f.sube = Math.cos(seg * .41) * .12; } else if (k === 'confianza') { f.off = centro(cuarto); f.z = z * 620; f.gira = 0; } else if (k === 'preguntas') f.off = [C.W / 2, lienzo.clientHeight / 2]; else { const r = caja(lago); f.off = [C.W / 2, r.top + r.height * .2]; f.onda = C.pc ? 62 : 44; } }
     viva = 0; for (let k = 2; k < 18; k += 3) { dedo[k] *= Math.exp(-dt * 3.4); if (dedo[k] < .02) dedo[k] = 0; else viva = 1; }
     ultima = m < .5 ? a : b;
     if (abierta0) { const o = abierta0; o.e = o.sale ? o.de * (1 - lim((t - o.sale) / 700)) : lim((t - o.t0) / 1250); if (o.sale && o.e <= 0) { abierta0 = null; C.ola(null); } else C.pinta(o.a, 'marca', o.e, seg, dedo, 0); } if (!abierta0) C.pinta(a, b, m, seg, dedo, i === 0 && !quieto ? 1 - m : 0);

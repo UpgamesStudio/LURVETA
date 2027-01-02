@@ -12,13 +12,25 @@ jobs:
   fotos:
     runs-on: ubuntu-latest
     timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix: { n: [0, 1, 2, 3, 4] }
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
         with: { node-version: 22 }
-      - run: npm i --no-save --no-audit --no-fund playwright@1 axe-core@4 && npx playwright install --with-deps chromium
-      - run: node $(cat QUE) /tmp/sale
+      - run: test -n "$(sed -n "$((${{ matrix.n }}+1))p" QUE)" && npm i --no-save --no-audit --no-fund playwright@1 axe-core@4 && npx playwright install --with-deps chromium || true
+      - run: L=$(sed -n "$((${{ matrix.n }}+1))p" QUE); mkdir -p /tmp/sale; [ -z "$L" ] || { cp CASOS${{ matrix.n }} CASOS; node $L /tmp/sale; mv /tmp/sale/salida.txt /tmp/sale/salida${{ matrix.n }}.txt; }
       - if: always()
-        run: |
+        uses: actions/upload-artifact@v4
+        with: { name: s${{ matrix.n }}, path: /tmp/sale, retention-days: 1, if-no-files-found: ignore }
+  junta:
+    needs: fotos
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: /tmp/sale, merge-multiple: true }
+      - run: |
           cd /tmp/sale && git init -q -b x && git add -A && git -c user.name=capturas -c user.email=capturas@users.noreply.github.com commit -qm "Capturas del prototipo"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" HEAD:refs/heads/capturas-home-prototipo
