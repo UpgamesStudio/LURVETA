@@ -23,6 +23,11 @@ const log = []; const di = x => { log.push(x); console.log(x); };
       await en('#confianza'); for (const i of [0, 1, 2, 3, 4, 5]) { if (i === 1) { await p.evaluate(() => window.__casa.puerta(1)); await p.waitForTimeout(800); await foto('cruza'); } await p.evaluate(i => window.__casa.puerta(i), i); await p.waitForTimeout(2300); await foto('puerta' + i); }
     }
     await p.evaluate(() => scrollTo({ top: 0, behavior: 'instant' })); await p.waitForTimeout(500); await p.click('#abre'); await p.waitForTimeout(700); await foto('menu');
+    if (n !== 'chico') {
+      await p.keyboard.press('Escape'); await p.waitForTimeout(400);
+      if (n === 'celular') { const cdp = await c.newCDPSession(p); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 }); di(`${n} luz ms por cuadro (CPU 4 veces más lenta) ${await p.evaluate(() => { const t = performance.now(); for (let i = 0; i < 60; i++) window.__casa.luz(); return ((performance.now() - t) / 60).toFixed(2); })}`); await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 }); }
+      await p.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' }); for (const y of [0, .45, 1]) { await p.evaluate(y => scrollTo({ top: y * document.documentElement.scrollHeight, behavior: 'instant' }), y); await p.waitForTimeout(900); di(`${n} axe ${y} ${await p.evaluate(async () => (await axe.run(document, { resultTypes: ['violations'] })).violations.map(v => v.id + ':' + v.nodes.length + ' ' + v.nodes.slice(0, 2).map(x => x.target + ' ' + (x.any[0] ? x.any[0].message.slice(0, 120) : '')).join(' | ')).join('\n   '))}`); }
+    }
     di(`${n} cintas ${await p.evaluate(() => [...document.querySelectorAll('.pantalla video')].map(v => [v.readyState, v.currentTime.toFixed(1), v.muted].join('/')).join(' '))}`);
     di(`${n} ancho ${await p.evaluate(() => document.documentElement.scrollWidth + '/' + innerWidth)} alto ${await p.evaluate(() => document.documentElement.scrollHeight)}`);
     di(`${n} fuera ${await p.evaluate(() => [...document.querySelectorAll('main *:not(canvas):not(video):not(img)')].filter(e => { const r = e.getBoundingClientRect(); return r.width && (r.right > innerWidth + 2 || r.left < -2) && !e.closest('.riel-in'); }).slice(0, 6).map(e => e.tagName + '.' + e.className).join(' '))}`);
