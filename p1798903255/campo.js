@@ -23,7 +23,7 @@ window.Campo = lienzo => {
         l += s.dibujo(dx, dy, c - cx, f - cy, d) * Math.exp(-u * u * 1.1);
         tira[f * TC + x0 + c] = l; masc[i][f * cols + c] = pc ? .2 + .8 * suave(lim((c * paso - cols * paso / 2 + W * .14) / (W * .2))) : .14 + .86 * suave(lim((sitio.fin - f * paso) / 90));
       }
-      if (s.letras) { const n = largoDe(s.letras), a = x0 + cx - (n >> 1), b = Math.round(sitio.letrero / paso); for (let f = b - 2; f < b + 9; f++) for (let c = a - 3; c < a + n + 3; c++) if (f >= 0) tira[f * TC + Math.min(TC - 1, c)] = .05; letrero(s.letras, (x, f) => { tira[(b + f) * TC + a + x] = 1.2; }); }
+      if (s.letras) { const n = largoDe(s.letras), borde = Math.floor((W + (cols * paso - W) / 2) / paso) - (pc ? 7 : 1), a = x0 + Math.max(0, Math.min(cx - (n >> 1), borde - n)), b = Math.round(sitio.letrero / paso); for (let f = b - 2; f < b + 9; f++) for (let c = a - 3; c < a + n + 3; c++) if (f >= 0) tira[f * TC + Math.min(TC - 1, c)] = .05; letrero(s.letras, (x, f) => { tira[(b + f) * TC + a + x] = 1.2; }); }
     });
   }
   function luces(a, corrido) {   // enciende cada punto de la pared según lo corrida que va la tira
@@ -114,7 +114,7 @@ window.Campo = lienzo => {
   const tres = new Map(); function junta(b, cur) { let v = tres.get(b); if (!v || v.length !== N * 4) tres.set(b, v = new Float32Array(N * 4)); for (let i = 0; i < N; i++) { v[i * 4] = cur[i * 5]; v[i * 4 + 1] = cur[i * 5 + 1]; v[i * 4 + 2] = cur[i * 5 + 2]; v[i * 4 + 3] = cur[i * 5 + 3]; } sube(b, v); }
   function pinta2(a, b, t) {   // sin WebGL: el mismo campo, quieto
     x2 ||= lienzo.getContext('2d', { alpha: false }); const f = t < .5 ? a : b, c = f.cur, g = f.gira || 0, e = f.sube || 0; x2.setTransform(dpr, 0, 0, dpr, 0, 0); x2.fillStyle = '#07060C'; x2.fillRect(0, 0, W, lienzo.clientHeight);
-    for (let i = 0; i < N; i++) { const l = c[i * 5 + 3]; if (l < .04) continue; let x = c[i * 5] * f.esc, y = c[i * 5 + 1] * f.esc, z = c[i * 5 + 2] * f.esc; if (f.onda) y -= f.onda * Math.sin(x * .004) * Math.cos(z * .005); [x, z] = [Math.cos(g) * x + Math.sin(g) * z, Math.cos(g) * z - Math.sin(g) * x];[y, z] = [Math.cos(e) * y - Math.sin(e) * z, Math.sin(e) * y + Math.cos(e) * z]; z += f.z || 0; const h = LEJOS - z; if (h < 60) continue; const k = LEJOS / h, s = paso * .42 * k * (.6 + .5 * l); x2.globalAlpha = lim(l); x2.fillStyle = c[i * 5 + 4] > .6 ? '#C6F12D' : l > .9 ? '#E6DCFF' : l > .4 ? '#8B5CFF' : '#664FBD'; x2.fillRect(f.off[0] + x * k - s / 2, f.off[1] + y * k - s / 2, s, s); } x2.globalAlpha = 1;
+    for (let i = 0; i < N; i++) { const l = c[i * 5 + 3]; if (l < .04) continue; let x = c[i * 5] * f.esc, y = c[i * 5 + 1] * f.esc, z = c[i * 5 + 2] * f.esc; if (f.onda) y -= f.onda * Math.sin(x * .004) * Math.cos(z * .005); [x, z] = [Math.cos(g) * x + Math.sin(g) * z, Math.cos(g) * z - Math.sin(g) * x];[y, z] = [Math.cos(e) * y - Math.sin(e) * z, Math.sin(e) * y + Math.cos(e) * z]; z += f.z || 0; const h = LEJOS - z; if (h < 60 || LEJOS / h > 2) continue; const k = LEJOS / h, s = paso * .42 * k * (.6 + .5 * l); x2.globalAlpha = lim(l); x2.fillStyle = c[i * 5 + 4] > .6 ? '#C6F12D' : l > 1.12 ? '#E6DCFF' : l > .4 ? '#8B5CFF' : '#664FBD'; x2.fillRect(f.off[0] + x * k - s / 2, f.off[1] + y * k - s / 2, s, s); } x2.globalAlpha = 1;
   }
 
   // ── Cambiar la forma de una parte sin salir de ella: los puntos van de un orden al otro ──

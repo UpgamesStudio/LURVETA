@@ -96,7 +96,7 @@ svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.8;st
 }
 
 /* Estancias: crear, ganar y confianza se recorren con el mismo menú */
-.estancia{position:relative;display:grid;grid-template-rows:minmax(20rem,1fr) auto auto;min-height:100svh;margin-top:clamp(2rem,8svh,5rem);padding-top:4.2rem}
+.estancia{position:relative;display:grid;grid-template-rows:minmax(17.5rem,1fr) auto auto;min-height:100svh;margin-top:clamp(2rem,8svh,5rem);padding-top:4.2rem}
 .escena{position:relative;min-height:0;touch-action:pan-y}#mundos{cursor:grab}#mundos:active{cursor:grabbing}
 .texto{position:relative;z-index:1;padding:0 var(--lado)}.texto>h2:not(.chico){margin-bottom:.1rem}.texto p{color:#DAD6E8}.texto h3{font-size:clamp(2.3rem,9.8vw,3.4rem)}
 .estancia .riel{z-index:1;margin-top:1rem}
@@ -110,7 +110,7 @@ svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.8;st
   .estancia{grid-template:minmax(0,1fr) auto/minmax(0,1fr) minmax(0,1.1fr);height:100svh;min-height:42rem;max-height:64rem;padding-top:0}
   .estancia .texto{align-self:center;padding-right:0;grid-area:1/1}.estancia .escena{grid-area:1/2/3/3}.estancia .riel{grid-area:2/1/3/3;justify-self:start;margin:0 0 1.4rem}
   .ganar{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}.ganar .texto{grid-area:1/2;padding:0 var(--lado) 0 0}.ganar .escena{grid-area:1/1/3/2}.ganar .riel{grid-area:2/2;padding-left:0}
-  .texto p{font-size:1.25rem}.texto h3{font-size:clamp(3.2rem,4.8vw,5.5rem)}.ficha{left:8%;bottom:16%}.ficha,.pase{font-size:1.0625rem}.ficha .fx{width:20rem}.cifra b{font-size:clamp(7rem,11vw,11rem)}.cifra span{font-size:1.1875rem}.pase .fx{width:18rem;padding:1.3rem 1.4rem}.pase small{font-size:1rem}.pase b{font-size:1.6rem}
+  .texto p{font-size:1.25rem}.texto h3{font-size:clamp(3.2rem,4.8vw,5.5rem)}.ficha{left:8%;bottom:7%}.ficha,.pase{font-size:1.0625rem}.ficha .fx{width:20rem}.cifra b{font-size:clamp(7rem,11vw,11rem)}.cifra span{font-size:1.1875rem}.pase .fx{width:18rem;padding:1.3rem 1.4rem}.pase small{font-size:1rem}.pase b{font-size:1.6rem}
   .ganar .texto>.chico{margin-bottom:1rem}
 }
 

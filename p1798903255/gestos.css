@@ -43,5 +43,5 @@
 
 /* Solo en el prototipo: cambiar de diseño */
 .probador{position:fixed;right:0;top:40%;z-index:22;width:2.75rem;padding:.95rem 0;border-radius:.6rem 0 0 .6rem;background:#141022f2;color:#F3F1FA;font-size:1rem;font-weight:500;display:flex;flex-direction:column;align-items:center;gap:.7rem;box-shadow:inset 0 0 0 1px #ffffff3d;transition:width .3s,background-color .3s,opacity .4s}.probador span{writing-mode:vertical-rl;transform:rotate(180deg)}.probador u{display:grid;gap:.4rem;text-decoration:none}.probador s{width:.6rem;height:.6rem;border-radius:.1rem;background:#ffffff4d}.probador s.ve{background:var(--ver)}.probador::before{content:'';position:absolute;inset:0 0 0 -1.2rem}
-@media(max-width:63.99rem){.probador.lejos{width:1.35rem;background:#141022a6}.probador.lejos span{display:none}}
+@media(max-width:63.99rem){.probador{width:2.1rem;padding:.8rem 0;font-size:.9375rem}.probador.lejos{width:1.35rem;background:#141022a6}.probador.lejos span{display:none}}
 .cartel{position:fixed;left:50%;top:28%;z-index:30;translate:-50% 0;padding:.9rem 1.6rem;border-radius:.6rem;background:#141022f7;box-shadow:0 0 0 1px #8B5CFF;color:#fff;font-size:1.75rem;font-weight:500;letter-spacing:-.02em;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s}.cartel.ve{opacity:1}
