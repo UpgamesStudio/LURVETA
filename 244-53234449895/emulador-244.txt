@@ -1,0 +1,399 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 02:34 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAAX7jsIzZoAnSF06kGoQelm6OJbRGdtZlrQ2YKtaQvhTYDiJ7iEKBpa4piAXvSOI8tGKvAIpVSoYJglPe9cEP+He5aLzmSY3QNd5osi28hv4lFKAOu/h4QMevSIMxPJVgSJgaNfTHiJz9Q2cFtiw4aIMFg7fXq5GvNc7Cz92dFuKr0Zb2jGYVTVNhX54eylFBITEn87+X2xv1nSYSNuUtgqb0U3AP5ja2N6zvnDRp8f07un1C/flZoDh/d+fRe23OOnys5T1nqEyuC7EDuCQAlvVe0N9xcU/NJofV65zOWMmItYG1mwRpEc2Sndmfl673JxrQ2k7cPENN1CT9Fw2r4OBDwLD5CdmZjiM6gpCk1W5eSS/N85l9vsZAo2OfF2ziNpjpLvKwM8B+SmosUQoKLnWzZUhcaD3lkT1je/q/mttISWJYVr0HS4TKHV9kBk+nozzBeb536TfOBYUgVUuP0xnzlGfbNqawN6NZ+jMtobhlXoOlCS8aZeWhFIkBFhmQb3pODXR9zQTu70ZhuIJOyuuIAW9c3m8XcoGg/bufMMzbpVfuNcWeI1+3RlWeSm+uV6Azam0ZzBwOA7tAi2ixECPFU9/9stPV0/Y8Nct1ClHuiARitesyWpVNlZ+/ozlUScXXVXSVlrunpS5s13YM0MOtAdSp5vfKE6wWZS7mGazwbUPGgEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f5b30e01000 as it is in the protected range from 0x7f5a90e00000 to 0x7f5b31000000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Successfully initialized netsim WiFi
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 26228 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+restarting adbd as root
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa/com.lurveta.nexa.ManosNexa}}
+[com.lurveta.nexa][com.google.android.youtube][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing][com.google.android.apps.nexuslauncher][com.android.systemui][com.google.android.as][com.google.android.googlequicksearchbox][com.google.android.inputmethod.latin][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.contacts][com.google.android.apps.youtube.music]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa/.PruebaOrden (has extras) }
+Broadcast completed: result=0
+t1 cuenta: «sí» fin · esperado 2 · estado 2 · proceso igual
+  01-02 02:37:02.466 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 0 1
+  01-02 02:37:02.490 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 0 1» por «Llamada»
+  01-02 02:37:03.054 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 0 1. ¿Contestas?»
+  01-02 02:37:09.406 panel: escuchando (una respuesta)
+  01-02 02:37:09.408 panel: tono de escucha
+  01-02 02:37:10.787 panel: tono de fin
+  01-02 02:37:10.788 llamadas: respuesta «si»
+  01-02 02:37:10.791 llamadas: contestar=true
+  01-02 02:37:12.634 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:37:12.634 llamadas: terminó
+t2 cuenta: «contéstele» fin · esperado 2 · estado 2 · proceso igual
+  01-02 02:37:20.929 llamadas: entra una de Mamita
+  01-02 02:37:20.961 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:37:21.163 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:37:25.905 panel: escuchando (una respuesta)
+  01-02 02:37:25.909 panel: tono de escucha
+  01-02 02:37:27.783 panel: tono de fin
+  01-02 02:37:27.789 llamadas: respuesta «si»
+  01-02 02:37:27.802 llamadas: contestar=true
+  01-02 02:37:29.950 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:37:29.950 llamadas: terminó
+t3 cuenta: «no, contéstele» fin · esperado 2 · estado 2 · proceso igual
+  01-02 02:37:38.349 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 0 3. ¿Contestas?»
+  01-02 02:37:44.714 panel: escuchando (una respuesta)
+  01-02 02:37:44.747 panel: tono de escucha
+  01-02 02:37:46.301 panel: tono de fin
+  01-02 02:37:46.310 llamadas: respuesta «si»
+  01-02 02:37:46.336 llamadas: contestar=true
+  01-02 02:37:47.475 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:37:47.475 llamadas: en curso
+  01-02 02:37:47.481 llamadas: en curso
+  01-02 02:37:47.481 llamadas: en curso
+  01-02 02:37:49.197 llamadas: terminó
+t4 cuenta: «conteste pues» fin · esperado 2 · estado 2 · proceso igual
+  01-02 02:37:56.537 llamadas: entra una de Mamita
+  01-02 02:37:56.548 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:37:56.719 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:38:01.500 panel: escuchando (una respuesta)
+  01-02 02:38:01.501 panel: tono de escucha
+  01-02 02:38:03.475 panel: tono de fin
+  01-02 02:38:03.476 llamadas: respuesta «si»
+  01-02 02:38:03.492 llamadas: contestar=true
+  01-02 02:38:04.253 llamadas: en curso
+  01-02 02:38:04.253 llamadas: en curso
+  01-02 02:38:05.413 llamadas: terminó
+t5 cuenta: «pásemela» fin · esperado 2 · estado 2 · proceso igual
+  01-02 02:38:13.389 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 0 5
+  01-02 02:38:13.397 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 0 5» por «Llamada»
+  01-02 02:38:13.524 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 0 5. ¿Contestas?»
+  01-02 02:38:19.916 panel: escuchando (una respuesta)
+  01-02 02:38:19.920 panel: tono de escucha
+  01-02 02:38:21.695 panel: tono de fin
+  01-02 02:38:21.696 llamadas: respuesta «si»
+  01-02 02:38:21.722 llamadas: contestar=true
+  01-02 02:38:23.542 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:38:23.542 llamadas: terminó
+t6 cuenta: «cójala» fin · esperado 2 · estado 2 · proceso igual
+  01-02 02:38:31.293 llamadas: entra una de Mamita
+  01-02 02:38:31.305 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:38:31.447 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:38:36.189 panel: escuchando (una respuesta)
+  01-02 02:38:36.191 panel: tono de escucha
+  01-02 02:38:37.663 panel: tono de fin
+  01-02 02:38:37.664 llamadas: respuesta «si»
+  01-02 02:38:37.709 llamadas: contestar=true
+  01-02 02:38:39.399 llamadas: en curso
+  01-02 02:38:39.399 llamadas: en curso
+  01-02 02:38:39.949 llamadas: terminó
+t7 cuenta: «hágale» fin · esperado 2 · estado 2 · proceso igual
+  01-02 02:38:54.271 panel: escuchando (una respuesta)
+  01-02 02:38:54.272 panel: tono de escucha
+  01-02 02:38:55.748 panel: tono de fin
+  01-02 02:38:55.749 llamadas: respuesta «si»
+  01-02 02:38:55.752 llamadas: contestar=true
+  01-02 02:38:56.815 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:38:56.821 llamadas: en curso
+  01-02 02:38:56.824 llamadas: en curso
+  01-02 02:38:56.826 llamadas: en curso
+  01-02 02:38:59.749 llamadas: altavoz=false intento 1
+  01-02 02:38:59.779 llamadas: terminó
+t8 cuenta: «no importa, contesta» fin · esperado 2 · estado 2 · proceso igual
+  01-02 02:39:06.659 llamadas: entra una de Mamita
+  01-02 02:39:06.679 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:39:06.795 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:39:11.539 panel: escuchando (una respuesta)
+  01-02 02:39:11.540 panel: tono de escucha
+  01-02 02:39:13.653 panel: tono de fin
+  01-02 02:39:13.656 llamadas: respuesta «si»
+  01-02 02:39:13.693 llamadas: contestar=true
+  01-02 02:39:14.959 llamadas: en curso
+  01-02 02:39:14.959 llamadas: en curso
+  01-02 02:39:15.608 llamadas: terminó
+t9 cuenta: «rechácela» fin · esperado 0 · estado 0 · proceso igual
+  01-02 02:39:23.267 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 0 9
+  01-02 02:39:23.278 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 0 9» por «Llamada»
+  01-02 02:39:23.400 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 0 9. ¿Contestas?»
+  01-02 02:39:29.754 panel: escuchando (una respuesta)
+  01-02 02:39:29.762 panel: tono de escucha
+  01-02 02:39:31.252 panel: tono de fin
+  01-02 02:39:31.253 llamadas: respuesta «no»
+  01-02 02:39:31.259 llamadas: rechazar=true
+  01-02 02:39:31.485 panel: dice «Listo, no contesté.»
+t10 cuenta: «cuélguele» fin · esperado 0 · estado 0 · proceso igual
+  01-02 02:39:41.288 llamadas: entra una de Mamita
+  01-02 02:39:41.297 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:39:41.416 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:39:46.232 panel: escuchando (una respuesta)
+  01-02 02:39:46.235 panel: tono de escucha
+  01-02 02:39:47.966 panel: tono de fin
+  01-02 02:39:47.969 llamadas: respuesta «no»
+  01-02 02:39:48.026 llamadas: rechazar=true
+  01-02 02:39:48.480 panel: dice «Listo, no contesté.»
+t11 cuenta: «no gracias» fin · esperado 0 · estado 0 · proceso igual
+  01-02 02:39:57.953 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 1 1
+  01-02 02:39:57.963 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 1 1» por «Llamada»
+  01-02 02:39:58.066 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 1 1. ¿Contestas?»
+  01-02 02:40:04.433 panel: escuchando (una respuesta)
+  01-02 02:40:04.435 panel: tono de escucha
+  01-02 02:40:05.992 panel: tono de fin
+  01-02 02:40:05.992 llamadas: respuesta «no»
+  01-02 02:40:05.997 llamadas: rechazar=true
+  01-02 02:40:06.286 panel: dice «Listo, no contesté.»
+t12 cuenta: «no la conteste» fin · esperado 0 · estado 0 · proceso igual
+  01-02 02:40:16.112 llamadas: entra una de Mamita
+  01-02 02:40:16.120 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:40:16.277 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:40:21.089 panel: escuchando (una respuesta)
+  01-02 02:40:21.091 panel: tono de escucha
+  01-02 02:40:23.236 panel: tono de fin
+  01-02 02:40:23.239 llamadas: respuesta «no»
+  01-02 02:40:23.252 llamadas: rechazar=true
+  01-02 02:40:23.342 panel: dice «Listo, no contesté.»
+t13 cuenta: «más tarde» fin · esperado 0 · estado 0 · proceso igual
+  01-02 02:40:32.676 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 1 3
+  01-02 02:40:32.699 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 1 3» por «Llamada»
+  01-02 02:40:32.818 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 1 3. ¿Contestas?»
+  01-02 02:40:39.172 panel: escuchando (una respuesta)
+  01-02 02:40:39.177 panel: tono de escucha
+  01-02 02:40:40.371 panel: tono de fin
+  01-02 02:40:40.372 llamadas: respuesta «no»
+  01-02 02:40:40.384 llamadas: rechazar=true
+  01-02 02:40:40.503 panel: dice «Listo, no contesté.»
+t14 cuenta: «cancela» fin · esperado 0 · estado 0 · proceso igual
+  01-02 02:40:50.408 llamadas: entra una de Mamita
+  01-02 02:40:50.417 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:40:50.607 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:40:55.349 panel: escuchando (una respuesta)
+  01-02 02:40:55.350 panel: tono de escucha
+  01-02 02:40:57.136 panel: tono de fin
+  01-02 02:40:57.148 llamadas: respuesta «no»
+  01-02 02:40:57.174 llamadas: rechazar=true
+  01-02 02:40:57.417 panel: dice «Listo, no contesté.»
+t15 cuenta: «no la rechace» fin · esperado 1 · estado 1 · proceso igual
+  01-02 02:41:13.620 panel: tono de escucha
+  01-02 02:41:15.076 panel: tono de fin
+  01-02 02:41:15.077 llamadas: respuesta «no la rechace»
+  01-02 02:41:15.084 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 1 5
+  01-02 02:41:15.098 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 1 5» por «Llamada»
+  01-02 02:41:15.104 panel: dice «No te entendí. ¿Contesto la llamada de un número que no tienes guardado, terminado en 0 3 1 5? Di sí o no.»
+  01-02 02:41:21.455 panel: escuchando (una respuesta)
+  01-02 02:41:21.456 panel: tono de escucha
+  01-02 02:41:22.119 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:41:22.119 llamadas: terminó
+  01-02 02:41:22.399 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t16 cuenta: «quién es» fin · esperado 1 · estado 1 · proceso igual
+  01-02 02:41:35.810 panel: tono de escucha
+  01-02 02:41:37.590 panel: tono de fin
+  01-02 02:41:37.616 llamadas: respuesta «quien es»
+  01-02 02:41:37.634 llamadas: entra una de Mamita
+  01-02 02:41:37.724 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:41:37.731 panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+  01-02 02:41:44.082 panel: escuchando (una respuesta)
+  01-02 02:41:44.083 panel: tono de escucha
+  01-02 02:41:44.635 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:41:44.641 llamadas: terminó
+  01-02 02:41:44.732 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t17 cuenta: «déjela que suene» fin · esperado 1 · estado 1 · proceso igual
+  01-02 02:41:53.186 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 1 7
+  01-02 02:41:53.197 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 1 7» por «Llamada»
+  01-02 02:41:53.306 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 1 7. ¿Contestas?»
+  01-02 02:41:59.670 panel: escuchando (una respuesta)
+  01-02 02:41:59.675 panel: tono de escucha
+  01-02 02:42:01.346 panel: tono de fin
+  01-02 02:42:01.348 llamadas: respuesta «dejela que suene»
+  01-02 02:42:01.526 panel: dice «La dejo sonando.»
+  01-02 02:42:09.370 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:42:09.370 llamadas: terminó
+t18 cuenta: «silencio» fin · esperado 1 · estado 1 · proceso igual
+  01-02 02:42:17.899 llamadas: entra una de Mamita
+  01-02 02:42:17.912 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:42:18.094 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:42:22.835 panel: escuchando (una respuesta)
+  01-02 02:42:22.836 panel: tono de escucha
+  01-02 02:42:24.259 panel: callada por la persona
+  01-02 02:42:24.271 llamadas: respuesta «cancela»
+  01-02 02:42:24.307 panel: tono de fin
+  01-02 02:42:31.435 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:42:31.437 llamadas: terminó
+t19 cuenta: «espere un momento» fin · esperado 1 · estado 1 · proceso igual
+  01-02 02:42:39.987 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 1 9
+  01-02 02:42:40.000 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 1 9» por «Llamada»
+  01-02 02:42:40.102 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 1 9. ¿Contestas?»
+  01-02 02:42:46.455 panel: escuchando (una respuesta)
+  01-02 02:42:46.456 panel: tono de escucha
+  01-02 02:42:47.780 panel: tono de fin
+  01-02 02:42:47.781 llamadas: respuesta «espere un momento»
+  01-02 02:42:47.798 panel: dice «La dejo sonando.»
+  01-02 02:42:55.370 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:42:55.370 llamadas: terminó
+t20 cuenta: «contéstale» encima · esperado 2 · estado 2 · proceso igual
+  01-02 02:43:03.781 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:43:03.909 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:43:05.560 panel: tono de fin
+  01-02 02:43:05.561 llamadas: respuesta «si»
+  01-02 02:43:05.577 llamadas: contestar=true
+  01-02 02:43:05.581 panel: se cierra con algo pendiente (lo pidieron, iba a seguir tras hablar)
+  01-02 02:43:06.430 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:43:06.430 llamadas: en curso
+  01-02 02:43:06.430 llamadas: en curso
+  01-02 02:43:06.431 llamadas: en curso
+  01-02 02:43:07.423 llamadas: terminó
+t21 cuenta: «no gracias» encima · esperado 0 · estado 0 · proceso igual
+  01-02 02:43:15.718 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 2 1
+  01-02 02:43:15.729 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 2 1» por «Llamada»
+  01-02 02:43:15.826 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 2 1. ¿Contestas?»
+  01-02 02:43:17.628 panel: tono de fin
+  01-02 02:43:17.634 llamadas: respuesta «no»
+  01-02 02:43:17.653 llamadas: rechazar=true
+  01-02 02:43:17.769 panel: dice «Listo, no contesté.»
+t22 cuenta: «rechácela» encima · esperado 0 · estado 0 · proceso igual
+  01-02 02:43:27.550 llamadas: entra una de Mamita
+  01-02 02:43:27.558 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:43:27.684 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:43:29.299 panel: tono de fin
+  01-02 02:43:29.303 llamadas: respuesta «no»
+  01-02 02:43:29.324 llamadas: rechazar=true
+  01-02 02:43:29.555 panel: dice «Listo, no contesté.»
+t23 cuenta: «no la rechace» encima · esperado 1 · estado 1 · proceso igual
+  01-02 02:43:39.674 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 2 3. ¿Contestas?»
+  01-02 02:43:41.751 panel: tono de fin
+  01-02 02:43:41.758 llamadas: respuesta «no la rechace»
+  01-02 02:43:41.764 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 2 3
+  01-02 02:43:41.787 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 2 3» por «Llamada»
+  01-02 02:43:41.792 panel: dice «No te entendí. ¿Contesto la llamada de un número que no tienes guardado, terminado en 0 3 2 3? Di sí o no.»
+  01-02 02:43:48.143 panel: escuchando (una respuesta)
+  01-02 02:43:48.144 panel: tono de escucha
+  01-02 02:43:48.880 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:43:48.880 llamadas: terminó
+  01-02 02:43:48.885 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t24 cuenta: «quién es» encima · esperado 1 · estado 1 · proceso igual
+  01-02 02:43:57.273 panel: dice «Te llama Mamita. ¿Contestas? Dime.»
+  01-02 02:43:58.745 panel: tono de fin
+  01-02 02:43:58.746 llamadas: respuesta «quien es»
+  01-02 02:43:58.762 llamadas: entra una de Mamita
+  01-02 02:43:58.776 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:43:58.783 panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+  01-02 02:44:05.134 panel: escuchando (una respuesta)
+  01-02 02:44:05.142 panel: tono de escucha
+  01-02 02:44:06.589 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:44:06.590 llamadas: terminó
+  01-02 02:44:06.617 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t25 cuenta: «ECO te llama camila contesta» encima · esperado 1 · estado 2 · proceso igual
+  01-02 02:44:14.712 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 2 5
+  01-02 02:44:14.722 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 2 5» por «Llamada»
+  01-02 02:44:14.812 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 2 5. ¿Contestas?»
+  01-02 02:44:16.469 panel: tono de fin
+  01-02 02:44:16.496 llamadas: respuesta «si»
+  01-02 02:44:16.582 llamadas: contestar=true
+  01-02 02:44:16.693 panel: se cierra con algo pendiente (lo pidieron, iba a seguir tras hablar)
+  01-02 02:44:17.934 llamadas: en curso
+  01-02 02:44:17.934 llamadas: en curso
+  01-02 02:44:19.374 llamadas: terminó
+t26 cuenta: «ECO contestas» fin · esperado 1 · estado 1 · proceso igual
+  01-02 02:44:31.649 panel: tono de escucha
+  01-02 02:44:32.536 panel: tono de fin
+  01-02 02:44:32.540 llamadas: respuesta «contestas»
+  01-02 02:44:32.545 llamadas: entra una de Mamita
+  01-02 02:44:32.572 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:44:32.579 panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+  01-02 02:44:38.929 panel: escuchando (una respuesta)
+  01-02 02:44:38.929 panel: tono de escucha
+  01-02 02:44:39.578 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:44:39.578 llamadas: terminó
+  01-02 02:44:39.632 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t27 cuenta: «ECO di sí o no» fin · esperado 1 · estado 1 · proceso igual
+  01-02 02:44:48.095 llamadas: entra una de un número que no tienes guardado, terminado en 0 3 2 7
+  01-02 02:44:48.103 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 2 7» por «Llamada»
+  01-02 02:44:48.206 panel: dice «Te llama un número que no tienes guardado, terminado en 0 3 2 7. ¿Contestas?»
+  01-02 02:44:54.568 panel: escuchando (una respuesta)
+  01-02 02:44:54.649 panel: tono de escucha
+  01-02 02:44:54.745 panel: eco de su propia voz, no se toma como pedido
+  01-02 02:44:54.745 panel: escuchando (una respuesta)
+  01-02 02:44:54.748 panel: tono de escucha
+  01-02 02:45:02.173 llamadas: ya no timbra, y el aviso no ha llegado
+  01-02 02:45:02.173 llamadas: terminó
+  01-02 02:45:02.177 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t28 cuenta: «ECO sí o no» segunda · esperado 1 · estado 1 · proceso igual
+  01-02 02:45:17.039 llamadas: respuesta «mmm a ver»
+  01-02 02:45:17.069 llamadas: entra una de Mamita
+  01-02 02:45:17.170 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:45:17.184 panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+  01-02 02:45:23.535 panel: escuchando (una respuesta)
+  01-02 02:45:23.536 panel: tono de escucha
+  01-02 02:45:24.088 panel: eco de su propia voz, no se toma como pedido
+  01-02 02:45:24.090 panel: escuchando (una respuesta)
+  01-02 02:45:24.097 panel: tono de escucha
+  01-02 02:45:31.741 llamadas: terminó
+  01-02 02:45:31.752 panel: se cierra con algo pendiente (lo pidieron, esperaba una respuesta)
+t29 cuenta: «contéstele» segunda · esperado 2 · estado 2 · proceso igual
+  01-02 02:45:47.389 panel: pantalla de llamada de «un número que no tienes guardado, terminado en 0 3 2 9» por «Llamada»
+  01-02 02:45:47.395 panel: dice «No te entendí. ¿Contesto la llamada de un número que no tienes guardado, terminado en 0 3 2 9? Di sí o no.»
+  01-02 02:45:53.745 panel: escuchando (una respuesta)
+  01-02 02:45:53.746 panel: tono de escucha
+  01-02 02:45:54.957 panel: tono de fin
+  01-02 02:45:54.958 llamadas: respuesta «si»
+  01-02 02:45:54.965 llamadas: contestar=true
+  01-02 02:45:56.454 llamadas: en curso
+  01-02 02:45:56.458 llamadas: en curso
+  01-02 02:45:59.556 llamadas: altavoz=false intento 1
+  01-02 02:45:59.689 llamadas: terminó
+t30 cuenta: «rechácela» segunda · esperado 0 · estado 0 · proceso igual
+  01-02 02:46:11.525 panel: tono de fin
+  01-02 02:46:11.526 llamadas: respuesta «mmm a ver»
+  01-02 02:46:11.531 llamadas: entra una de Mamita
+  01-02 02:46:11.561 panel: pantalla de llamada de «Mamita» por «Llamada»
+  01-02 02:46:11.571 panel: dice «No te entendí. ¿Contesto la llamada de Mamita? Di sí o no.»
+  01-02 02:46:17.921 panel: escuchando (una respuesta)
+  01-02 02:46:17.922 panel: tono de escucha
+  01-02 02:46:19.070 panel: tono de fin
+  01-02 02:46:19.071 llamadas: respuesta «no»
+  01-02 02:46:19.075 llamadas: rechazar=true
+  01-02 02:46:19.181 panel: dice «Listo, no contesté.»
+--- FIN DEL 244 ---
+CIERRES de más: 0
