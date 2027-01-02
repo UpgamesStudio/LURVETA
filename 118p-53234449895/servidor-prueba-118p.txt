@@ -1,0 +1,17 @@
+servidor de prueba en :8787
+GET /nexus/lurveta/comentarios con filtros
+GET /nexus/app/version versión="23" (nada)
+POST /nexus/lurveta/responder {"comentarioId":"666666666666666666666666","dicho":"Muy pronto sale para iPhone"}
+POST /comentarios {"itemId":"111111111111111111111111","texto":"@ana_99 Muy pronto sale para iPhone"}
+interruptor: buscar=real
+GET /nexus/lurveta/buscar con filtros
+GET /nexus/lurveta/buscar con filtros
+GET /nexus/lurveta/buscar con filtros
+GET /otra-pestana-1 → 401
+GET /favicon.ico → 401
+GET /nexus/lurveta/buscar con filtros
+GET /otra-pestana-2 → 401
+GET /favicon.ico → 401
+GET /nexus/lurveta/buscar con filtros
+interruptor: buscar=de mentira
+GET /nexus/lurveta/buscar con filtros
