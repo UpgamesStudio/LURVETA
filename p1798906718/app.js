@@ -171,7 +171,7 @@
       }
     }
     cl.putImageData(dib, 0, 0);
-    if (alumbra && alumbra.v.readyState > 1) { try { cd.drawImage(alumbra.v, 0, 0, 8, 12); ch.drawImage(destello, 0, 0, 2, 3); cl.globalCompositeOperation = 'lighter'; cl.globalAlpha = (ancho.matches ? .5 : .36) * alumbra.parte * alumbra.parte; cl.drawImage(halo, -LW * .3, -LH * .3, LW * 1.6, LH * 1.6); } catch { /* aún sin cuadro */ } cl.globalCompositeOperation = 'source-over'; cl.globalAlpha = 1; }
+    if (alumbra && alumbra.v.readyState > 1) { try { cd.drawImage(alumbra.v, 0, 0, 8, 12); ch.drawImage(destello, 0, 0, 2, 3); cl.globalCompositeOperation = 'lighter'; cl.globalAlpha = (ancho.matches ? .3 : .36) * alumbra.parte * alumbra.parte; cl.drawImage(halo, -LW * .3, -LH * .3, LW * 1.6, LH * 1.6); } catch { /* aún sin cuadro */ } cl.globalCompositeOperation = 'source-over'; cl.globalAlpha = 1; }
     const fb = Math.max(1, Math.round(LH * (bruma.offsetHeight / luz.clientHeight))); cb.drawImage(luz, 0, 0, LW, fb, 0, 0, bruma.width, bruma.height);
     bruma.style.opacity = lim((s / (vh * .78) - .25) * 1.6);
   }
