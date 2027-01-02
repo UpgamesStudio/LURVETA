@@ -1,4 +1,4 @@
-// Home de Lurveta (prototipo, versión 2): la casa que se recorre, la luz que cambia, los videos, los mundos y las puertas. Sin librerías.
+// Home de Lurveta (prototipo, versión 3): la casa que se recorre, la luz que cambia, los videos, los mundos y las puertas. Sin librerías.
 (() => {
   'use strict';
   const $ = (s, n = document) => n.querySelector(s), todos = (s, n = document) => [...n.querySelectorAll(s)];
@@ -23,14 +23,14 @@
 
   // ── Las salas: segundo donde la cámara se queda, color de la pared (computador) y encuadre (celular) ──
   const SALAS = [
-    { id: 'entrada', t: 1.7, pared: '#EDB180', dia: true, m: ['4%', '-21.6%', 1.16] },
-    { id: 'academy', t: 7.2, pared: '#6B5140', m: ['-3.5%', '2.2%', 1.08] },
-    { id: 'biblioteca', t: 12.1, pared: '#CDBAA0', dia: true, m: ['3%', '2.2%', 1.08] },
-    { id: 'videos', t: 17, pared: '#240D0B', m: ['3%', '2.2%', 1.08] },
-    { id: 'blogs', t: 22.1, pared: '#77432A', m: ['-3%', '2.2%', 1.08] },
-    { id: 'chats', t: 27.25, pared: '#8E412E', m: ['2%', '2.2%', 1.08] },
-    { id: 'business', t: 31.7, pared: '#5A412F', m: ['-1%', '1%', 1.1] },
-    { id: 'ia', t: 41.1, pared: '#211914', m: ['-3%', '2.2%', 1.08] },
+    { id: 'entrada', t: 1.7, pared: '#EDB180', dia: true, m: ['4%', '-17.1%', 1.16] },
+    { id: 'academy', t: 7.2, pared: '#6B5140', m: ['-3.5%', '1.7%', 1.08] },
+    { id: 'biblioteca', t: 12.1, pared: '#CDBAA0', dia: true, m: ['3%', '1.7%', 1.08] },
+    { id: 'videos', t: 17, pared: '#240D0B', m: ['3%', '1.7%', 1.08] },
+    { id: 'blogs', t: 22.1, pared: '#77432A', m: ['-3%', '1.7%', 1.08] },
+    { id: 'chats', t: 27.25, pared: '#8E412E', m: ['2%', '1.7%', 1.08] },
+    { id: 'business', t: 32.7, pared: '#5A412F', m: ['-4.5%', '3.4%', 1.08] },
+    { id: 'ia', t: 41.1, pared: '#211914', m: ['-3%', '1.7%', 1.08] },
   ];
   const vEnt = $('.v-entrada'), v = $('.v-casa'), img = $('.ventana picture img'), ventana = $('.ventana'), ambiente = $('.ambiente'), fijas = todos('.fija'), textos = todos('.salas .sala'), rCasa = riel($('.riel', casa));
   let act = 0, reloj = 0, lista = null, dentro = true, fija = null, estreno = 0;
@@ -74,11 +74,12 @@
 
   const alto = s => casa.style.setProperty('--alto', s.offsetHeight + 'px');
   const mide = new ResizeObserver(es => { for (const e of es) if (e.target.classList.contains('ve')) alto(e.target); }); textos.forEach(s => mide.observe(s));
-  new ResizeObserver(() => { pintaPared(fuente()); }).observe(casa);
+  new ResizeObserver(() => { pintaPared(fuente()); if (!casa.classList.contains('camina')) encuadra(SALAS[act].m); }).observe(casa);
   const textoDe = i => textos.find(s => s.dataset.sala === SALAS[i].id);
   function texto(i) { muestra(textos, textos.indexOf(textoDe(i))); alto(textoDe(i)); casa.classList.remove('camina'); }
   function pared(i) { const S = SALAS[i], d = ancho.matches; casa.style.setProperty('--pared', d ? S.pared : '#07070A'); casa.classList.toggle('dia', d && !!S.dia); tono(); }
-  function encuadra(m) { ['--mx', '--my', '--mk'].forEach((p, k) => ventana.style.setProperty(p, m[k])); }
+  // La sala llena el alto de la pantalla en cualquier celular: si hace falta, se acerca un poco más
+  function encuadra(m) { const falta = casa.clientHeight * (m[1][0] === '-' ? .93 : 1) / ventana.offsetHeight - parseFloat(m[1]) / 100; ['--mx', '--my', '--mk'].forEach((p, k) => ventana.style.setProperty(p, k === 2 && !ancho.matches ? Math.min(1.5, Math.max(m[2], falta)) : m[k])); }
 
   async function ir(i) {
     i = (i + SALAS.length) % SALAS.length; if (i === act) return;
@@ -94,7 +95,7 @@
     await cargar(); if (act !== i) return clearTimeout(espera);
     if (antes === 0) { const f = vEnt.duration ? vEnt.currentTime / vEnt.duration : 0; vEnt.pause(); await salta(1.15 + 1.1 * (1 - Math.cos(2 * Math.PI * f)) / 2); } else if (Math.abs(v.currentTime - SALAS[antes].t) > .3) await salta(SALAS[antes].t);
     if (act !== i) return clearTimeout(espera); if (fija && fija.src.endsWith(cuadro(i))) return; clearTimeout(espera);
-    casa.classList.add('camina'); if (!ancho.matches) casa.style.setProperty('--alto', '.4rem'); v.classList.add('ve'); vEnt.classList.remove('ve'); quitaFija(); encuadra(['0%', '0%', 1.32]);
+    casa.classList.add('camina'); if (!ancho.matches) casa.style.setProperty('--alto', '.4rem'); v.classList.add('ve'); vEnt.classList.remove('ve'); quitaFija(); encuadra(['0%', '0%', 1.06]);
     const falta = S.t - v.currentTime, ritmo = lim(falta / 3.2, 1, 2.2); v.playbackRate = ritmo; v.play().catch(() => {});
     const ms = falta / ritmo * 1000; llega(Math.max(0, ms - 950)); setTimeout(() => { if (act === i) v.playbackRate = Math.min(ritmo, .9); }, Math.max(0, ms - 500)); anda();
   }
@@ -118,25 +119,25 @@
   const oro = window.Mundos && Mundos($('#oro'), { lista: ['lurs'], anillo: true });
   const crear = estancia($('#crear'), i => mundos && mundos.elige(i)), ganar = estancia($('#ganar'), i => oro && oro.modo(i));
 
-  // Las puertas: cada imagen tiene el arco recortado y detrás se ve la siguiente. Avanzar es acercarse hasta cruzarlo.
-  const ARCOS = [[.4159, .2648, .4096], [.4631, .4171, .3174], [.4556, .4261, .3642], [.4193, .2471, .4081], [.4558, .4254, .3635]];   // escala y lugar de cada arco
-  const PAREDES = ['#8a5f38', '#8d7a58', '#5a1c18', '#8a4a22', '#96452F', '#33457c'].map(rgb), hojas = todos('.puertas img'); let z = 0, zid = 0;
-  hojas.forEach((h, i) => { h.style.zIndex = 9 - i; });
-  function cruza(x) {
-    z = x; const i = Math.min(5, Math.floor(z + 1e-6)), u = Math.max(0, z - i); let k = 1, a = 0, b = 0;
-    if (i < 5 && u) { const [s, bx, by] = ARCOS[i], fx = bx / (1 - s), fy = by / (1 - s); k = Math.pow(s, -u); a = fx * (1 - k); b = fy * (1 - k); }
-    hojas.forEach((h, j) => {
-      if (j < i || j > i + 4) { h.style.visibility = 'hidden'; return; }
-      h.style.visibility = 'visible'; h.style.transform = `translate(${a * 100}%,${b * 100}%) scale(${k})`; h.style.opacity = j === i && u > .74 ? 1 - (u - .74) / .26 : 1;
-      if (j < 5) { const [s, bx, by] = ARCOS[j]; a += k * bx; b += k * by; k *= s; }
-    });
-    const c0 = PAREDES[i], c1_ = PAREDES[Math.min(5, i + 1)]; LUZ.confianza.g[3] = c0.map((c, n) => mez(c, c1_[n], suave(u))); pideLuz();
+  // Las puertas: un paseo en 3D por seis cuartos (puertas.js). Tocar otra puerta a mitad de camino cambia el rumbo sin frenazos.
+  const PAREDES = ['#8a5f38', '#857a66', '#5e1b17', '#94541f', '#8f3520', '#3a4478'].map(rgb), cuarto = $('#cuarto'), conf = $('#confianza');
+  const TOPE = Math.min(devicePixelRatio || 1, ancho.matches ? 1.25 : 1.6), QUIETA = Math.min(devicePixelRatio || 1, 2);
+  let P = null, hay = false, sinGl = false, seVeC = false, z = 0, meta = 0, guia = 0, vel = 0, antesC = 0, cuadroC = 0, nitidez = TOPE, medida = 0, cuenta = 0, empuje = 0;
+  function pintaC(nit, t) { P.tam(nit); P.z = z; P.reloj(t / 1000 % 3600); P.mira(empuje); P.pinta(); const i = Math.min(4, Math.floor(z)), u = suave(z - i); LUZ.confianza.g[3] = PAREDES[i].map((c, n) => mez(c, PAREDES[i + 1][n], u)); pideLuz(); }
+  function andaC(t) {
+    cuadroC = 0; if (!hay || !seVeC) { antesC = 0; return; }
+    const dt = antesC ? Math.min(.05, (t - antesC) / 1000) : 1 / 60, real = antesC ? t - antesC : 16; antesC = t;
+    const r = conf.getBoundingClientRect(), e0 = lim(-r.top / r.height, -1, 1); empuje = quieto ? 0 : empuje + (e0 - empuje) * Math.min(1, dt * 12);
+    if (quieto) { z = guia = meta; vel = 0; } else for (let k = 0; k < 2; k++) { const d = dt / 2; guia += lim(meta - guia, -2.4 * d, 2.4 * d); vel += (30 * (guia - z) - 11 * vel) * d; z = lim(z + vel * d, 0, 5); }
+    const para = quieto || (Math.abs(meta - z) < .0015 && Math.abs(vel) < .004 && Math.abs(e0 - empuje) < .002);
+    if (para) { z = guia = meta; vel = 0; } else { medida = medida ? medida * .85 + real * .15 : real; if (++cuenta > 10 && medida > 21 && nitidez > .75) { nitidez = Math.max(.75, nitidez * .8); cuenta = 0; medida = 0; } }   // si el celular no alcanza, baja la nitidez solo mientras camina
+    const viva = nitidez === TOPE && !quieto; pintaC(para && !viva ? QUIETA : nitidez, t);
+    if (!para || viva) cuadroC = requestAnimationFrame(andaC); else antesC = 0;
   }
-  function camina(hasta) {
-    cancelAnimationFrame(zid); if (quieto) return cruza(hasta);
-    const de = z, n = Math.abs(hasta - de), dura = 1150 + 420 * n, t0 = performance.now();
-    const f = t => { const p = lim((t - t0) / dura), e = p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; cruza(mez(de, hasta, e)); if (p < 1) zid = requestAnimationFrame(f); }; zid = requestAnimationFrame(f);
-  }
+  const pideC = () => { cuadroC ||= requestAnimationFrame(andaC); }, camina = i => { meta = i; pideC(); if (sinGl) cuarto.style.backgroundImage = `url(m/p${i}.webp)`; };
+  new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); P = window.Puertas && Puertas(cuarto); (P ? P.lista : Promise.resolve(false)).then(ok => { hay = ok; sinGl = !ok; cuarto.classList.add('ve'); camina(meta); }); }, { rootMargin: '200% 0px' }).observe(conf);
+  new IntersectionObserver(e => { seVeC = e[0].isIntersecting; pideC(); }).observe(conf); new ResizeObserver(pideC).observe(cuarto); addEventListener('scroll', () => { if (seVeC && hay) pideC(); }, { passive: true });
+  cuarto.addEventListener('webglcontextlost', () => { hay = false; sinGl = true; camina(meta); });
 
   // ── Una sola luz: dos tonos de fondo y dos resplandores (x, y, radio, color, fuerza) que se mezclan según por dónde vas ──
   const L = (a, b, g, h) => ({ a: rgb(a), b: rgb(b), g: [...g.slice(0, 3), rgb(g[3]), g[4]], h: [...h.slice(0, 3), rgb(h[3]), h[4]] });
@@ -185,35 +186,24 @@
   function enCasa() { if (!dentro) { vEnt.pause(); v.pause(); } else if (act === 0) entrada(); else if (v.currentTime < SALAS[act].t && !fija && !quieto) v.play().catch(() => {}); }
   casa.addEventListener('focusin', () => { if (sombra > .3) scrollTo({ top: 0, behavior: 'instant' }); });   // con teclado o lector de pantalla, volver a la casa la enciende
   rCasa.ve(0); texto(0); pared(0); encuadra(SALAS[0].m);
-  const puerta = estancia($('#confianza'), camina); desliza($('#confianza .escena'), d => puerta(puerta.n() + d)); cruza(0);
+  const puerta = estancia($('#confianza'), camina); desliza($('#confianza .escena'), d => puerta(puerta.n() + d));
 
-  // ── Sus dos videos, como en la home de hoy: suenan solo a la vista, nunca los dos, y silenciar uno silencia ambos ──
-  const cintas = []; let silenciado = false, puede = true;
+  // ── Sus dos videos: andan solos y en silencio mientras están a la vista. Un toque los pausa ──
+  const cintas = [];
   todos('.pantalla').forEach(caja => {
-    const c = $('video', caja), fu = $('source', c), toque = $('.toque', caja), enlace = $('.enlace', caja), pista = $('.pista', caja.parentNode), red = navigator.connection || {};
-    if (!c.canPlayType(fu.type)) { c.hidden = true; pista.hidden = true; return; }
-    const yo = { v: c, parte: 0 }; cintas.push(yo); let quiere = !quieto && !red.saveData && !/(^|-)2g$/.test(red.effectiveType || ''), probando = false, paso = 0, roto = false, solo = quiere;
-    c.muted = true; toque.hidden = false; caja.classList.add('listo'); c.volume = 0; const conVol = c.volume === 0; if (!conVol) c.volume = 1;
-    const seVe = () => quiere && !roto && !document.hidden && yo.parte >= .15, seOye = () => seVe() && !silenciado && yo.parte >= .45 && !cintas.some(o => o !== yo && o.parte > yo.parte);
-    const pintar = () => { caja.classList.toggle('parado', !quiere); const calla = c.muted || silenciado; toque.setAttribute('aria-label', !quiere ? 'Reproducir el video con sonido' : !solo ? 'Pausar el video' : calla ? 'Activar el sonido del video' : 'Silenciar el video'); pista.textContent = !quiere ? 'Toca el video para verlo' : !solo ? 'Toca el video para pausarlo' : calla ? 'Toca el video para oírlo' : 'Toca el video para silenciarlo'; };
-    const rampa = (meta, fin) => { cancelAnimationFrame(paso); if (!conVol) { c.muted = !meta; fin && fin(); return pintar(); } let t0 = performance.now(); const s = t => { const d = Math.max(0, t - t0) / 700; t0 = t; c.volume = meta > c.volume ? Math.min(meta, c.volume + d) : Math.max(meta, c.volume - d); if (c.volume !== meta) paso = requestAnimationFrame(s); else fin && fin(); }; paso = requestAnimationFrame(s); };
-    const corre = () => { const mudo = c.muted, r = c.play(); r && r.catch(e => { if (mudo && !probando && e.name === 'NotAllowedError') { quiere = false; pintar(); } }); };
-    const sonar = () => {
-      if (probando) return; cintas.forEach(o => { if (o !== yo && !o.v.muted) o.v.muted = true; }); if (!c.muted) return rampa(1); if (!puede || c.paused || c.readyState < 3) return;
-      probando = true; if (conVol) c.volume = 0; c.muted = false; const fin = bien => { probando = false; if (!bien) { puede = false; c.muted = true; } yo.aplicar(); };
-      Promise.resolve(c.play()).then(() => fin(!c.paused && (!c.muted || !seOye())), () => fin(false));
+    const c = $('video', caja), fu = $('source', c), toque = $('.toque', caja), enlace = $('.enlace', caja), red = navigator.connection || {};
+    if (!c.canPlayType(fu.type)) { c.hidden = true; return; }
+    let quiere = !quieto && !red.saveData && !/(^|-)2g$/.test(red.effectiveType || ''), roto = false; c.muted = true; toque.hidden = false; caja.classList.add('listo');
+    const aplicar = () => {
+      caja.classList.toggle('parado', !quiere); toque.setAttribute('aria-label', quiere ? 'Pausar el video' : 'Reproducir el video'); if (roto) return;
+      if (quiere && !document.hidden && yo.parte >= .12) { if (c.paused) c.play().catch(e => { if (e.name === 'NotAllowedError') { quiere = false; aplicar(); } }); } else if (!c.paused) c.pause();
     };
-    yo.aplicar = () => { if (probando || roto) return; pintar(); if (seVe()) { if (c.paused) corre(); if (seOye()) sonar(); else if (!c.muted) rampa(0); return; } if (document.hidden || c.muted || c.paused || !c.volume) { cancelAnimationFrame(paso); if (conVol) c.volume = 0; if (!c.paused) c.pause(); } else rampa(0, () => { if (!seVe()) c.pause(); }); };
-    yo.calma = q => { solo = !q; quiere = !q; todos_(); };
-    const todos_ = () => cintas.forEach(o => o.aplicar());
-    toque.onclick = () => { puede = true; if (!quiere) { quiere = true; silenciado = false; } else if (!solo) quiere = false; else silenciado = !silenciado && !c.muted; todos_(); };
-    ['pointerup', 'touchend', 'click', 'keydown'].forEach(t => addEventListener(t, e => { if (e.target === toque || !c.muted || (navigator.userActivation && !navigator.userActivation.isActive)) return; puede = true; yo.aplicar(); }, { capture: true, passive: true }));
-    c.addEventListener('playing', () => { caja.classList.add('anda'); yo.aplicar(); });
-    c.addEventListener('pause', () => { if (seVe() && !probando && !c.muted) { puede = false; cancelAnimationFrame(paso); c.muted = true; yo.aplicar(); } });
+    const yo = { v: c, parte: 0, calma(q) { quiere = !q; aplicar(); } }; cintas.push(yo);
+    toque.onclick = () => { quiere = !quiere; aplicar(); };
+    c.addEventListener('playing', () => caja.classList.add('anda')); document.addEventListener('visibilitychange', aplicar);
     if (enlace) c.addEventListener('timeupdate', () => { enlace.hidden = !(c.currentTime > 42.2); });
-    fu.addEventListener('error', () => { roto = true; c.hidden = true; toque.hidden = true; pista.hidden = true; caja.classList.remove('listo', 'anda', 'parado'); });
-    document.addEventListener('visibilitychange', yo.aplicar);
-    new IntersectionObserver(e => { yo.parte = e[e.length - 1].intersectionRatio; if (yo.parte > 0 && solo) c.preload = 'auto'; todos_(); }, { threshold: [0, .01, .15, .3, .45, .6, .75, .9, 1] }).observe(caja); pintar();
+    fu.addEventListener('error', () => { roto = true; c.hidden = toque.hidden = true; caja.classList.remove('listo', 'anda', 'parado'); });
+    new IntersectionObserver(e => { yo.parte = e[e.length - 1].intersectionRatio; if (yo.parte > 0 && quiere) c.preload = 'auto'; aplicar(); }, { threshold: [0, .05, .12, .3, .6, .9] }).observe(caja); aplicar();
   });
   setInterval(() => { const m = cintas.filter(o => !o.v.paused && o.parte > .1).sort((a, b) => b.parte - a.parte)[0] || null; if (m || alumbra) { alumbra = m; pideLuz(); } }, 90);   // la pantalla ilumina el cuarto
 
@@ -223,15 +213,19 @@
   preg.forEach(d => d.addEventListener('toggle', () => { if (d.open) { abierta = d; baja(); } })); new ResizeObserver(baja).observe(hilo);
 
   // ── El cielo de afuera y la casa encendida ──
+  const NOCHE = pc => pc ? [.42, .68, .6, 0] : [.4, 1.05, .6, 0];   // giro, lente, altura del horizonte y lugar
   const cielo = $('#estrellas'), ce = cielo.getContext('2d');
   new ResizeObserver(() => {
     const k = Math.min(devicePixelRatio || 1, 2), w = cielo.clientWidth, h = cielo.clientHeight; cielo.width = w * k; cielo.height = h * k; ce.scale(k, k); let s = 41; const az = () => (s = s * 16807 % 2147483647) / 2147483647;
     for (let i = 0, n = Math.round(w * h / 5200); i < n; i++) { const x = az() * w, y = az() * h, q = az(), f = suave(lim(y / (h * .3))) * lim((h * .82 - y) / (h * .25)) * .8, r = .5 + q * q * q * 1.3; ce.globalAlpha = f * (.25 + q * .65); if (w < 700 && q > .8) continue; ce.fillStyle = q > .85 ? '#ffe2bd' : '#eef0ff'; ce.beginPath(); ce.arc(x, y, r, 0, 7); ce.fill(); }
   }).observe(cielo);
-  const agua = $('.agua'), va = $('video', agua), ia = $('img', agua), cual = () => ancho.matches ? 'noche-ancha' : 'noche'; ia.src = `m/${cual()}.jpg`; ancho.addEventListener('change', () => { ia.src = `m/${cual()}.jpg`; va.removeAttribute('src'); va.classList.remove('ve'); });
-  let verAgua = false; va.onplaying = () => va.classList.add('ve');
-  const marea = () => { if (verAgua && !quieto) { if (!va.getAttribute('src')) va.src = clip(cual()); va.play().catch(() => {}); } else va.pause(); };
-  new IntersectionObserver(e => { verAgua = e[0].isIntersecting; marea(); }, { rootMargin: '120px' }).observe(agua);
+  // La misma casa a la que salen las puertas, ahora entera: el agua se mueve solo mientras se ve y si el celular puede
+  const lago = $('#lago'), NL = Math.min(devicePixelRatio || 1, ancho.matches ? 1.25 : 1.75); let Q = null, lagoOk = false, verLago = false, qa = 0, ta = 0, lento = 0;
+  const pintaLago = t => { Q.tam(NL); Q.reloj(t / 1000 % 3600); Q.pinta(); };
+  const marea = () => { if (lagoOk && verLago) qa ||= requestAnimationFrame(olas); };
+  function olas(t) { qa = 0; if (!lagoOk || !verLago) { ta = 0; return; } if (t - ta < 30 && !quieto) { qa = requestAnimationFrame(olas); return; } if (ta) lento = lento * .9 + (t - ta) * .1; ta = t; pintaLago(t); if (!quieto && lento < 55) qa = requestAnimationFrame(olas); else ta = 0; }
+  new IntersectionObserver((e, o) => { if (!e[0].isIntersecting) return; o.disconnect(); Q = window.Puertas && Puertas(lago, NOCHE); (Q ? Q.lista : Promise.resolve(false)).then(ok => { lagoOk = ok; if (!ok) lago.style.backgroundImage = `url(m/noche.webp)`; lago.classList.add('ve'); marea(); }); }, { rootMargin: '150% 0px' }).observe(lago);
+  new IntersectionObserver(e => { verLago = e[0].isIntersecting; marea(); }).observe(lago); new ResizeObserver(marea).observe(lago);
 
   // ── Menú y botones ──
   const menu = $('#menu'); $('#abre').onclick = () => menu.showModal(); $('[data-cierra]', menu).onclick = () => menu.close();
@@ -244,6 +238,6 @@
   // ── Pausa ──
   const bq = $('#quieto');
   function calma() { raiz.classList.toggle('quieto', quieto); bq.setAttribute('aria-pressed', String(quieto)); bq.textContent = quieto ? 'Encender el movimiento' : 'Pausar el movimiento'; for (const m of [mundos, oro]) m && m.quieto(quieto); marea(); if (act === 0) entrada(); }
-  bq.onclick = () => { quieto = !quieto; cintas.forEach(c => c.calma(quieto)); calma(); }; calma(); plano();
-  window.__casa = { ir, crear, ganar, puerta, luz: pintaLuz };
+  bq.onclick = () => { quieto = !quieto; pideC(); cintas.forEach(c => c.calma(quieto)); calma(); }; calma(); plano();
+  window.__casa = { ir, crear, ganar, puerta, luz: pintaLuz, cuarto: () => ({ hay, z, meta, nitidez, medida }), congela: x => { z = guia = meta = x; vel = 0; pideC(); } };
 })();
