@@ -72,7 +72,7 @@
     const fin = ok => e => {
       const d = j.dedo; if (!d || e.pointerId !== d.id) return; ultimo = ahora(); j.dedo = null; if (e.timeStamp - d.t > 70) d.vx = d.vy = 0;
       if (j.falta) { const o = j.falta; j.falta = null; clearTimeout(j.faltaT); return clic(o); } if (j.abierto) return;
-      if (ok && d.lejos < 8 && ahora() - d.t0 < 380) { G[modo()].deja?.(j, d); toque(j, d.o); } else G[modo()].sube(j, d, ok); pide();
+      if (ok && d.lejos < 8) { G[modo()].deja?.(j, d); toque(j, d.o); } else G[modo()].sube(j, d, ok); pide();
     };
     el.addEventListener('pointerup', fin(true)); el.addEventListener('pointercancel', fin(false));
     el.addEventListener('click', e => {   // el dedo ya decidió: aquí solo pasan el teclado, el lector de pantalla y lo que abre el propio gesto
@@ -112,7 +112,7 @@
     },
     pinta(j) {
       if (!j.W) return; const a = lim(Math.abs(j.x) / j.L), s = j.x < 0 ? -1 : 1, o = this.op(j), x = j.c + j.x, e = 1 - Math.pow(1 - a, 3); j.mando.style.transform = `translate3d(${j.x}px,0,0)`; j.mando.style.setProperty('--a', a); j.mando.classList.toggle('arm', !!j.arm);
-      const i = s > 0 ? mez(j.uno ? j.b : x - j.x - j.R, 0, j.uno ? a : e) : x - j.R - j.b * a, d = s > 0 ? x + j.R + j.b * a : mez(j.c + j.R, j.W, e), v = j.b * (1 - a); j.relleno.style.clipPath = `inset(${v}px ${Math.max(0, j.W - d)}px ${v}px ${Math.max(0, i)}px round 99px)`; j.relleno.style.opacity = lim(Math.abs(j.x) / 14); j.relleno.dataset.lado = o.tipo; j.mando.dataset.lado = s < 0 ? 'izq' : 'der';
+      const i = s > 0 ? mez(j.uno ? j.b : x - j.x - j.R, 0, j.uno ? a : e) : x - j.R - j.b * a, d = s > 0 ? x + j.R + j.b * a : mez(j.c + j.R, j.W, e), v = j.b * (1 - a); j.relleno.style.clipPath = `inset(${v}px ${Math.max(0, j.W - d)}px ${v}px ${Math.max(0, i)}px round 99px)`; j.relleno.style.opacity = lim((Math.abs(j.x) - 10) / 16); j.relleno.dataset.lado = o.tipo; j.mando.dataset.lado = s < 0 ? 'izq' : 'der';
       for (const q of j.ops) { if (!q.copia) continue; const mia = q === o && Math.abs(j.x) > 1, L1 = s > 0 ? (j.W - 2 * j.R - j.b) / 2 : j.W - (j.W - 2 * j.R - j.b) / 2, dx = mia ? (L1 - q.l0) * suave(lim(a * 1.05)) : 0; q.tx.style.transform = `translate3d(${dx}px,0,0)`; q.b.style.opacity = mia || j.uno ? 1 : 1 - lim(a * 3.2); q.copia.style.transform = `translate(calc(-50% + ${dx}px),-50%)`; q.copia.style.opacity = mia && !j.arm ? 1 : 0; }
       j.suelta.style.left = (s > 0 ? (j.W - 2 * j.R - j.b) / 2 : j.W - (j.W - 2 * j.R - j.b) / 2) + 'px'; j.suelta.style.opacity = j.arm ? 1 : 0;
     },
@@ -133,7 +133,7 @@
     tope: j => j.uno ? 62 : 88,
     sube(j, d) { const b = this.de(d.o); b.suelto = ahora(); luzEn(0, 0, 0); camara(j, 0, 0, 0); if (d.o.tipo === 'pronto' && d.lejos > 24) { vibra(8); clic(d.o); } },
     ensena(j, o) { const b = this.de(o); b.T = Math.max(b.T, .34); b.vq += 5; b.vD = [520, -120]; if (calma()) { b.vq = 0; b.vD = [0, 0]; } }, niega(j, o) { this.de(o).vq += 4; }, encima(j, o) { if (o && !calma()) { this.de(o).vq += 1.5; } },
-    solo(j, o) { this.de(o).auto = 1; if (calma()) this.revienta(j, o, 0, 0); },
+    solo(j, o) { this.de(o).auto = ahora(); if (calma()) this.revienta(j, o, 0, 0); },
     revienta(j, o, x, y) { const b = this.de(o), c = centro(j, o.b), p = caja(o.b); if (b.H) return; b.H = .01; b.h = [x, y]; b.nace = ahora(); b.auto = 0; b.D0 = [...b.D]; b.gotas = Array.from({ length: j.uno ? 30 : 38 }, () => { const a = Math.random() * 6.283, r = Math.sqrt(Math.random()), X = Math.cos(a) * c.w / 2 * r, Y = Math.sin(a) * c.h / 2 * r, dx = X - x, dy = Y - y, m = Math.hypot(dx, dy) || 1, v = 90 + Math.random() * 260; return { x: X, y: Y, vx: dx / m * v, vy: dy / m * v - 40, t0: m / 820, r: .7 + Math.random() ** 3 * 2.6, vida: .35 + Math.random() * .4 }; });
       vibra([22, 30, 8]); abre(j, o, { r: Math.min(c.w, c.h) * .34, x: p.left + p.width / 2 + x * .5, y: p.top + p.height / 2 + y * .5 }, j.dedo ? false : true); },
     limpia(j) { j.ops.forEach(o => { const b = this.de(o); if (b.H) { b.H = 0; b.s = .0; b.vs = 0; b.T = 0; b.D = [0, 0]; b.vD = [0, 0]; b.q = 0; b.vq = 1.5; } b.auto = 0; }); },
@@ -141,18 +141,18 @@
       if (peli === undefined) { try { peli = window.Pelicula(); } catch (e) { peli = null; console.warn(e); } } const L = lienzo(j), dia = esDia(j) ? 1 : 0, lista = [], tope = this.tope(j), q = calma(); let vivo = !q;
       for (const o of j.ops) {
         const b = this.de(o), c = centro(j, o.b), d = j.dedo && j.dedo.o === o ? j.dedo : null, pr = o.tipo === 'pronto', r = Math.min(c.w, c.h) / 2; let tx = 0, ty = 0;
-        if (b.auto) { b.auto += dt; b.T = lim(b.T + dt / .3); if (b.T >= 1) this.revienta(j, o, r * .3, -r * .3); }
+        if (b.auto) { b.T = Math.max(b.T, lim((ahora() - b.auto) / 260)); if (b.T >= 1) this.revienta(j, o, r * .3, -r * .3); }
         if (d && !b.H) {
           tx = d.x - d.x0; ty = d.y - d.y0; const m = Math.hypot(tx, ty), lleva = pr ? 46 : tope * 1.25, e = m ? lleva * (1 - Math.exp(-m / lleva)) / m : 0; tx *= e; ty *= e;
-          b.sos = (b.sos || 0) + dt; const T = pr ? .3 * lim(m / 60) : lim((b.sos - .14) / (j.uno ? .5 : .62)) * (1 - .75 * lim(m / 26)) + lim(m / tope) ** 1.5; b.T = Math.max(b.T - dt, Math.min(1, T)); const paso = b.T > .8 ? 2 : b.T > .5 ? 1 : 0; if (paso > b.sonado) { b.sonado = paso; vibra(5 + paso * 3); }
+          const sos = d.lejos > 22 ? 0 : (ahora() - d.t0) / 1000, T = pr ? .3 * lim(m / 60) : lim((sos - .16) / (j.uno ? .5 : .6)) + lim(m / tope) ** 1.5;   // mantener el dedo quieto la infla; si ya la estiraste, solo cuenta cuánto la estiras b.T = Math.max(b.T - dt, Math.min(1, T)); const paso = b.T > .8 ? 2 : b.T > .5 ? 1 : 0; if (paso > b.sonado) { b.sonado = paso; vibra(5 + paso * 3); }
           if (!pr) { const R = caja(o.b), C = caja(casa); luzEn(R.left + c.w / 2 + tx, R.top + c.h / 2 + ty, b.T * .9, o.tipo); camara(j, R.left + c.w / 2 - C.left, R.top + c.h / 2 - C.top, b.T * .8); }
           if (T >= 1 && !pr) this.revienta(j, o, d.x - caja(o.b).left - c.w / 2, d.y - caja(o.b).top - c.h / 2); b.D[0] += (tx - b.D[0]) * (1 - Math.exp(-dt * 60)); b.D[1] += (ty - b.D[1]) * (1 - Math.exp(-dt * 60)); b.vD = [0, 0]; vivo = true;
-        } else { b.sos = 0; if (!b.H) { b.T = Math.max(0, b.T - dt / 1.1); for (const i of [0, 1]) [b.D[i], b.vD[i]] = resorte(b.D[i], b.vD[i], 0, 380, q ? 40 : 11, dt); if (Math.hypot(...b.D) > .3) vivo = true; } }
+        } else { if (!b.H) { b.T = Math.max(0, b.T - dt / 1.1); for (const i of [0, 1]) [b.D[i], b.vD[i]] = resorte(b.D[i], b.vD[i], 0, 380, q ? 40 : 11, dt); if (Math.hypot(...b.D) > .3) vivo = true; } }
         [b.q, b.vq] = resorte(b.q, b.vq, 0, 210, q ? 30 : 4.2, dt); [b.s, b.vs] = resorte(b.s, b.vs, 1 + b.T * .13, 190, q ? 30 : 13, dt); if (Math.abs(b.vq) + Math.abs(b.vs) > .03 || b.T) vivo = true;
         const flota = q ? 0 : Math.sin(t * .9 + b.sem) * (j.uno ? 1.2 : 3), tiem = q ? 0 : b.T ** 4 * 1.3, jx = Math.sin(t * 71) * tiem, jy = Math.cos(t * 83) * tiem + flota, mm = Math.hypot(...b.D) || 1, med = [c.w / 2 * b.s, c.h / 2 * b.s], rr = Math.min(...med), gx = j.uno && c.w > c.h * 1.3 ? lim(d ? d.x0 - caja(o.b).left - c.w / 2 : 0, -(med[0] - rr), med[0] - rr) : 0;
         if (b.H) { b.H = (ahora() - b.nace) / 1000 * 780; vivo = true; }
         o.tx.style.transform = o.en.style.transform = `translate3d(${(b.D[0] * .5 + jx).toFixed(2)}px,${(b.D[1] * .5 + jy).toFixed(2)}px,0) scale(${(b.H ? 1 : .9 + b.s * .1 - b.T * .03).toFixed(3)})`; o.b.style.opacity = b.H ? lim(1 - b.H / 90) : lim(b.s * 1.6 - .5);
-        if (b.s > .03 && b.H < c.w * 2.2) lista.push({ c: [c.x + j.M + jx, c.y + j.M + jy], med, r: rr, D: b.D, g: [gx + b.D[0] / mm * rr * .55, b.D[1] / mm * rr * .55], T: b.T, q: b.q * .12 + (q ? 0 : Math.sin(t * 1.3 + b.sem * 2) * (j.uno ? .004 : .012)), eje: b.eje, H: b.H, hc: b.h || [0, 0], sem: b.sem, cuerpo: pr ? (dia ? .16 : .42) : .93, dia: dia && pr ? 1 : 0, halo: o.tipo === 'web' && !dia ? .3 : o.tipo === 'nexa' ? .12 : 0, tA: rgb(TONO[o.tipo][dia][0]), tB: rgb(TONO[o.tipo][dia][1]) });
+        if (b.s > .03 && b.H < c.w * 2.2) lista.push({ c: [c.x + j.M + jx, c.y + j.M + jy], med, r: rr, D: b.D, g: [gx + b.D[0] / mm * rr * .55, b.D[1] / mm * rr * .55], T: b.T, q: b.q * .12 + (q ? 0 : Math.sin(t * 1.3 + b.sem * 2) * (j.uno ? .004 : .012)), eje: b.eje, H: b.H, hc: b.h || [0, 0], sem: b.sem, cuerpo: pr ? (dia ? .16 : .42) : .93, dia: dia && pr ? 1 : 0, halo: o.tipo === 'web' && !dia ? .3 : o.tipo === 'nexa' ? .12 : 0, tA: rgb(TONO[o.tipo][dia][0]), tB: rgb(TONO[o.tipo][dia][1]), tF: o.tipo === 'nexa' ? [.78, .84, 1.1] : [1.1, .86, .64] });
       }
       lista.sort((a, b) => a.T - b.T); if (peli && peli.viva()) { const [, , w, h] = peli.pinta(L.w, L.h, L.k, lista, t % 900); L.cx.drawImage(peli.lz, 0, 0, w, h, 0, 0, w / L.k, h / L.k); }
       else for (const b of lista) { if (b.H) continue; L.cx.beginPath(); L.cx.roundRect(b.c[0] - b.med[0], b.c[1] - b.med[1], 2 * b.med[0], 2 * b.med[1], b.r); const g = L.cx.createLinearGradient(0, b.c[1] - b.med[1], 0, b.c[1] + b.med[1]), f = x => `rgba(${x.map(n => n * 255 | 0)},${b.cuerpo})`; g.addColorStop(0, f(b.tA)); g.addColorStop(1, f(b.tB)); L.cx.fillStyle = g; L.cx.fill(); L.cx.strokeStyle = '#fff3df99'; L.cx.stroke(); }
@@ -174,7 +174,7 @@
       j.px = x; j.py = y; if ((A && A.o) !== (j.hacia && j.hacia.o)) { if (A && A.o.tipo !== 'pronto') vibra(6); } j.hacia = A; if (A && A.o.tipo !== 'pronto') { const f = lim(m / 60), r = caja(j.el), C = caja(casa); luzEn(r.left + A.o.m.x, r.top + A.o.m.y, f * .8, A.o.tipo); camara(j, r.left + A.o.m.x - C.left, r.top + A.o.m.y - C.top, f * .35); } else { luzEn(0, 0, 0); camara(j, 0, 0, 0); }
     },
     sube(j, d, ok) { const m = Math.hypot(d.x - d.x0, d.y - d.y0), v = Math.hypot(d.vx, d.vy), A = j.hacia; j.iman = false; if (j.coge && ok && A && (m > 30 || v > .4 && m > 12)) this.vuela(j, A.o, v); else { j.hacia = null; j.vx = d.vx * 500; j.vy = d.vy * 500; luzEn(0, 0, 0); camara(j, 0, 0, 0); } },
-    curva(j, o) { const a = { x: j.o.x + j.px, y: j.o.y + j.py }, b = o.tipo === 'web' && o.g !== undefined ? { x: o.m.x + Math.cos(o.g) * o.m.w * .62, y: o.m.y + Math.sin(o.g) * o.m.w * .62 } : o.m, n = Math.hypot(b.x - a.x, b.y - a.y); return { a, b, c: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - n * (j.uno ? .2 : .3) }, n }; },
+    curva(j, o) { const a = { x: j.o.x + j.px, y: j.o.y + j.py }, b = o.tipo === 'web' && o.g !== undefined ? { x: o.m.x + Math.cos(o.g) * o.m.w * .62, y: o.m.y + Math.sin(o.g) * o.m.w * .62 } : o.m, n = Math.hypot(b.x - a.x, b.y - a.y); return { a, b, c: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 - n * (j.uno ? .32 : .3) }, n }; },
     en: (C, t) => { const u = 1 - t; return { x: u * u * C.a.x + 2 * u * t * C.c.x + t * t * C.b.x, y: u * u * C.a.y + 2 * u * t * C.c.y + t * t * C.b.y }; },
     vuela(j, o) { j.hacia = null; if (calma()) return o.tipo === 'pronto' ? clic(o) : this.llega(j, o); const C = this.curva(j, o); j.vuelo = { o, C, t: 0, dura: lim(.2 + C.n * .0011, .24, .46), rastro: [] }; },
     llega(j, o) { j.vuelo = null; if (o.tipo === 'pronto') { vibra(8); j.px = o.m.x - j.o.x; j.py = o.m.y - j.o.y; const n = Math.hypot(j.px, j.py); j.vx = -j.px / n * 420; j.vy = -j.py / n * 420; o.golpe = 1; return clic(o); } j.dentro = o; o.cae = ahora(); o.pulso = 1; const r = caja(j.el); setTimeout(() => j.dentro === o && abre(j, o, { r: o.m.w / 2, x: r.left + o.m.x, y: r.top + o.m.y }), calma() ? 0 : 130); },
@@ -234,5 +234,5 @@
   }
   addEventListener('scroll', () => prueba.classList.toggle('lejos', scrollY > innerHeight * .4), { passive: true });
   let ini = 0; try { ini = +localStorage.getItem('gesto') || 0; } catch { /* sin guardar */ } prueba.onclick = () => pon(modo() % 3, true); pon(ini % 3);
-  window.__gestos = { pon, juegos, ms: () => pedido };
+  window.__gestos = { pon, juegos, G, ms: () => pedido };
 })();
