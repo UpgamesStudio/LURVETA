@@ -194,7 +194,8 @@ def patio():
     por_cuadro(N, f); return N
 def cielo():
     """La cámara sube hasta que el edificio es el símbolo del logo, a la escala exacta a la que se escribe «lurveta» al lado."""
-    N = 288; cielo_noche('#131F38', '#04060B', .42, '#0B0F1A'); vs = casa(); suelo_casa(); prende_casa(vs, 2, 76, 2.1, lambda u, d, p: random.Random(int(u * 555) + d * 7 + p * 3).random() ** .8); punto_casa(7200); foco('SUN', (-20, -10, 30), '#A9BEEA', .35, .1, hacia=(0, 0, 0))
+    N = 288; cielo_noche('#131F38', '#04060B', .42, '#0B0F1A'); vs = casa(); suelo_casa(); ya = {(.521, 1, 1): 0, (.479, 1, 1): 17.5 / 76}   # las dos que se ven tras el interruptor: una en el corte, otra un pulso después
+    prende_casa(vs, 2, 76, 2.1, lambda u, d, p: ya.get((round(u, 3), d, p), random.Random(int(u * 555) + d * 7 + p * 3).random() ** .8)); punto_casa(7200); foco('SUN', (-20, -10, 30), '#A9BEEA', .35, .1, hacia=(0, 0, 0))
     cen = foco('SUN', (0, 0, 60), '#FFF0DC', 0, .2, hacia=(0, 0, 0)); cen.visible_glossy = False; c, a = camara(40, 8); c.data.dof.use_dof = False; c.constraints.clear(); w = .5625 if ALTO else 1; h = 1 if ALTO else .5625
     alto = lambda vista: vista / .9 + AL; H1 = alto(41 / (.8 * w) if ALTO else 41 / (.74 * h)); H2 = alto(409.4 * U / ((.8 if ALTO else .66) * w)); vista2 = (H2 - AL) * .9
     def f(q):
