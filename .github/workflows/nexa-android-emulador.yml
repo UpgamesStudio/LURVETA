@@ -365,6 +365,7 @@ jobs:
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
           cd "$RUNNER_TEMP/salida"
+          find . -name '*.apk' -size +95M -delete      # GitHub no acepta archivos de más de 100 MB; las APK quedan como artefactos
           git init -q && git checkout -q -b "$RAMA_CAPTURAS"
           git -c user.name=ci -c user.email=ci@lurveta.com add -A
           git -c user.name=ci -c user.email=ci@lurveta.com commit -qm "Nexa Android: prueba ${GITHUB_SHA::7}"
