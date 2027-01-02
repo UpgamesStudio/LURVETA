@@ -1,0 +1,21 @@
+✓ mensaje largo: «sigue» dice el resto sin mandarlo, y «espera» lo frena
+✗ mensaje largo: «sigue» y silencio, sale una sola vez y completo
+✓ mensaje largo: «el resto» y «cancela», no sale
+✓ mensaje largo: «espera» de una vez, no sale
+✓ cinco personas: «sigue» dice el resto y el «sí» le contesta a la pregunta
+✓ cinco personas: «continúe por favor» dice el resto y el «no» la cierra
+l1 tras lo primero: enviados 0
+l1 cuenta: enviados 0, dijo el resto 1, no lo envió 2
+l2 tras lo primero: enviados 0
+l2 cuenta: enviados 0, dijo el resto 1, no lo envió 1
+l3 tras lo primero: enviados 0
+l3 cuenta: enviados 0, dijo el resto 1, no lo envió 1
+l4 tras lo primero: enviados 0
+l4 cuenta: enviados 0, dijo el resto 1, no lo envió 1
+l5 tras lo primero: enviados 0
+l5 cuenta: enviados 1, dijo el resto 1, no lo envió 0
+v1 cuenta: partido 1, siguió 1, después del sí dijo: dice «Rosa Díaz, por Business, escribió: «Hola, qué horario tienen los domingos?». Le dije que te dejaba el mensaje. @la
+v2 cuenta: partido 1, siguió 1, después del no dijo: dice «¿Necesitas algo más?»
+✓ Nexa no se reinició sola
+CIERRES de más: 0
+TRAMO 206p: 6 bien · 1 mal
