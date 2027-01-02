@@ -9,11 +9,10 @@ jobs:
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg > /dev/null; python3 -m venv "$RUNNER_TEMP/py"; "$RUNNER_TEMP/py/bin/pip" install -q sherpa-onnx numpy faster-whisper
-      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with: { name: voces, path: "${{ runner.temp }}/voces", run-id: 53131061211, github-token: "${{ github.token }}" }
-      - run: '"$RUNNER_TEMP/py/bin/python" .github/nexa-pruebas/voces.py "$RUNNER_TEMP/voces" "$RUNNER_TEMP/t"'
+      - env: { EXAMEN: '1' }
+        run: '"$RUNNER_TEMP/py/bin/python" .github/nexa-pruebas/voces.py "$RUNNER_TEMP/voces" "$RUNNER_TEMP/t"'
       - if: always()
-        run: cat "$RUNNER_TEMP/voces/lista.tsv"; echo ======; cat "$RUNNER_TEMP/voces/revisado.tsv"
+        run: cat "$RUNNER_TEMP/voces/lista.tsv"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with: { name: voces, path: "${{ runner.temp }}/voces", retention-days: 20 }

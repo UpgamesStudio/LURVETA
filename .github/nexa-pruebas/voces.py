@@ -55,6 +55,14 @@ def ya(i): f = os.path.join(S, i + ".pcm"); return lee(f) if os.path.exists(f) e
 lista = []
 def pon(i, grupo, voz, texto, x): guarda(os.path.join(S, i + ".pcm"), x); lista.append((i, grupo, voz, f"{len(x) / 16000:.2f}", texto))
 
+if os.environ.get("EXAMEN"):
+    F = ["Un examen.", "El examen es la próxima semana.", "Tengo un examen.", "Ese examen.", "Ya hice el examen de sangre.", "Me fue bien en el examen."]; n = 0
+    for t in F:
+        for k in NUEVAS:
+            for tono in TONOS[:3]:
+                f = os.path.join(T, "h.pcm"); habla(k, tono, t, f); pon(f"e{n:03d}", "examen", k.replace("vits-", "") + tono[0], t, nivela(lee(f))); n += 1
+    with open(os.path.join(S, "lista.tsv"), "w", encoding="utf-8") as o: csv.writer(o, delimiter="\t", lineterminator="\n").writerows(lista)
+    print(n, "audios"); sys.exit(0)
 PARECIDAS = """Ese examen estuvo durísimo.
 Mañana tengo examen de matemáticas.
 Los exámenes finales empiezan el lunes.
