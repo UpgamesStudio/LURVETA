@@ -126,6 +126,7 @@
 [data-b="3"] .eco.ve{transform:none;transition:opacity .2s,transform .8s var(--sale)}
 .paso{position:fixed;left:0;top:0;z-index:50;pointer-events:none}
 .umbralon{inset:0;width:100vw;height:100lvh;overflow:hidden;background:linear-gradient(#8E4521,#C97A43 58%,#F0BD86 58%,#9A5527)}.umbralon i{position:absolute;left:50%;bottom:42%;width:42vmin;height:58vmin;margin-left:-21vmin;border-radius:50vw 50vw 0 0;background:linear-gradient(#FFF2D8,#FFD9A0);box-shadow:inset 2vmin 0 0 #6f2f15,0 0 16vmin 3vmin #ffdca680;transform-origin:50% 100%}.umbralon.noche{background:linear-gradient(#10143A,#2C3268 58%,#4C54A0 58%,#171B42)}.umbralon.noche i{background:linear-gradient(#F2A65A,#B4512A);box-shadow:inset 2vmin 0 0 #1b1f47,0 0 16vmin 3vmin #f2a65a59}
+@media(min-aspect-ratio:1/1){.umbralon i{width:30vmin;height:42vmin;margin-left:-15vmin}}
 svg.paso{width:100vw;height:100lvh;fill:none;stroke:var(--cr);overflow:visible}
 
 /* Solo en el prototipo: cambiar de diseño */
