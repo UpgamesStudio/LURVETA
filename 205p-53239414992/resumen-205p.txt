@@ -1,0 +1,27 @@
+✓ «la pantalla» contesta a la primera (b1)
+✗ «de la noche» contesta a la primera (b2)
+✓ «la noche» contesta a la primera (b3)
+✓ «en bus» contesta a la primera (b4)
+✓ «cada mes» contesta a la primera (b5)
+✓ «de la mañana» contesta a la primera (a1)
+✓ «el no» contesta a la primera (n1)
+✓ «por Business» contesta a la primera (w1)
+✓ «por WhatsApp» contesta a la primera (w3)
+✗ pegada a su voz es el eco, y repetida vale (e1)
+✗ pegada a su voz es el eco, y repetida vale (e2)
+✗ pegada a su voz es el eco, y repetida vale (w2)
+b1 cuenta: preguntó 1, con el eco pasó 0, a la primera 1, ecos 0
+b2 cuenta: preguntó 0, con el eco pasó 0, a la primera 0, ecos 0
+b3 cuenta: preguntó 2, con el eco pasó 0, a la primera 1, ecos 0
+b4 cuenta: preguntó 2, con el eco pasó 0, a la primera 2, ecos 0
+b5 cuenta: preguntó 2, con el eco pasó 0, a la primera 2, ecos 0
+e1 cuenta: preguntó 1, con el eco pasó 1, a la primera 2, ecos 1
+e2 cuenta: preguntó 2, con el eco pasó 1, a la primera 1, ecos 0
+a1 cuenta: preguntó 2, con el eco pasó 0, a la primera 1, ecos 0
+n1 cuenta: preguntó 2, con el eco pasó 0, a la primera 1, ecos 0
+w1 cuenta: preguntó 2, con el eco pasó 0, a la primera 1, ecos 0
+w2 cuenta: preguntó 2, con el eco pasó 1, a la primera 1, ecos 0
+w3 cuenta: preguntó 2, con el eco pasó 0, a la primera 1, ecos 0
+✓ Nexa no se reinició sola
+CIERRES de más: 0
+TRAMO 205p: 9 bien · 4 mal
