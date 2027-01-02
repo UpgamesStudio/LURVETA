@@ -115,7 +115,7 @@
   // La sala llena el alto de la pantalla en cualquier celular: si hace falta, se acerca un poco más
   const acerca = m => { const falta = fondo.clientHeight * (m[1][0] === '-' ? .93 : 1) / ventana.offsetHeight - parseFloat(m[1]) / 100; return ancho.matches ? m[2] : Math.min(1.5, Math.max(m[2], falta)); };
   function encuadra(m) { ['--mx', '--my', '--mk'].forEach((p, k) => ventana.style.setProperty(p, k === 2 ? acerca(m) : m[k])); }
-  const marco = i => { const w = ventana.offsetWidth, h = ventana.offsetHeight, m = SALAS[i].m; if (ancho.matches) return { x: ventana.offsetLeft, y: 0, w, h }; const k = acerca(m); return { x: w / 2 - w * k / 2 + parseFloat(m[0]) / 100 * w, y: parseFloat(m[1]) / 100 * h, w: w * k, h: h * k }; };
+  const marco = i => { const w = ventana.offsetWidth, h = ventana.offsetHeight, m = SALAS[i].m; if (ancho.matches) return { x: ventana.offsetLeft, y: 0, w, h }; const k = acerca(m); return { x: ventana.offsetLeft + w / 2 - w * k / 2 + parseFloat(m[0]) / 100 * w, y: parseFloat(m[1]) / 100 * h, w: w * k, h: h * k }; };
   const tine = (cual, i) => S.casa && S.casa.cur && C.tinta(cual, i, marco(i), ancho.matches ? rgb(SALAS[i].pared) : null, S.casa.cur);
 
     let rafaga = null; const sopla = (de, a) => { if (quieto) { tine(0, a); return; } if (rafaga) { rafaga.luego = a; rafaga.fin ??= performance.now() + 200; rafaga.de = de; return; } const sigue = a === de + 1; tine(0, de); tine(1, a); rafaga = { t0: performance.now() + (sigue ? 350 : 0), ms: sigue ? 1700 : 1150, k: sigue ? .5 : .9, d: a > de ? 1 : -1, a }; movido = performance.now(); pide(); };
