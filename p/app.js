@@ -23,14 +23,14 @@
 
   // ── Las salas: segundo donde la cámara se queda, color de la pared (computador) y encuadre (celular) ──
   const SALAS = [
-    { id: 'entrada', t: 1.7, pared: '#EDB180', dia: true, m: ['4%', '-22.6%', 1.14] },
-    { id: 'academy', t: 7.2, pared: '#6B5140', m: ['-3.5%', '0%', 1.08] },
-    { id: 'biblioteca', t: 12.1, pared: '#CDBAA0', dia: true, m: ['3%', '0%', 1.08] },
-    { id: 'videos', t: 17, pared: '#240D0B', m: ['3%', '0%', 1.08] },
-    { id: 'blogs', t: 22.1, pared: '#77432A', m: ['-3%', '0%', 1.08] },
-    { id: 'chats', t: 27.25, pared: '#8E412E', m: ['2%', '0%', 1.08] },
-    { id: 'business', t: 31.7, pared: '#5A412F', m: ['-1%', '-2%', 1.1] },
-    { id: 'ia', t: 41.1, pared: '#211914', m: ['-3%', '0%', 1.08] },
+    { id: 'entrada', t: 1.7, pared: '#EDB180', dia: true, m: ['4%', '-21.6%', 1.16] },
+    { id: 'academy', t: 7.2, pared: '#6B5140', m: ['-3.5%', '2.2%', 1.08] },
+    { id: 'biblioteca', t: 12.1, pared: '#CDBAA0', dia: true, m: ['3%', '2.2%', 1.08] },
+    { id: 'videos', t: 17, pared: '#240D0B', m: ['3%', '2.2%', 1.08] },
+    { id: 'blogs', t: 22.1, pared: '#77432A', m: ['-3%', '2.2%', 1.08] },
+    { id: 'chats', t: 27.25, pared: '#8E412E', m: ['2%', '2.2%', 1.08] },
+    { id: 'business', t: 31.7, pared: '#5A412F', m: ['-1%', '1%', 1.1] },
+    { id: 'ia', t: 41.1, pared: '#211914', m: ['-3%', '2.2%', 1.08] },
   ];
   const vEnt = $('.v-entrada'), v = $('.v-casa'), img = $('.ventana picture img'), ventana = $('.ventana'), ambiente = $('.ambiente'), fijas = todos('.fija'), textos = todos('.salas .sala'), rCasa = riel($('.riel', casa));
   let act = 0, reloj = 0, lista = null, dentro = true, fija = null, estreno = 0;
@@ -94,7 +94,7 @@
     await cargar(); if (act !== i) return clearTimeout(espera);
     if (antes === 0) { const f = vEnt.duration ? vEnt.currentTime / vEnt.duration : 0; vEnt.pause(); await salta(1.15 + 1.1 * (1 - Math.cos(2 * Math.PI * f)) / 2); } else if (Math.abs(v.currentTime - SALAS[antes].t) > .3) await salta(SALAS[antes].t);
     if (act !== i) return clearTimeout(espera); if (fija && fija.src.endsWith(cuadro(i))) return; clearTimeout(espera);
-    casa.classList.add('camina'); v.classList.add('ve'); vEnt.classList.remove('ve'); quitaFija(); encuadra(['0%', '0%', 1]);
+    casa.classList.add('camina'); if (!ancho.matches) casa.style.setProperty('--alto', '8.2rem'); v.classList.add('ve'); vEnt.classList.remove('ve'); quitaFija(); encuadra(['0%', '0%', 1]);
     const falta = S.t - v.currentTime, ritmo = lim(falta / 3.2, 1, 2.2); v.playbackRate = ritmo; v.play().catch(() => {});
     const ms = falta / ritmo * 1000; llega(Math.max(0, ms - 950)); setTimeout(() => { if (act === i) v.playbackRate = Math.min(ritmo, .9); }, Math.max(0, ms - 500)); anda();
   }
@@ -154,7 +154,7 @@
   const luz = $('#luz'), cl = luz.getContext('2d', { alpha: false }), LW = luz.width, LH = luz.height, dib = cl.createImageData(LW, LH), px = dib.data, bruma = $('#bruma'), cb = bruma.getContext('2d');
   const grano = Float32Array.from({ length: LW * LH }, () => Math.random() + Math.random() - 1);   // un grano mínimo para que el degradado no haga franjas
   const ex = Float32Array.from({ length: 256 }, (_, i) => Math.exp(-i / 42)); let paradas = [], vh = 1, pedida = 0, alumbra = null, sombra = -1;
-  const destello = mini(6, 10), cd = destello.getContext('2d');
+  const destello = mini(8, 12), cd = destello.getContext('2d'), halo = mini(2, 3), ch = halo.getContext('2d');
   function plano() {
     vh = innerHeight; const y = e => e.getBoundingClientRect().top + scrollY, t = raiz.scrollHeight;
     paradas = [[0, LUZ.casa], [vh * .35, LUZ.casa], ...['video', 'crear', 'orbita', 'ganar', 'confianza', 'preguntas', 'entrar'].map(k => { const e = document.getElementById(k); return [Math.min(t - vh * 1.2, y(e) + Math.min(e.offsetHeight, vh * 1.2) / 2 - vh / 2), LUZ[k]]; }), [t - vh, LUZ.fin]];
@@ -174,7 +174,7 @@
       }
     }
     cl.putImageData(dib, 0, 0);
-    if (alumbra && alumbra.v.readyState > 1) { try { cd.drawImage(alumbra.v, 0, 0, 6, 10); cl.globalCompositeOperation = 'lighter'; cl.globalAlpha = (ancho.matches ? .42 : .3) * alumbra.parte; cl.drawImage(destello, -LW * .1, -LH * .1, LW * 1.2, LH * 1.2); } catch { /* aún sin cuadro */ } cl.globalCompositeOperation = 'source-over'; cl.globalAlpha = 1; }
+    if (alumbra && alumbra.v.readyState > 1) { try { cd.drawImage(alumbra.v, 0, 0, 8, 12); ch.drawImage(destello, 0, 0, 2, 3); cl.globalCompositeOperation = 'lighter'; cl.globalAlpha = (ancho.matches ? .5 : .36) * alumbra.parte; cl.drawImage(halo, -LW * .3, -LH * .3, LW * 1.6, LH * 1.6); } catch { /* aún sin cuadro */ } cl.globalCompositeOperation = 'source-over'; cl.globalAlpha = 1; }
     const fb = Math.max(1, Math.round(LH * (bruma.offsetHeight / luz.clientHeight))); cb.drawImage(luz, 0, 0, LW, fb, 0, 0, bruma.width, bruma.height);
     // Anochece en la casa mientras la página sube por delante
     const p = lim(s / (vh * .78)); if (p !== sombra) { sombra = p; casa.style.opacity = 1 - suave(p); $('.salas', casa).style.opacity = $('.riel', casa).style.opacity = lim(1 - p * 3.2); casa.style.visibility = p >= 1 ? 'hidden' : ''; casa.inert = p > .6; bruma.style.opacity = lim((p - .25) * 1.6); const d = p < .55; if (d !== dentro) { dentro = d; enCasa(); } tono(); }
@@ -225,7 +225,7 @@
   const cielo = $('#estrellas'), ce = cielo.getContext('2d');
   new ResizeObserver(() => {
     const k = Math.min(devicePixelRatio || 1, 2), w = cielo.clientWidth, h = cielo.clientHeight; cielo.width = w * k; cielo.height = h * k; ce.scale(k, k); let s = 41; const az = () => (s = s * 16807 % 2147483647) / 2147483647;
-    for (let i = 0, n = Math.round(w * h / 5200); i < n; i++) { const x = az() * w, y = az() * h, q = az(), f = suave(lim(y / (h * .3))) * lim((h - y) / (h * .25)), r = .5 + q * q * q * 1.3; ce.globalAlpha = f * (.25 + q * .65); ce.fillStyle = q > .85 ? '#ffe2bd' : '#eef0ff'; ce.beginPath(); ce.arc(x, y, r, 0, 7); ce.fill(); }
+    for (let i = 0, n = Math.round(w * h / 5200); i < n; i++) { const x = az() * w, y = az() * h, q = az(), f = suave(lim(y / (h * .3))) * lim((h * .82 - y) / (h * .25)) * .8, r = .5 + q * q * q * 1.3; ce.globalAlpha = f * (.25 + q * .65); ce.fillStyle = q > .85 ? '#ffe2bd' : '#eef0ff'; ce.beginPath(); ce.arc(x, y, r, 0, 7); ce.fill(); }
   }).observe(cielo);
   const agua = $('.agua'), va = $('video', agua), ia = $('img', agua), cual = () => ancho.matches ? 'noche-ancha' : 'noche'; ia.src = `m/${cual()}.jpg`; ancho.addEventListener('change', () => { ia.src = `m/${cual()}.jpg`; va.removeAttribute('src'); va.classList.remove('ve'); });
   let verAgua = false; va.onplaying = () => va.classList.add('ve');

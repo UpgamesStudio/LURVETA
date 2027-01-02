@@ -37,9 +37,9 @@ window.Mundos = (lienzo, { lista, alTocar, anillo }) => {
   const cielo = Array.from({ length: 150 }, () => [azar(), azar(), .12 + Math.pow(azar(), 4) * .75, azar() * 6.28]);
 
   function medir() { const r = lienzo.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); w = r.width; h = r.height; lienzo.width = Math.round(w * dpr); lienzo.height = Math.round(h * dpr); gl.viewport(0, 0, lienzo.width, lienzo.height); }
-  const geo = () => { const R = Math.min(w * .355, h * .36); return { R, x: w * .5, y: h * (anillo ? .5 : .5), rx: Math.min(w * .47, R * 1.72), ry: R * .5, inc: -.2 }; };
+  const geo = () => { const R = anillo ? Math.min(w * .3, h * .31) : Math.min(w * .355, h * .36); return { R, x: w * .5, y: h * (anillo ? .5 : .5), rx: Math.min(w * .475, R * (anillo ? 1.6 : 1.72)), ry: R * (anillo ? .62 : .5), inc: -.2 }; };
   const orbita = (a, g, k = 1) => { const x = Math.cos(a) * g.rx * k, y = Math.sin(a) * g.ry * k; return [g.x + x * Math.cos(g.inc) - y * Math.sin(g.inc), g.y + x * Math.sin(g.inc) + y * Math.cos(g.inc), Math.sin(a)]; };
-  function puntos(v, c) { if (!v.length) return; gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.uniform2f(P.u.pant, w, h); gl.uniform1f(P.u.esc, dpr); gl.uniform4f(P.u.col, ...c); gl.drawArrays(gl.POINTS, 0, v.length / 3); }
+  function puntos(v, c, gordo) { if (!v.length) return; gl.useProgram(P.p); gl.bindBuffer(gl.ARRAY_BUFFER, bp); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.DYNAMIC_DRAW); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); gl.uniform2f(P.u.pant, w, h); gl.uniform1f(P.u.esc, dpr * (gordo || 1)); gl.uniform4f(P.u.col, ...c); gl.drawArrays(gl.POINTS, 0, v.length / 3); }
   function esfera(m, x, y, r) {
     if (!m.tex) return; gl.useProgram(E.p); gl.bindBuffer(gl.ARRAY_BUFFER, bq); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0); gl.bindTexture(gl.TEXTURE_2D, m.tex);
     gl.uniform2f(E.u.pant, w, h); gl.uniform2f(E.u.cen, x, y); gl.uniform3f(E.u.atm, ...m.atm); const f = [['rad', r], ['spin', m.giro], ['cab', m.cab], ['tilt', m.tilt], ['L', m.L * Math.PI / 180], ['brillo', m.brillo], ['vis', m.listo]]; for (const [k, v] of f) gl.uniform1f(E.u[k], v);
@@ -52,14 +52,14 @@ window.Mundos = (lienzo, { lista, alTocar, anillo }) => {
     if (anillo) { // cien luces: noventa son tuyas. Al retirar, salen de la órbita; al empezar, solo hay una
       fuga += ((modo === 1 ? 1 : 0) - fuga) * (calma ? 1 : 1 - Math.exp(-dt * 2.2));
       for (let i = 0; i < 100; i++) {
-        const tuya = i < 90, meta = modo === 2 ? (i === 0 ? 1.5 : .1) : tuya ? 1 : .34, ritmo = 1 - Math.exp(-dt * (modo === 2 ? 3 : 1.2 + 5 * Math.max(0, 1 - Math.abs(frente - i) / 14)));
+        const tuya = i < 90, meta = modo === 2 ? (i === 0 ? 2.6 : .3) : tuya ? 1 : .34, ritmo = 1 - Math.exp(-dt * (modo === 2 ? 3 : 1.2 + 5 * Math.max(0, 1 - Math.abs(frente - i) / 14)));
         if (calma || frente > i) luces[i] += (meta - luces[i]) * (calma ? 1 : ritmo);
-        const u = i / 100, sale = tuya ? ((i * .618 + T * .16) % 1) * fuga : 0, [x, y, z] = orbita(u * 6.283 + T * .12 - 1.2, g, .93 + sale * .95);
-        ((tuya ? aro : resto)[z > 0 ? 1 : 0]).push(x, y, luces[i] * (.72 + z * .2) * (1 - sale) * (1 - sale * .4));
+        const u = i / 100, sale = tuya && i % 2 ? ((i * .618 + T * .16) % 1) * fuga : 0, [x, y, z] = orbita(u * 6.283 + T * .12 - 1.2, g, .93 + sale * .95);
+        ((tuya ? aro : resto)[z > 0 ? 1 : 0]).push(x, y, luces[i] * (.72 + z * .2) * (1 - sale * .9));
       }
       if (cerca) frente += dt * 62;
     } else for (let i = 0; i < 130; i++) { const [x, y, z] = orbita(i / 130 * 6.283 + T * .03, g); aro[z > 0 ? 1 : 0].push(x, y, .3 + z * .1); }
-    const col = anillo ? [1, .74, .32, 1] : [.95, .9, .98, .62], col2 = [.8, .82, 1, .9], tira = k => { puntos(aro[k], col); puntos(resto[k], col2); };
+    const col = anillo ? [1, .74, .32, 1] : [.95, .9, .98, .62], col2 = [.8, .82, 1, .9], tira = k => { puntos(aro[k], col, anillo && 1.7); puntos(resto[k], col2, 1.5); };
     const q = M.map((m, i) => {
       const k = lista.length, a = T * .16 + i / k * 6.283 + .9, o = orbita(a, g), e = m.peso * m.peso * (3 - 2 * m.peso);
       const r0 = g.R * .17 * (1 + o[2] * .22);
