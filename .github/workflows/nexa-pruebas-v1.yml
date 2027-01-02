@@ -12,7 +12,7 @@ jobs:
       fail-fast: false
       max-parallel: 16
       matrix:
-        c: ["sube prueba 34", "contesta prueba 35 0/2", "contesta prueba 35 1/2", "sube prueba 29", "sube prueba 35", "acceso prueba 26", "acceso prueba 33", "contesta prueba 29", "llamada prueba 34", "llamadas prueba 34 0/2", "llamadas prueba 34 1/2", "reales prueba 34 0/2", "reales prueba 34 1/2", "parecidas prueba 34", "cercanas prueba 34", "camara prueba 34"]
+        c: ["sube prueba 29 1/3", "sube prueba 29 2/3", "sube prueba 29 3/3", "sube publica 34", "contesta publica 35 0/2", "contesta publica 35 1/2", "sube publica 29", "sube publica 35", "acceso publica 26", "acceso publica 33", "contesta publica 29", "llamada publica 34", "llamadas publica 34 0/2", "llamadas publica 34 1/2", "reales publica 34 0/2", "reales publica 34 1/2", "parecidas publica 34", "cercanas publica 34"]
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - name: Los archivos, con su huella
