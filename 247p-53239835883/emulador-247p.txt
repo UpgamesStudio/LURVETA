@@ -1,0 +1,114 @@
+crw-rw-rw- 1 root kvm 10, 232 Jan  2 03:06 /dev/kvm
+yes: standard output: Broken pipe
+accel:
+0
+KVM (version 12) is installed and usable.
+accel
+Loading local repository...                                                     [=========                              ] 25% Loading local repository...       nexa
+/home/runner/.android/avd:
+nexa.avd
+nexa.ini
+--- registro del emulador (45 s) ---
+INFO         |   androidboot.hardware.gltransport=pipe
+INFO         |   androidboot.hardware.vulkan=ranchu
+INFO         |   androidboot.logcat=*:V
+INFO         |   androidboot.opengles.version=196608
+INFO         |   androidboot.qemu=1
+INFO         |   androidboot.qemu.adb.pubkey=QAAAAB06FVHLp6oUA92QaerJEg5BU3RiGhoKlUEdK1i1YD853cKWtmZ5Hc7+EUQSfQ3rThk8FkYD/AQ4ddB/7AqHbY/RgxmgYt2nCcuBHzeYyhp7MxV1e15PVj0A87xqSNstKe2q6KOuykGTajOU6t5YBJIzVyDGZB7U1/P6E3OChr6qJG/ThWGE+UPvAzeQmzmRkviIUOngJtB1F+e9EkhOqMoSNSIMt1EgCTtQ+EdVE1IljAwfUvkXYuRsthkKV3bb0TPd2MoWOj4gp1jU6IxqPHi/zp4l1kyL7PWFN+ta2dTPETuLOWbsbLGFitTNJ3TSqhMoXJkT5Skq3rXCiQr3HczLq4nHzsx+xRIJ83nhBwrHhAJH/VR1PO2qOzkeyJYaDb40HFeVJeKZG3thujrrFeFyrisptxEDHPTAqfH38IbhMc3iC30K8p/oC9LWqLxtjswoTTU9/An0Hiq36MjzuPmNxsi+QzltOBfZDLSCYKE4tJfs6JUS5PR7leUSy5SBfJ88eQc/AlAN9rszDPBoHRU4xJaaBgK9KDVxzRN562dGgBBVBu4YDzA/DXmzfydQh1d+ejWuh9N4CrDHJ4TlVtms85Wn6hscIYtuBnijD1Xwi+FF4SkPppcBpS7qeB6MdnhwmWbhFxdy4A7tMIId5ZVwPqGaF0jE6JN/qk23wm2dsk6zUAEAAQA= runner@unknown
+INFO         |   androidboot.qemu.avd_name=nexa
+INFO         |   androidboot.qemu.camera_hq_edge_processing=0
+INFO         |   androidboot.qemu.camera_protocol_ver=1
+INFO         |   androidboot.qemu.cpuvulkan.version=4206592
+INFO         |   androidboot.qemu.gltransport.drawFlushInterval=800
+INFO         |   androidboot.qemu.gltransport.name=pipe
+INFO         |   androidboot.qemu.hwcodec.avcdec=2
+INFO         |   androidboot.qemu.hwcodec.hevcdec=2
+INFO         |   androidboot.qemu.hwcodec.vpxdec=2
+INFO         |   androidboot.qemu.settings.system.screen_off_timeout=2147483647
+INFO         |   androidboot.qemu.skin=1080x2400
+INFO         |   androidboot.qemu.virtiowifi=1
+INFO         |   androidboot.qemu.vsync=60
+INFO         |   androidboot.serialno=EMULATOR37X3X10X0
+INFO         |   androidboot.vbmeta.digest=451e57ed688ff746d2c636d52169ade253e2bc5bb30a5c3ff23679ca15d3bcd3
+INFO         |   androidboot.vbmeta.hash_alg=sha256
+INFO         |   androidboot.vbmeta.size=6656
+INFO         |   androidboot.veritymode=enforcing
+WARNING: cannnot unmap ptr 0x7f1bada01000 as it is in the protected range from 0x7f1b0da00000 to 0x7f1badc00000
+INFO         | Monitoring duration of emulator setup.
+INFO         | Successfully initialized netsim WiFi
+INFO         | Activated packet streamer for bluetooth emulation
+INFO         | Setting display: 0 configuration to: 1080x2400, dpi: 420x420 
+INFO         | setDisplayActiveConfig: id:0, 1080x2400
+INFO         | emulatorSetupEnvironment: Environment scene is not required
+USER_INFO    | Emulator is performing a full startup. This may take upto two minutes, or more.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+WARNING      | Failed to process .ini file /home/runner/.android/emu-update-last-check.ini for reading.
+INFO         | Boot completed in 29217 ms
+INFO         | Increasing screen off timeout, logcat buffer size to 2M.
+ERROR        | Unable to connect to adb daemon on port: 5037
+WARNING      | adb command '/usr/local/lib/android/sdk/platform-tools/adb -s emulator-5554 shell settings put system screen_off_timeout 2147483647 ' failed: '* daemon not running; starting now at tcp:5037
+* daemon started successfully
+adb: device offline'
+List of devices attached
+emulator-5554	device
+
+ARRANCÓ
+Performing Streamed Install
+Success
+permiso del brillo: WRITE_SETTINGS: allow
+     Bound services:{Service[label=Nexa, feedbackType[FEEDBACK_GENERIC], capabilities=169, eventTypes=[TYPE_WINDOW_STATE_CHANGED, TYPE_WINDOW_CONTENT_CHANGED, TYPE_VIEW_SCROLLED], notificationTimeout=80, requestA11yBtn=false]}
+     Enabled services:{{com.lurveta.nexa.app/com.lurveta.nexa.ManosNexa}}
+[com.google.android.inputmethod.latin][com.google.android.youtube][com.google.android.as][com.android.systemui][com.lurveta.nexa.app][com.google.android.contacts][com.google.android.googlequicksearchbox][com.google.android.apps.nexuslauncher][com.google.android.apps.youtube.music][com.google.android.apps.nexuslauncher][com.google.android.apps.nexuslauncher][com.google.android.apps.wellbeing]}]
+Broadcasting: Intent { flg=0x400000 cmp=com.lurveta.nexa.app/com.lurveta.nexa.PruebaOrden (has extras) }
+Broadcast completed: result=0
+@@ g1 rutina 420 letras «espera» contando
+dice «Todos los días, a las 3:11 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el t
+NO LLEGÓ A TIEMPO: 1 × «programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo»
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+g1 cuenta: rutina de 420 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+  01-02 03:12:42.647 panel: ya estaba callada, no tomo lo que llegó tarde
+@@ fin g1
+@@ g2 rutina 420 letras «no» leyendo
+dice «Todos los días, a las 3:15 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el t
+NO LLEGÓ A TIEMPO: 1 × «programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo»
+g2 cuenta: rutina de 420 letras «no» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+  01-02 03:16:04.379 panel: callada por la persona
+  01-02 03:16:04.379 panel: tono de fin
+@@ fin g2
+@@ g3 rutina 420 letras «» contando
+dice «Todos los días, a las 3:18 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el t
+NO LLEGÓ A TIEMPO: 1 × «programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo»
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+g3 cuenta: rutina de 420 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 0
+@@ fin g3
+@@ g4 rutina 1300 letras «» contando
+dice «Todos los días, a las 3:22 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el t
+NO LLEGÓ A TIEMPO: 1 × «programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo»
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+g4 cuenta: rutina de 1300 letras «» contando · esperado 1 · partido 0 · preguntó 0 · salió 0
+@@ fin g4
+@@ g5 rutina 1300 letras «cancela» leyendo
+dice «Todos los días, a las 3:26 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de barro y el t
+NO LLEGÓ A TIEMPO: 1 × «programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo»
+g5 cuenta: rutina de 1300 letras «cancela» leyendo · esperado 0 · partido 0 · preguntó 0 · salió 0
+  01-02 03:26:53.874 panel: callada por la persona
+  01-02 03:26:53.875 panel: tono de fin
+@@ fin g5
+@@ g6 rutina 120 letras «espera» contando
+dice «Todos los días, a las 3:29 de la madrugada, voy a escribirle a Nati «salimos temprano para la finca y lleven ropa de cambio y botas porque ha llovido mucho y el camino está lleno de». Te pregunt
+NO LLEGÓ A TIEMPO: 1 × «programada: aviso antes\|auto.*: .*avis\|panel: dice «.*Di «espera» para frenarlo»
+NO LLEGÓ A TIEMPO: 1 × «panel: escuchando»
+g6 cuenta: rutina de 120 letras «espera» contando · esperado 0 · partido 0 · preguntó 0 · salió 0
+  01-02 03:30:45.325 panel: tono de fin
+  01-02 03:30:45.438 panel: pedido aceptado
+  01-02 03:30:45.439 paso: Listo, no lo envié
+  01-02 03:30:45.439 fin ok=true codigo= pasos=1
+  01-02 03:30:45.534 panel: dice «Listo, no lo envié.»
+  01-02 03:30:49.204 conversación: abierta, escucho sin «nexa»
+  01-02 03:30:49.204 panel: escuchando (conversación abierta)
+  01-02 03:30:49.205 panel: tono de escucha
+  01-02 03:30:57.315 conversación: cerrada por silencio
+  01-02 03:30:57.315 panel: tono de fin
+@@ fin g6
+--- FIN DEL 247 ---
+CIERRES de más: 0
