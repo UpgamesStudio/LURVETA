@@ -1,0 +1,1008 @@
+01-02 02:02:43.322 I/lowmemorykiller( 1771): Using psi monitors for memory pressure detection
+01-02 02:02:43.878 I/livelock( 1880): ro.llk.blacklist.process.stack=llkd,lmkd.llkd,apexd,ueventd,keystore,init
+01-02 02:02:43.878 I/livelock( 1880): ro.llk.blacklist.process=[watchdog/3],[watchdog/2],[watchdog/1],[watchdogd/0],2,[watchdogd],watchdogd,llkd,1880,lmkd,[khungtaskd],[kthreadd],init,1,0
+01-02 02:02:45.155 I/SystemServer( 1967): StartActivityManager
+01-02 02:02:45.155 I/SystemServiceManager( 1967): Starting com.android.server.wm.ActivityTaskManagerService$Lifecycle
+01-02 02:02:45.161 I/SystemServiceManager( 1967): Starting com.android.server.am.ActivityManagerService$Lifecycle
+01-02 02:02:45.174 I/ActivityManager( 1967): Memory class: 576
+01-02 02:02:45.186 E/BatteryStatsImpl( 1967): 	at com.android.server.am.ActivityManagerService.<init>(ActivityManagerService.java:2501)
+01-02 02:02:45.186 E/BatteryStatsImpl( 1967): 	at com.android.server.am.ActivityManagerService$Lifecycle.<init>(ActivityManagerService.java:2215)
+01-02 02:02:45.186 E/BatteryStatsImpl( 1967): 	at com.android.server.am.ActivityManagerService$Lifecycle.startService(ActivityManagerService.java:2221)
+01-02 02:02:45.186 E/BatteryStatsImpl( 1967): 	at com.android.server.am.ActivityManagerService.<init>(ActivityManagerService.java:2501)
+01-02 02:02:45.186 E/BatteryStatsImpl( 1967): 	at com.android.server.am.ActivityManagerService$Lifecycle.<init>(ActivityManagerService.java:2215)
+01-02 02:02:45.186 E/BatteryStatsImpl( 1967): 	at com.android.server.am.ActivityManagerService$Lifecycle.startService(ActivityManagerService.java:2221)
+01-02 02:02:45.235 D/SystemServerTiming( 1967): StartActivityManager took to complete: 81ms
+01-02 02:02:46.249 I/lowmemorykiller( 1771): lmkd data connection established
+01-02 02:02:46.553 I/SystemServer( 1967): StartWindowManagerService
+01-02 02:02:46.555 I/WindowManager( 1967): No existing display settings, starting empty
+01-02 02:02:46.561 D/SystemServerTiming( 1967): StartWindowManagerService took to complete: 9ms
+01-02 02:02:46.561 I/SystemServer( 1967): SetWindowManagerService
+01-02 02:02:46.583 D/SystemServerTiming( 1967): SetWindowManagerService took to complete: 21ms
+01-02 02:02:46.583 I/SystemServer( 1967): WindowManagerServiceOnInitReady
+01-02 02:02:46.586 W/ShortcutManager( 1967): 	at com.android.server.policy.PhoneWindowManager.init(PhoneWindowManager.java:1797)
+01-02 02:02:46.586 W/ShortcutManager( 1967): 	at com.android.server.wm.WindowManagerService$5.run(WindowManagerService.java:988)
+01-02 02:02:46.589 D/SystemServerTiming( 1967): WindowManagerServiceOnInitReady took to complete: 7ms
+01-02 02:02:46.590 I/SystemServer( 1967): DisplayManagerWindowManagerAndInputReady
+01-02 02:02:46.590 D/SystemServerTiming( 1967): DisplayManagerWindowManagerAndInputReady took to complete: 1ms
+01-02 02:02:46.604 I/WindowManager( 1967): SAFE MODE not enabled
+01-02 02:02:46.615 I/ActivityTaskManager( 1967): Config changes=20005df8 {1.0 ?mcc?mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.2}
+01-02 02:02:46.616 I/ActivityTaskManager( 1967): Override config changes=60007dfc {1.0 ?mcc?mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.2} for displayId=0
+01-02 02:02:46.628 I/ActivityTaskManager( 1967): Config changes=200 {1.0 ?mcc?mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.4}
+01-02 02:02:46.629 I/ActivityTaskManager( 1967): Override config changes=200 {1.0 ?mcc?mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.4} for displayId=0
+01-02 02:02:47.304 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+01-02 02:02:47.304 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.restore/com.google.android.apps.pixelmigrate.component.NotificationConsolidatorService } U=0: not found
+01-02 02:02:47.304 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+01-02 02:02:47.548 I/SystemServer( 1967): MakeWindowManagerServiceReady
+01-02 02:02:47.552 D/SystemServerTiming( 1967): MakeWindowManagerServiceReady took to complete: 3ms
+01-02 02:02:47.993 I/ActivityManager( 1967): System now ready
+01-02 02:02:48.037 I/SystemServer( 1967): StartActivityManagerReadyPhase
+01-02 02:02:48.040 W/ActivityManager( 1967): Too early to start/bind service in system_server: Phase=550 ComponentInfo{com.android.server.telecom/com.android.server.telecom.components.TelecomService}
+01-02 02:02:48.041 W/ActivityManager( 1967): Too early to start/bind service in system_server: Phase=550 ComponentInfo{com.android.server.telecom/com.android.server.telecom.components.TelecomService}
+01-02 02:02:48.070 I/ActivityManager( 1967): Start proc 2112:com.google.android.gms.persistent/u0a117 for broadcast {com.google.android.gms/com.google.android.gms.chimera.GmsIntentOperationService$PersistentTrustedReceiver}
+01-02 02:02:48.089 I/ActivityManager( 1967): Start proc 2130:com.android.systemui/u0a114 for service {com.android.systemui/com.android.systemui.ImageWallpaper}
+01-02 02:02:48.105 I/ActivityManager( 1967): Start proc 2150:com.google.android.permissioncontroller/u0a74 for service {com.google.android.permissioncontroller/com.android.packageinstaller.permission.service.PermissionControllerServiceImpl}
+01-02 02:02:48.856 I/ActivityManager( 1967): Start proc 2272:com.google.android.gms/u0a117 for service {com.google.android.gms/com.google.android.gms.chimera.GmsIntentOperationService}
+01-02 02:02:48.981 D/SystemServerTiming( 1967): StartActivityManagerReadyPhase took to complete: 944ms
+01-02 02:02:49.018 I/ActivityManager( 1967): Start proc 2306:WebViewLoader-x86/1037 [android.webkit.WebViewLibraryLoader$RelroFileCreator] for null
+01-02 02:02:49.029 I/ActivityManager( 1967): Start proc 2316:WebViewLoader-x86_64/1037 [android.webkit.WebViewLibraryLoader$RelroFileCreator] for null
+01-02 02:02:49.165 I/ActivityManager( 1967): Start proc 2383:com.google.android.networkstack/1073 for service {com.google.android.networkstack/com.android.server.NetworkStackService}
+01-02 02:02:49.187 I/ActivityManager( 1967): Current user:0
+01-02 02:02:49.199 I/ActivityManager( 1967): Process WebViewLoader-x86 (pid 2306) has died: psvc PER 
+01-02 02:02:49.206 I/ActivityManager( 1967): Process WebViewLoader-x86_64 (pid 2316) has died: psvc PER 
+01-02 02:02:49.734 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.CryptKeeper} from uid 0
+01-02 02:02:49.737 I/ActivityTaskManager( 1967): Loaded persisted task ids for user 0
+01-02 02:02:49.781 D/SystemServerTiming( 1967): ActivityManagerStartApps took to complete: 593ms
+01-02 02:02:49.781 D/SystemServerTiming( 1967): PhaseActivityManagerReady took to complete: 1789ms
+01-02 02:02:49.782 I/ActivityManager( 1967): Start proc 2462:com.android.phone/1001 for added application com.android.phone
+01-02 02:02:49.795 I/ActivityManager( 1967): Start proc 2474:com.android.settings:CryptKeeper/1000 for activity {com.android.settings/com.android.settings.CryptKeeper}
+01-02 02:02:49.909 I/chatty  ( 1967): uid=1000(system) ActivityManager identical 3 lines
+01-02 02:02:49.916 I/chatty  ( 1967): uid=1000(system) ActivityManager identical 1 line
+01-02 02:02:49.931 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.setupwizard/.SetupWizardActivity} from uid 0
+01-02 02:02:49.956 I/ActivityManager( 1967): Start proc 2513:com.google.android.setupwizard/u0a110 for activity {com.google.android.setupwizard/com.google.android.setupwizard.SetupWizardActivity}
+01-02 02:02:50.212 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.restore/com.google.android.apps.pixelmigrate.component.NotificationConsolidatorService } U=0: not found
+01-02 02:02:50.213 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.notification.NotificationListenerService cmp=com.google.android.apps.nexuslauncher/com.android.launcher3.notification.NotificationListener } U=0: not found
+01-02 02:02:50.276 I/Choreographer( 2130): Skipped 36 frames!  The application may be doing too much work on its main thread.
+01-02 02:02:50.285 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.tapandpay.service.BIND pkg=com.google.android.gms } U=0: not found
+01-02 02:02:50.286 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@cac30af
+01-02 02:02:50.368 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.clearcut.bootcount.service.START cmp=com.google.android.gms/.chimera.PersistentBoundBrokerService } U=0: not found
+01-02 02:02:50.373 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@e895dee
+01-02 02:02:50.383 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome} from uid 0
+01-02 02:02:50.394 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.systemcaptions.SystemCaptionsManagerService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.captions.SystemCaptionsManagerService } U=0: not found
+01-02 02:02:50.407 I/ActivityManager( 1967): Start proc 2567:com.android.settings/1000 for activity {com.android.settings/com.android.settings.FallbackHome}
+01-02 02:02:50.795 I/Choreographer( 2130): Skipped 30 frames!  The application may be doing too much work on its main thread.
+01-02 02:02:51.114 I/ActivityTaskManager( 1967): Displayed com.android.settings/.FallbackHome: +722ms
+01-02 02:02:51.170 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: returned from zygote!
+01-02 02:02:51.170 W/ActivityManager( 1967): Slow operation: 61ms so far, now at startProcess: done updating battery stats
+01-02 02:02:51.170 W/ActivityManager( 1967): Slow operation: 61ms so far, now at startProcess: building log message
+01-02 02:02:51.170 I/ActivityManager( 1967): Start proc 2600:com.google.android.inputmethod.latin/u0a132 for service {com.google.android.inputmethod.latin/com.android.inputmethod.latin.LatinIME}
+01-02 02:02:51.207 W/ActivityManager( 1967): Slow operation: 61ms so far, now at startProcess: starting to update pids map
+01-02 02:02:51.207 W/ActivityManager( 1967): Slow operation: 98ms so far, now at startProcess: done updating pids map
+01-02 02:02:51.283 W/WindowManager( 1967): Timeout waiting for drawn: undrawn=[Window{5d41060 u0 StatusBar}]
+01-02 02:02:51.785 I/ActivityManager( 1967): Start proc 2630:com.google.android.apps.nexuslauncher/u0a107 for service {com.google.android.apps.nexuslauncher/com.android.quickstep.TouchInteractionService}
+01-02 02:02:51.966 I/Choreographer( 2130): Skipped 69 frames!  The application may be doing too much work on its main thread.
+01-02 02:02:51.996 W/ActivityManager( 1967): Slow operation: 161ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:02:51.998 W/Looper  ( 1967): Slow dispatch took 156ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:02:52.518 I/WindowManager( 1967): ******* TELLING SURFACE FLINGER WE ARE BOOTED!
+01-02 02:02:52.546 I/ActivityManager( 1967): Force stopping com.android.providers.media appid=10056 user=-1: vold reset
+01-02 02:02:52.623 D/ActivityManager( 1967): Finishing user boot 0
+01-02 02:02:52.623 I/ActivityManager( 1967): User 0 state changed from BOOTING to RUNNING_LOCKED
+01-02 02:02:52.624 D/ActivityManager( 1967): Started unlocking user 0
+01-02 02:02:52.624 D/ActivityManager( 1967): Unlocking user 0 progress 0
+01-02 02:02:52.624 D/ActivityManager( 1967): Unlocking user 0 progress 5
+01-02 02:02:52.671 W/ActivityManager( 1967): Slow operation: 57ms so far, now at startProcess: done updating battery stats
+01-02 02:02:52.671 W/ActivityManager( 1967): Slow operation: 57ms so far, now at startProcess: building log message
+01-02 02:02:52.671 I/ActivityManager( 1967): Start proc 2669:com.google.android.ext.services/u0a70 for on-hold
+01-02 02:02:52.671 W/ActivityManager( 1967): Slow operation: 57ms so far, now at startProcess: starting to update pids map
+01-02 02:02:52.672 W/ActivityManager( 1967): Slow operation: 57ms so far, now at startProcess: done updating pids map
+01-02 02:02:52.692 W/ActivityManager( 1967): Slow operation: 57ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:52.694 I/WindowManager( 1967): Using new display size: 1080x2400
+01-02 02:02:52.743 W/ActivityManager( 1967): Slow operation: 108ms so far, now at startProcess: returned from zygote!
+01-02 02:02:52.744 W/ActivityManager( 1967): Slow operation: 108ms so far, now at startProcess: done updating battery stats
+01-02 02:02:52.744 W/ActivityManager( 1967): Slow operation: 108ms so far, now at startProcess: building log message
+01-02 02:02:52.744 I/ActivityManager( 1967): Start proc 2682:com.google.android.deskclock/u0a143 for broadcast {com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver}
+01-02 02:02:52.809 W/ActivityManager( 1967): Slow operation: 108ms so far, now at startProcess: starting to update pids map
+01-02 02:02:52.809 W/ActivityManager( 1967): Slow operation: 173ms so far, now at startProcess: done updating pids map
+01-02 02:02:52.898 W/ActivityManager( 1967): Slow operation: 82ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:02:54.036 W/ActivityManager( 1967): Unable to start service Intent { flg=0x9000010 cmp=com.google.android.gms/.gcm.nts.SchedulerService (has extras) } U=0: not found
+01-02 02:02:54.110 E/ActivityManager( 1967): Sending non-protected broadcast com.android.systemui.demo from system 2130:com.android.systemui/u0a114 pkg com.android.systemui
+01-02 02:02:54.110 E/ActivityManager( 1967): java.lang.Throwable
+01-02 02:02:54.110 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14783)
+01-02 02:02:54.110 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:15330)
+01-02 02:02:54.110 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14800)
+01-02 02:02:54.110 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.broadcastIntent(ActivityManagerService.java:15566)
+01-02 02:02:54.110 E/ActivityManager( 1967): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:1950)
+01-02 02:02:54.110 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2741)
+01-02 02:02:54.110 E/ActivityManager( 1967): 	at android.os.Binder.execTransactInternal(Binder.java:1021)
+01-02 02:02:54.110 E/ActivityManager( 1967): 	at android.os.Binder.execTransact(Binder.java:994)
+01-02 02:02:54.127 E/ActivityManager( 1967): Sending non-protected broadcast com.android.systemui.demo from system 2130:com.android.systemui/u0a114 pkg com.android.systemui
+01-02 02:02:54.127 E/ActivityManager( 1967): java.lang.Throwable
+01-02 02:02:54.127 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.checkBroadcastFromSystem(ActivityManagerService.java:14783)
+01-02 02:02:54.127 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:15424)
+01-02 02:02:54.127 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.broadcastIntentLocked(ActivityManagerService.java:14800)
+01-02 02:02:54.127 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.broadcastIntent(ActivityManagerService.java:15566)
+01-02 02:02:54.127 E/ActivityManager( 1967): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:1950)
+01-02 02:02:54.127 E/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2741)
+01-02 02:02:54.127 E/ActivityManager( 1967): 	at android.os.Binder.execTransactInternal(Binder.java:1021)
+01-02 02:02:54.127 E/ActivityManager( 1967): 	at android.os.Binder.execTransact(Binder.java:994)
+01-02 02:02:54.876 I/ActivityManager( 1967): User 0 state changed from RUNNING_LOCKED to RUNNING_UNLOCKING
+01-02 02:02:54.876 D/ActivityManager( 1967): Unlocking user 0 progress 20
+01-02 02:02:54.951 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.systemcaptions.SystemCaptionsManagerService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.captions.SystemCaptionsManagerService } U=0: not found
+01-02 02:02:55.140 I/ActivityManager( 1967): User 0 state changed from RUNNING_UNLOCKING to RUNNING_UNLOCKED
+01-02 02:02:55.162 I/ActivityTaskManager( 1967): Loading recents for user 0 into memory.
+01-02 02:02:55.182 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.fileprovider className=com.google.android.gms.common.app.GmsFileProvider}
+01-02 02:02:55.182 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.appstate className=com.google.android.gms.appstate.provider.AppStateContentProvider}
+01-02 02:02:55.182 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.auth.accountstate className=com.google.android.gms.auth.account.be.accountstate.AccountStateContentProvider}
+01-02 02:02:55.183 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.auth.confirm className=com.google.android.gms.auth.account.be.accountstate.CredentialStateContentProvider}
+01-02 02:02:55.186 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.auth.accounts className=com.google.android.gms.auth.account.be.legacy.AccountContentProvider}
+01-02 02:02:55.187 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.chromesync className=com.google.android.gms.chromesync.sync.SyncContentProvider}
+01-02 02:02:55.187 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.download className=com.google.android.gms.common.download.provider.DownloadsProvider}
+01-02 02:02:55.187 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.common.stats.net.contentprovider className=com.google.android.gms.common.stats.net.contentprovider.NetworkUsageContentProvider}
+01-02 02:02:55.187 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms className=com.google.android.gms.app.search.GmsSearchIndexablesProvider}
+01-02 02:02:55.187 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.drive.sync className=com.google.android.gms.drive.metadata.sync.syncadapter.StubContentProvider}
+01-02 02:02:55.187 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.fitness className=com.google.android.gms.fitness.sync.FitnessContentProvider}
+01-02 02:02:55.188 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.fonts className=com.google.android.gms.fonts.provider.FontsProvider}
+01-02 02:02:55.188 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.games.background className=com.google.android.gms.games.chimera.GamesContentProviderProxy}
+01-02 02:02:55.188 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.games className=com.google.android.gms.games.provider.NotificationStubContentProvider}
+01-02 02:02:55.188 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.icing.indexapi className=com.google.android.gms.icing.indexapi.IndexApiContentProvider}
+01-02 02:02:55.188 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.icing.proxy.sms className=com.google.android.gms.icing.proxy.SmsContentProvider}
+01-02 02:02:55.188 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.icing.proxy.apps className=com.google.android.gms.icing.proxy.AppsContentProvider}
+01-02 02:02:55.188 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.icing.proxy className=com.google.android.gms.icing.proxy.InternalIcingCorporaProvider}
+01-02 02:02:55.188 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.instantapps.provider.api className=com.google.android.gms.instantapps.routing.InstantAppsContentProvider}
+01-02 02:02:55.190 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.location.preferences className=com.google.android.gms.location.preferences.LocationPreferencesContentProvider}
+01-02 02:02:55.229 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.location.internal className=com.google.android.location.internal.LocationContentProvider}
+01-02 02:02:55.229 W/ActivityManager( 1967): Slow operation: 96ms so far, now at startProcess: returned from zygote!
+01-02 02:02:55.230 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.location.reporting className=com.google.android.location.reporting.service.utils.ReportingContentProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.matchstick.dataprovider className=com.google.android.gms.matchstick.data.DatabaseProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.matchstick.appdataprovider className=com.google.android.gms.matchstick.data.AppDataProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.lighter.data className=com.google.android.gms.matchstick.data.LighterContentProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.nearby.fastpair className=com.google.android.gms.nearby.discovery.fastpair.slice.FastPairSliceProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.nearby.fastpair.card className=com.google.android.gms.nearby.discovery.fastpair.slice.FastPairContextualCardProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.nearby.sharing className=com.google.android.gms.nearby.sharing.SharingSliceProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.people className=com.google.android.gms.people.service.PeopleContentProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.people.gal.provider className=com.google.android.gms.people.service.galprovider.PeopleGalProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.plus;com.google.android.gms.plus.action className=com.google.android.gms.plus.provider.PlusProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.reminders className=com.google.android.gms.reminders.provider.RemindersProvider}
+01-02 02:02:55.231 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.security.provider className=com.google.android.gms.security.provider.SecurityProvider}
+01-02 02:02:55.232 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.subscribedfeeds className=com.google.android.gms.subscribedfeeds.GmsSubscribedFeedsProvider}
+01-02 02:02:55.232 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.thunderbird.config className=com.google.android.gms.thunderbird.config.EmergencyConfigContentProvider}
+01-02 02:02:55.232 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.thunderbird.settings className=com.google.android.gms.thunderbird.settings.ThunderbirdSettingsContentProvider}
+01-02 02:02:55.232 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.trustagent.framework.model.be.provider className=com.google.android.gms.trustagent.framework.model.be.ModelContentProvider}
+01-02 02:02:55.236 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.wallet className=com.google.android.gms.wallet.setupwizard.PaymentsSetupWizardSuggestionStateProvider}
+01-02 02:02:55.236 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.chimera.container.sharedmoduleprovider className=com.google.android.gms.chimera.container.SharedModuleProvider}
+01-02 02:02:55.236 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.lifecycle-process className=androidx.lifecycle.ProcessLifecycleOwnerInitializer}
+01-02 02:02:55.237 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.setupwizard.deviceorigin className=com.google.android.setupwizard.deviceorigin.provider.DeviceOriginProvider}
+01-02 02:02:55.275 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.setupwizard.deferred className=com.google.android.setupwizard.deferred.DeferredSuggestionSummaryProvider}
+01-02 02:02:55.278 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.fileprovider className=com.google.android.gms.common.app.GmsFileProvider}
+01-02 02:02:55.278 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.appstate className=com.google.android.gms.appstate.provider.AppStateContentProvider}
+01-02 02:02:55.283 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.auth.accountstate className=com.google.android.gms.auth.account.be.accountstate.AccountStateContentProvider}
+01-02 02:02:55.283 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.auth.confirm className=com.google.android.gms.auth.account.be.accountstate.CredentialStateContentProvider}
+01-02 02:02:55.283 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.auth.accounts className=com.google.android.gms.auth.account.be.legacy.AccountContentProvider}
+01-02 02:02:55.285 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.chromesync className=com.google.android.gms.chromesync.sync.SyncContentProvider}
+01-02 02:02:55.288 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.download className=com.google.android.gms.common.download.provider.DownloadsProvider}
+01-02 02:02:55.290 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.common.stats.net.contentprovider className=com.google.android.gms.common.stats.net.contentprovider.NetworkUsageContentProvider}
+01-02 02:02:55.291 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms className=com.google.android.gms.app.search.GmsSearchIndexablesProvider}
+01-02 02:02:55.291 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.drive.sync className=com.google.android.gms.drive.metadata.sync.syncadapter.StubContentProvider}
+01-02 02:02:55.292 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.fitness className=com.google.android.gms.fitness.sync.FitnessContentProvider}
+01-02 02:02:55.292 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.fonts className=com.google.android.gms.fonts.provider.FontsProvider}
+01-02 02:02:55.296 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.games.background className=com.google.android.gms.games.chimera.GamesContentProviderProxy}
+01-02 02:02:55.296 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.games className=com.google.android.gms.games.provider.NotificationStubContentProvider}
+01-02 02:02:55.296 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.icing.indexapi className=com.google.android.gms.icing.indexapi.IndexApiContentProvider}
+01-02 02:02:55.300 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.icing.proxy.sms className=com.google.android.gms.icing.proxy.SmsContentProvider}
+01-02 02:02:55.300 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.icing.proxy.apps className=com.google.android.gms.icing.proxy.AppsContentProvider}
+01-02 02:02:55.305 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.icing.proxy className=com.google.android.gms.icing.proxy.InternalIcingCorporaProvider}
+01-02 02:02:55.306 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.instantapps.provider.api className=com.google.android.gms.instantapps.routing.InstantAppsContentProvider}
+01-02 02:02:55.306 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.location.preferences className=com.google.android.gms.location.preferences.LocationPreferencesContentProvider}
+01-02 02:02:55.306 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.location.internal className=com.google.android.location.internal.LocationContentProvider}
+01-02 02:02:55.306 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.location.reporting className=com.google.android.location.reporting.service.utils.ReportingContentProvider}
+01-02 02:02:55.306 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.matchstick.dataprovider className=com.google.android.gms.matchstick.data.DatabaseProvider}
+01-02 02:02:55.310 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.matchstick.appdataprovider className=com.google.android.gms.matchstick.data.AppDataProvider}
+01-02 02:02:55.310 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.lighter.data className=com.google.android.gms.matchstick.data.LighterContentProvider}
+01-02 02:02:55.311 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.nearby.fastpair className=com.google.android.gms.nearby.discovery.fastpair.slice.FastPairSliceProvider}
+01-02 02:02:55.312 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.nearby.fastpair.card className=com.google.android.gms.nearby.discovery.fastpair.slice.FastPairContextualCardProvider}
+01-02 02:02:55.313 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.nearby.sharing className=com.google.android.gms.nearby.sharing.SharingSliceProvider}
+01-02 02:02:55.313 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.people className=com.google.android.gms.people.service.PeopleContentProvider}
+01-02 02:02:55.314 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.people.gal.provider className=com.google.android.gms.people.service.galprovider.PeopleGalProvider}
+01-02 02:02:55.319 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.plus;com.google.android.gms.plus.action className=com.google.android.gms.plus.provider.PlusProvider}
+01-02 02:02:55.319 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.reminders className=com.google.android.gms.reminders.provider.RemindersProvider}
+01-02 02:02:55.322 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.security.provider className=com.google.android.gms.security.provider.SecurityProvider}
+01-02 02:02:55.322 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.subscribedfeeds className=com.google.android.gms.subscribedfeeds.GmsSubscribedFeedsProvider}
+01-02 02:02:55.330 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.thunderbird.config className=com.google.android.gms.thunderbird.config.EmergencyConfigContentProvider}
+01-02 02:02:55.331 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.thunderbird.settings className=com.google.android.gms.thunderbird.settings.ThunderbirdSettingsContentProvider}
+01-02 02:02:55.335 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.gms.trustagent.framework.model.be.provider className=com.google.android.gms.trustagent.framework.model.be.ModelContentProvider}
+01-02 02:02:55.335 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.wallet className=com.google.android.gms.wallet.setupwizard.PaymentsSetupWizardSuggestionStateProvider}
+01-02 02:02:55.336 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.chimera.container.sharedmoduleprovider className=com.google.android.gms.chimera.container.SharedModuleProvider}
+01-02 02:02:55.336 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.gms.lifecycle-process className=androidx.lifecycle.ProcessLifecycleOwnerInitializer}
+01-02 02:02:55.337 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.apps.nexuslauncher.appssearch className=com.google.android.apps.nexuslauncher.search.AppSearchProvider}
+01-02 02:02:55.337 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.apps.nexuslauncher.overview.fileprovider className=androidx.core.content.FileProvider}
+01-02 02:02:55.338 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.apps.nexuslauncher.settings className=com.android.launcher3.LauncherProvider}
+01-02 02:02:55.342 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.apps.nexuslauncher className=com.android.quickstep.LauncherSearchIndexablesProvider}
+01-02 02:02:55.343 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.inputmethod.latin.fileprovider className=com.google.android.libraries.inputmethod.fileprovider.CrashResistantFileProvider}
+01-02 02:02:55.343 V/ActivityManager( 1967): Skipping ContentProviderInfo{name=com.google.android.inputmethod.latin.dvrnn.trainingservice.provider className=com.google.android.apps.inputmethod.libs.dvrnn.trainingservice.ProcessNameInitializerContentProvider}
+01-02 02:02:55.343 V/ActivityManager( 1967): Installing ContentProviderInfo{name=com.google.android.inputmethod.latin.expressivestickers.megamodefileprovider className=com.google.android.libraries.stickers.megamode.MegamodeFileProvider}
+01-02 02:02:55.351 W/ActivityManager( 1967): Slow operation: 218ms so far, now at startProcess: done updating battery stats
+01-02 02:02:55.352 W/ActivityManager( 1967): Slow operation: 218ms so far, now at startProcess: building log message
+01-02 02:02:55.352 I/ActivityManager( 1967): Start proc 2810:com.google.android.googlequicksearchbox:interactor/u0a122 for service {com.google.android.googlequicksearchbox/com.google.android.voiceinteraction.GsaVoiceInteractionService}
+01-02 02:02:55.352 W/ActivityManager( 1967): Slow operation: 218ms so far, now at startProcess: starting to update pids map
+01-02 02:02:55.352 W/ActivityManager( 1967): Slow operation: 218ms so far, now at startProcess: done updating pids map
+01-02 02:02:55.362 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.ActivityManagerService.startPersistentApps(int)(ActivityManagerService.java:7575) waiters=1 in int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 218ms
+01-02 02:02:55.366 W/ActivityManager( 1967): Slow operation: 192ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:55.422 W/Looper  ( 1967): Slow dispatch took 248ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:02:55.519 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.sdksetup/.DefaultActivity} from uid 0
+01-02 02:02:55.539 W/ActivityManager( 1967): Slow operation: 365ms so far, now at startProcess: returned from zygote!
+01-02 02:02:55.596 W/Looper  ( 1967): Slow dispatch took 133ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:02:55.599 W/ActivityManager( 1967): Slow operation: 424ms so far, now at startProcess: done updating battery stats
+01-02 02:02:55.599 W/ActivityManager( 1967): Slow operation: 424ms so far, now at startProcess: building log message
+01-02 02:02:55.599 I/ActivityManager( 1967): Start proc 2834:com.android.se/1068 for added application com.android.se
+01-02 02:02:55.599 W/ActivityManager( 1967): Slow operation: 424ms so far, now at startProcess: starting to update pids map
+01-02 02:02:55.622 W/ActivityManager( 1967): Slow operation: 448ms so far, now at startProcess: done updating pids map
+01-02 02:02:55.623 W/ActivityManager( 1967): Slow operation: 448ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:55.700 W/ActivityManager( 1967): Slow operation: 525ms so far, now at startProcess: returned from zygote!
+01-02 02:02:55.747 W/system_server( 1967): Long monitor contention with owner ActivityManager:procStart (1996) at void com.android.server.am.ProcessList.lambda$startProcessLocked$0$ProcessList(com.android.server.am.ProcessRecord, java.lang.String, int[], int, int, java.lang.String, java.lang.String, java.lang.String, long)(ProcessList.java:1671) waiters=9 in void com.android.server.am.ActivityManagerService$LocalService.startProcess(java.lang.String, android.content.pm.ApplicationInfo, boolean, java.lang.String, android.content.ComponentName) for 138ms
+01-02 02:02:55.749 W/system_server( 1967): Long monitor contention with owner ActivityManager:procStart (1996) at void com.android.server.am.ProcessList.lambda$startProcessLocked$0$ProcessList(com.android.server.am.ProcessRecord, java.lang.String, int[], int, int, java.lang.String, java.lang.String, java.lang.String, long)(ProcessList.java:1671) waiters=8 in boolean com.android.server.am.ActivityManagerService.isUidActive(int, java.lang.String) for 143ms
+01-02 02:02:55.753 W/system_server( 1967): Long monitor contention with owner ActivityManager:procStart (1996) at void com.android.server.am.ProcessList.lambda$startProcessLocked$0$ProcessList(com.android.server.am.ProcessRecord, java.lang.String, int[], int, int, java.lang.String, java.lang.String, java.lang.String, long)(ProcessList.java:1671) waiters=10 in void com.android.server.am.ActivityManagerService.publishContentProviders(android.app.IApplicationThread, java.util.List) for 144ms
+01-02 02:02:55.820 W/system_server( 1967): Long monitor contention with owner Binder:1967_4 (2066) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=10 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiver(android.app.IApplicationThread, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 147ms
+01-02 02:02:55.821 W/ActivityManager( 1967): Slow operation: 647ms so far, now at startProcess: done updating battery stats
+01-02 02:02:55.823 W/ActivityManager( 1967): Slow operation: 648ms so far, now at startProcess: building log message
+01-02 02:02:55.823 I/ActivityManager( 1967): Start proc 2862:com.android.ims.rcsservice/1001 for added application com.android.ims.rcsservice
+01-02 02:02:55.839 W/ActivityManager( 1967): Slow operation: 648ms so far, now at startProcess: starting to update pids map
+01-02 02:02:55.848 W/ActivityManager( 1967): Slow operation: 673ms so far, now at startProcess: done updating pids map
+01-02 02:02:55.858 W/ActivityManager( 1967): Slow operation: 675ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:55.903 W/ActivityManager( 1967): Slow operation: 722ms so far, now at startProcess: returned from zygote!
+01-02 02:02:55.928 W/system_server( 1967): Long monitor contention with owner android.display (1989) at void com.android.server.am.ActivityManagerService$LocalService.startProcess(java.lang.String, android.content.pm.ApplicationInfo, boolean, java.lang.String, android.content.ComponentName)(ActivityManagerService.java:18407) waiters=9 in void com.android.server.am.ActivityManagerService.publishContentProviders(android.app.IApplicationThread, java.util.List) for 141ms
+01-02 02:02:55.954 W/Looper  ( 1967): Slow dispatch took 357ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:02:56.029 W/ActivityManager( 1967): Slow operation: 67ms so far, now at attachApplicationLocked: immediately after bindApplication
+01-02 02:02:56.030 W/ActivityManager( 1967): Slow operation: 67ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+01-02 02:02:56.030 W/ActivityManager( 1967): Slow operation: 67ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:02:56.030 W/ActivityManager( 1967): Slow operation: 68ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+01-02 02:02:56.045 W/ActivityManager( 1967): Slow operation: 865ms so far, now at startProcess: done updating battery stats
+01-02 02:02:56.045 W/ActivityManager( 1967): Slow operation: 865ms so far, now at startProcess: building log message
+01-02 02:02:56.045 I/ActivityManager( 1967): Start proc 2888:com.android.emulator.multidisplay/1000 for added application com.android.emulator.multidisplay
+01-02 02:02:56.045 W/ActivityManager( 1967): Slow operation: 865ms so far, now at startProcess: starting to update pids map
+01-02 02:02:56.046 W/ActivityManager( 1967): Slow operation: 865ms so far, now at startProcess: done updating pids map
+01-02 02:02:56.046 W/ActivityManager( 1967): Slow operation: 655ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:56.111 W/ActivityManager( 1967): Slow operation: 720ms so far, now at startProcess: returned from zygote!
+01-02 02:02:56.136 W/Looper  ( 1967): Slow dispatch took 167ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:02:56.195 W/ActivityManager( 1967): Slow operation: 804ms so far, now at startProcess: done updating battery stats
+01-02 02:02:56.195 W/ActivityManager( 1967): Slow operation: 804ms so far, now at startProcess: building log message
+01-02 02:02:56.195 I/ActivityManager( 1967): Start proc 2914:com.google.process.gservices/u0a117 for content provider {com.google.android.gsf/com.google.android.gsf.gservices.GservicesProvider}
+01-02 02:02:56.195 W/ActivityManager( 1967): Slow operation: 805ms so far, now at startProcess: starting to update pids map
+01-02 02:02:56.196 W/ActivityManager( 1967): Slow operation: 805ms so far, now at startProcess: done updating pids map
+01-02 02:02:56.211 W/ActivityManager( 1967): Slow operation: 779ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:56.278 W/ActivityManager( 1967): Slow operation: 57ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+01-02 02:02:56.341 W/ActivityManager( 1967): Slow operation: 911ms so far, now at startProcess: returned from zygote!
+01-02 02:02:56.553 I/Choreographer( 1967): Skipped 35 frames!  The application may be doing too much work on its main thread.
+01-02 02:02:56.630 W/system_server( 1967): Long monitor contention with owner Binder:1967_3 (2045) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=2 in int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int) for 394ms
+01-02 02:02:56.636 W/system_server( 1967): Long monitor contention with owner Binder:1967_4 (2066) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int)(ActivityManagerService.java:13909) waiters=4 in void com.android.server.am.ProcessList.lambda$startProcessLocked$0$ProcessList(com.android.server.am.ProcessRecord, java.lang.String, int[], int, int, java.lang.String, java.lang.String, java.lang.String, long) for 295ms
+01-02 02:02:56.720 W/ActivityManager( 1967): Slow operation: 1304ms so far, now at startProcess: done updating battery stats
+01-02 02:02:56.721 W/ActivityManager( 1967): Slow operation: 1304ms so far, now at startProcess: building log message
+01-02 02:02:56.721 I/ActivityManager( 1967): Start proc 2942:android.process.media/u0a56 for broadcast {com.android.providers.media/com.android.providers.media.MtpReceiver}
+01-02 02:02:56.721 W/ActivityManager( 1967): Slow operation: 1304ms so far, now at startProcess: starting to update pids map
+01-02 02:02:56.721 W/ActivityManager( 1967): Slow operation: 1304ms so far, now at startProcess: done updating pids map
+01-02 02:02:56.721 W/ActivityManager( 1967): Slow operation: 1300ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:56.749 W/ActivityManager( 1967): Slow operation: 1319ms so far, now at startProcess: returned from zygote!
+01-02 02:02:56.764 W/system_server( 1967): Long monitor contention with owner Binder:1967_4 (2066) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int)(ActivityManagerService.java:13909) waiters=10 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiver(android.app.IApplicationThread, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 134ms
+01-02 02:02:56.764 W/system_server( 1967): Long monitor contention with owner Binder:1967_4 (2066) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int)(ActivityManagerService.java:13909) waiters=9 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiver(android.app.IApplicationThread, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 176ms
+01-02 02:02:56.816 W/ActivityManager( 1967): Slow operation: 1395ms so far, now at startProcess: done updating battery stats
+01-02 02:02:56.817 W/ActivityManager( 1967): Slow operation: 1395ms so far, now at startProcess: building log message
+01-02 02:02:56.817 I/ActivityManager( 1967): Start proc 2973:com.android.documentsui/u0a68 for broadcast {com.android.documentsui/com.android.documentsui.PreBootReceiver}
+01-02 02:02:56.817 W/ActivityManager( 1967): Slow operation: 1395ms so far, now at startProcess: starting to update pids map
+01-02 02:02:56.817 W/ActivityManager( 1967): Slow operation: 1396ms so far, now at startProcess: done updating pids map
+01-02 02:02:56.817 W/ActivityManager( 1967): Slow operation: 1031ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:56.823 W/Looper  ( 1967): Slow dispatch took 545ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:02:56.884 W/ActivityManager( 1967): Slow operation: 1098ms so far, now at startProcess: returned from zygote!
+01-02 02:02:56.885 W/ActivityManager( 1967): Slow operation: 1098ms so far, now at startProcess: done updating battery stats
+01-02 02:02:56.885 W/ActivityManager( 1967): Slow operation: 1098ms so far, now at startProcess: building log message
+01-02 02:02:56.885 I/ActivityManager( 1967): Start proc 2998:com.google.android.sdksetup/u0a72 for activity {com.google.android.sdksetup/com.google.android.sdksetup.DefaultActivity}
+01-02 02:02:56.885 W/ActivityManager( 1967): Slow operation: 1098ms so far, now at startProcess: starting to update pids map
+01-02 02:02:56.885 W/ActivityManager( 1967): Slow operation: 1099ms so far, now at startProcess: done updating pids map
+01-02 02:02:56.885 W/ActivityManager( 1967): Slow operation: 846ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:57.034 W/ActivityManager( 1967): Slow operation: 994ms so far, now at startProcess: returned from zygote!
+01-02 02:02:57.144 W/system_server( 1967): Long monitor contention with owner Binder:1967_5 (2243) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=5 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiver(android.app.IApplicationThread, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 125ms
+01-02 02:02:57.149 W/ActivityManager( 1967): Slow operation: 1109ms so far, now at startProcess: done updating battery stats
+01-02 02:02:57.149 W/ActivityManager( 1967): Slow operation: 1109ms so far, now at startProcess: building log message
+01-02 02:02:57.149 I/ActivityManager( 1967): Start proc 3025:com.google.android.apps.restore/u0a62 for service {com.google.android.apps.restore/com.google.android.apps.pixelmigrate.component.NotificationConsolidatorService}
+01-02 02:02:57.149 W/ActivityManager( 1967): Slow operation: 1109ms so far, now at startProcess: starting to update pids map
+01-02 02:02:57.149 W/ActivityManager( 1967): Slow operation: 1110ms so far, now at startProcess: done updating pids map
+01-02 02:02:57.149 W/ActivityManager( 1967): Slow operation: 993ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:57.188 W/ActivityManager( 1967): Slow operation: 1031ms so far, now at startProcess: returned from zygote!
+01-02 02:02:57.188 W/ActivityManager( 1967): Slow operation: 1032ms so far, now at startProcess: done updating battery stats
+01-02 02:02:57.188 W/ActivityManager( 1967): Slow operation: 1032ms so far, now at startProcess: building log message
+01-02 02:02:57.188 I/ActivityManager( 1967): Start proc 3043:com.android.printspooler/u0a76 for service {com.android.printspooler/com.android.printspooler.model.PrintSpoolerService}
+01-02 02:02:57.188 W/ActivityManager( 1967): Slow operation: 1032ms so far, now at startProcess: starting to update pids map
+01-02 02:02:57.188 W/ActivityManager( 1967): Slow operation: 1032ms so far, now at startProcess: done updating pids map
+01-02 02:02:57.189 W/ActivityManager( 1967): Slow operation: 419ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:57.318 W/ActivityManager( 1967): Slow operation: 548ms so far, now at startProcess: returned from zygote!
+01-02 02:02:57.359 W/ActivityManager( 1967): Slow operation: 589ms so far, now at startProcess: done updating battery stats
+01-02 02:02:57.359 W/ActivityManager( 1967): Slow operation: 589ms so far, now at startProcess: building log message
+01-02 02:02:57.359 I/ActivityManager( 1967): Start proc 3060:com.android.smspush/u0a87 for service {com.android.smspush/com.android.smspush.WapPushManager}
+01-02 02:02:57.359 W/ActivityManager( 1967): Slow operation: 589ms so far, now at startProcess: starting to update pids map
+01-02 02:02:57.359 W/ActivityManager( 1967): Slow operation: 589ms so far, now at startProcess: done updating pids map
+01-02 02:02:57.359 W/ActivityManager( 1967): Slow operation: 215ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:57.416 W/ActivityManager( 1967): Slow operation: 271ms so far, now at startProcess: returned from zygote!
+01-02 02:02:57.530 W/ActivityManager( 1967): Slow operation: 109ms so far, now at attachApplicationLocked: immediately after bindApplication
+01-02 02:02:57.530 W/ActivityManager( 1967): Slow operation: 109ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+01-02 02:02:57.571 W/ActivityManager( 1967): Slow operation: 151ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:02:57.576 W/system_server( 1967): Long monitor contention with owner Binder:1967_C (2885) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=4 in void com.android.server.am.ActivityManagerService.publishContentProviders(android.app.IApplicationThread, java.util.List) for 191ms
+01-02 02:02:57.576 W/system_server( 1967): Long monitor contention with owner Binder:1967_C (2885) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=5 in void com.android.server.am.ActivityManagerService.revokeUriPermission(android.app.IApplicationThread, java.lang.String, android.net.Uri, int, int) for 181ms
+01-02 02:02:57.617 W/ActivityManager( 1967): Slow operation: 472ms so far, now at startProcess: done updating battery stats
+01-02 02:02:57.617 W/ActivityManager( 1967): Slow operation: 472ms so far, now at startProcess: building log message
+01-02 02:02:57.617 I/ActivityManager( 1967): Start proc 3074:com.google.process.gapps/u0a117 for content provider {com.google.android.gsf/com.google.android.gsf.settings.GoogleSettingsProvider}
+01-02 02:02:57.617 W/ActivityManager( 1967): Slow operation: 472ms so far, now at startProcess: starting to update pids map
+01-02 02:02:57.627 W/ActivityManager( 1967): Slow operation: 482ms so far, now at startProcess: done updating pids map
+01-02 02:02:57.627 W/ActivityManager( 1967): Slow operation: 208ms so far, now at startProcess: asking zygote to start proc
+01-02 02:02:57.628 W/system_server( 1967): Long monitor contention with owner Binder:1967_7 (2352) at void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int)(ActivityManagerService.java:14111) waiters=7 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 209ms
+01-02 02:02:57.629 W/system_server( 1967): Long monitor contention with owner Binder:1967_4 (2066) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=6 in void com.android.server.am.ActivityManagerService$LocalService.notifyNetworkPolicyRulesUpdated(int, long) for 208ms
+01-02 02:02:57.636 W/system_server( 1967): Long monitor contention with owner Binder:1967_4 (2066) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=7 in int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 211ms
+01-02 02:02:57.681 W/ActivityManager( 1967): Slow operation: 236ms so far, now at startProcess: returned from zygote!
+01-02 02:02:57.737 W/ActivityManager( 1967): Slow operation: 318ms so far, now at startProcess: done updating battery stats
+01-02 02:02:57.737 W/ActivityManager( 1967): Slow operation: 318ms so far, now at startProcess: building log message
+01-02 02:02:57.737 I/ActivityManager( 1967): Start proc 3135:com.google.android.googlequicksearchbox:search/u0a122 for service {com.google.android.googlequicksearchbox/com.google.android.hotword.service.HotwordService}
+01-02 02:02:57.737 W/ActivityManager( 1967): Slow operation: 318ms so far, now at startProcess: starting to update pids map
+01-02 02:02:57.737 W/ActivityManager( 1967): Slow operation: 319ms so far, now at startProcess: done updating pids map
+01-02 02:02:57.774 I/ActivityManager( 1967): Start proc 3163:com.android.externalstorage/u0a71 for content provider {com.android.externalstorage/com.android.externalstorage.ExternalStorageProvider}
+01-02 02:02:57.885 I/ActivityManager( 1967): Start proc 3194:com.android.cellbroadcastreceiver/u0a61 for broadcast {com.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver}
+01-02 02:02:57.973 W/ActivityManager( 1967): Slow operation: 70ms so far, now at startProcess: done updating battery stats
+01-02 02:02:57.973 W/ActivityManager( 1967): Slow operation: 70ms so far, now at startProcess: building log message
+01-02 02:02:57.973 I/ActivityManager( 1967): Start proc 3209:com.android.keychain/1000 for service {com.android.keychain/com.android.keychain.KeyChainService}
+01-02 02:02:57.973 W/ActivityManager( 1967): Slow operation: 70ms so far, now at startProcess: starting to update pids map
+01-02 02:02:57.974 W/ActivityManager( 1967): Slow operation: 70ms so far, now at startProcess: done updating pids map
+01-02 02:02:58.043 W/ActivityManager( 1967): Slow operation: 51ms so far, now at startProcess: done updating battery stats
+01-02 02:02:58.043 W/ActivityManager( 1967): Slow operation: 52ms so far, now at startProcess: building log message
+01-02 02:02:58.045 I/ActivityManager( 1967): Start proc 3241:com.android.mtp/u0a56 for content provider {com.android.mtp/com.android.mtp.MtpDocumentsProvider}
+01-02 02:02:58.045 W/ActivityManager( 1967): Slow operation: 54ms so far, now at startProcess: starting to update pids map
+01-02 02:02:58.046 W/ActivityManager( 1967): Slow operation: 55ms so far, now at startProcess: done updating pids map
+01-02 02:02:58.130 W/ActivityManager( 1967): Slow operation: 63ms so far, now at startProcess: done updating battery stats
+01-02 02:02:58.130 W/ActivityManager( 1967): Slow operation: 63ms so far, now at startProcess: building log message
+01-02 02:02:58.130 I/ActivityManager( 1967): Start proc 3269:com.google.android.ims/u0a120 for broadcast {com.google.android.ims/com.google.android.ims.receivers.ServiceStateReceiver}
+01-02 02:02:58.130 W/ActivityManager( 1967): Slow operation: 64ms so far, now at startProcess: starting to update pids map
+01-02 02:02:58.131 W/ActivityManager( 1967): Slow operation: 64ms so far, now at startProcess: done updating pids map
+01-02 02:02:58.382 W/ActivityManager( 1967): Slow operation: 107ms so far, now at startProcess: done updating battery stats
+01-02 02:02:58.383 W/ActivityManager( 1967): Slow operation: 108ms so far, now at startProcess: building log message
+01-02 02:02:58.383 I/ActivityManager( 1967): Start proc 3300:com.google.android.projection.gearhead:shared/u0a109 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.connectivity.impl.ConnectivityEventHandlerImpl$ConnectivityEventBroadcastReceiver}
+01-02 02:02:58.383 W/ActivityManager( 1967): Slow operation: 108ms so far, now at startProcess: starting to update pids map
+01-02 02:02:58.383 W/ActivityManager( 1967): Slow operation: 109ms so far, now at startProcess: done updating pids map
+01-02 02:02:58.435 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.systemcaptions.SystemCaptionsManagerService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.captions.SystemCaptionsManagerService } U=0: not found
+01-02 02:02:58.483 I/ActivityManager( 1967): Killing 2998:com.google.android.sdksetup/u0a72 (adj 0): change com.google.android.sdksetup
+01-02 02:02:58.499 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity} from uid 0
+01-02 02:02:58.630 I/ActivityTaskManager( 1967): Config changes=3 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6}
+01-02 02:02:58.651 I/ActivityTaskManager( 1967): Override config changes=3 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6} for displayId=0
+01-02 02:02:58.708 W/ActivityManager( 1967): Slow operation: 71ms so far, now at getContentProviderImpl: after updateLruProcess
+01-02 02:02:58.709 W/ActivityManager( 1967): Slow operation: 71ms so far, now at getContentProviderImpl: before updateOomAdj
+01-02 02:02:58.709 W/ActivityManager( 1967): Slow operation: 71ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:02:58.709 W/ActivityManager( 1967): Slow operation: 71ms so far, now at getContentProviderImpl: done!
+01-02 02:02:58.710 W/WindowManager( 1967): Failed looking up window callers=com.android.server.wm.WindowManagerService.windowForClientLocked:5281 com.android.server.wm.WindowManagerService.removeWindow:1753 com.android.server.wm.Session.remove:176 
+01-02 02:02:58.731 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=4 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 107ms
+01-02 02:02:58.757 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=6 in boolean com.android.server.am.ActivityManagerService.isAppBad(android.content.pm.ApplicationInfo) for 127ms
+01-02 02:02:59.016 W/ActivityTaskManager( 1967): Activity top resumed state loss timeout for ActivityRecord{9b6f465 u0 com.google.android.sdksetup/.DefaultActivity t-1 f}
+01-02 02:02:59.213 W/ActivityManager( 1967): Slow operation: 138ms so far, now at startProcess: returned from zygote!
+01-02 02:02:59.261 W/system_server( 1967): Long monitor contention with owner Binder:1967_C (2885) at void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int)(ActivityManagerService.java:14111) waiters=10 in boolean com.android.server.am.ActivityManagerService.isAppBad(android.content.pm.ApplicationInfo) for 134ms
+01-02 02:02:59.319 W/ActivityManager( 1967): Slow operation: 272ms so far, now at startProcess: done updating battery stats
+01-02 02:02:59.319 W/ActivityManager( 1967): Slow operation: 272ms so far, now at startProcess: building log message
+01-02 02:02:59.319 I/ActivityManager( 1967): Start proc 3393:android.process.acore/u0a54 for content provider {com.android.providers.userdictionary/com.android.providers.userdictionary.UserDictionaryProvider}
+01-02 02:02:59.319 W/ActivityManager( 1967): Slow operation: 273ms so far, now at startProcess: starting to update pids map
+01-02 02:02:59.319 W/ActivityManager( 1967): Slow operation: 273ms so far, now at startProcess: done updating pids map
+01-02 02:02:59.348 I/ActivityManager( 1967): Start proc 3417:com.android.localtransport/1000 for service {com.android.localtransport/com.android.localtransport.LocalTransportService}
+01-02 02:02:59.363 W/ActivityManager( 1967): Slow operation: 61ms so far, now at startProcess: done updating pids map
+01-02 02:02:59.374 W/ActivityManager( 1967): Unable to start service Intent { act=com.android.vending.setup.IPlaySetupServiceV2.BIND pkg=com.android.vending } U=0: not found
+01-02 02:02:59.482 I/Choreographer( 2130): Skipped 31 frames!  The application may be doing too much work on its main thread.
+01-02 02:02:59.941 W/ActivityManager( 1967): Slow operation: 54ms so far, now at getContentProviderImpl: after resolveContentProvider
+01-02 02:02:59.941 W/ActivityManager( 1967): Slow operation: 54ms so far, now at getContentProviderImpl: got app info for user
+01-02 02:02:59.941 W/ActivityManager( 1967): Slow operation: 54ms so far, now at getContentProviderImpl: before checkContentProviderPermission
+01-02 02:02:59.941 W/ActivityManager( 1967): Slow operation: 54ms so far, now at getContentProviderImpl: after checkContentProviderPermission
+01-02 02:02:59.941 W/ActivityManager( 1967): Slow operation: 54ms so far, now at getContentProviderImpl: before getProviderByClass
+01-02 02:02:59.958 W/ActivityManager( 1967): Slow operation: 71ms so far, now at getContentProviderImpl: after getProviderByClass
+01-02 02:02:59.963 W/ActivityManager( 1967): Slow operation: 75ms so far, now at getContentProviderImpl: before getApplicationInfo
+01-02 02:02:59.963 W/ActivityManager( 1967): Slow operation: 75ms so far, now at getContentProviderImpl: after getApplicationInfo
+01-02 02:02:59.963 W/ActivityManager( 1967): Slow operation: 76ms so far, now at getContentProviderImpl: now have ContentProviderRecord
+01-02 02:02:59.963 W/ActivityManager( 1967): Slow operation: 76ms so far, now at getContentProviderImpl: before set stopped state
+01-02 02:02:59.963 W/ActivityManager( 1967): Slow operation: 76ms so far, now at getContentProviderImpl: after set stopped state
+01-02 02:02:59.963 W/ActivityManager( 1967): Slow operation: 76ms so far, now at getContentProviderImpl: looking for process record
+01-02 02:02:59.963 W/ActivityManager( 1967): Slow operation: 76ms so far, now at getContentProviderImpl: before start process
+01-02 02:02:59.976 W/ActivityManager( 1967): Slow operation: 88ms so far, now at getContentProviderImpl: after start process
+01-02 02:02:59.976 W/ActivityManager( 1967): Slow operation: 88ms so far, now at getContentProviderImpl: updating data structures
+01-02 02:02:59.976 W/ActivityManager( 1967): Slow operation: 88ms so far, now at getContentProviderImpl: done!
+01-02 02:02:59.978 W/system_server( 1967): Long monitor contention with owner Binder:1967_13 (3154) at boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int)(ActivityManagerService.java:7420) waiters=6 in void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean) for 107ms
+01-02 02:03:00.000 W/system_server( 1967): Long monitor contention with owner Binder:1967_5 (2243) at boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int)(ActivityManagerService.java:7420) waiters=7 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 128ms
+01-02 02:03:00.001 W/system_server( 1967): Long monitor contention with owner Binder:1967_3 (2045) at java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int)(ActivityManagerService.java:6492) waiters=7 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 127ms
+01-02 02:03:00.023 W/system_server( 1967): Long monitor contention with owner Binder:1967_18 (3327) at android.app.ContentProviderHolder com.android.server.am.ActivityManagerService.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int)(ActivityManagerService.java:6714) waiters=7 in boolean com.android.server.am.ActivityManagerService.isAppStartModeDisabled(int, java.lang.String) for 143ms
+01-02 02:03:00.023 W/system_server( 1967): Long monitor contention with owner Binder:1967_18 (3327) at android.app.ContentProviderHolder com.android.server.am.ActivityManagerService.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int)(ActivityManagerService.java:6714) waiters=8 in int com.android.server.am.ActivityManagerService.getUidState(int) for 128ms
+01-02 02:03:00.047 W/ActivityManager( 1967): Slow operation: 73ms so far, now at startProcess: returned from zygote!
+01-02 02:03:00.103 W/ActivityManager( 1967): Slow operation: 129ms so far, now at startProcess: done updating battery stats
+01-02 02:03:00.103 W/ActivityManager( 1967): Slow operation: 129ms so far, now at startProcess: building log message
+01-02 02:03:00.103 I/ActivityManager( 1967): Start proc 3483:com.google.android.apps.docs/u0a136 for content provider {com.google.android.apps.docs/com.google.android.apps.docs.storagebackend.StorageBackendContentProvider}
+01-02 02:03:00.104 W/ActivityManager( 1967): Slow operation: 129ms so far, now at startProcess: starting to update pids map
+01-02 02:03:00.127 W/ActivityManager( 1967): Slow operation: 152ms so far, now at startProcess: done updating pids map
+01-02 02:03:00.271 W/ActivityManager( 1967): Slow operation: 124ms so far, now at attachApplicationLocked: immediately after bindApplication
+01-02 02:03:00.271 W/ActivityManager( 1967): Slow operation: 125ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+01-02 02:03:00.276 W/ActivityManager( 1967): Slow operation: 129ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:03:00.278 W/ActivityManager( 1967): Slow operation: 131ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+01-02 02:03:00.304 W/system_server( 1967): Long monitor contention with owner Binder:1967_12 (3134) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=0 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 156ms
+01-02 02:03:00.331 W/system_server( 1967): Long monitor contention with owner Binder:1967_12 (3134) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=6 in void com.android.server.am.ActivityManagerService.unregisterReceiver(android.content.IIntentReceiver) for 154ms
+01-02 02:03:00.417 I/Choreographer( 2630): Skipped 55 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:00.468 W/ActivityManager( 1967): Slow operation: 58ms so far, now at startProcess: returned from zygote!
+01-02 02:03:00.469 W/ActivityManager( 1967): Slow operation: 58ms so far, now at startProcess: done updating battery stats
+01-02 02:03:00.469 W/ActivityManager( 1967): Slow operation: 58ms so far, now at startProcess: building log message
+01-02 02:03:00.469 I/ActivityManager( 1967): Start proc 3535:com.google.android.partnersetup/u0a118 for content provider {com.google.android.partnersetup/com.google.android.partnersetup.RlzAppProvider}
+01-02 02:03:00.469 W/ActivityManager( 1967): Slow operation: 58ms so far, now at startProcess: starting to update pids map
+01-02 02:03:00.469 W/ActivityManager( 1967): Slow operation: 59ms so far, now at startProcess: done updating pids map
+01-02 02:03:00.678 W/ActivityManager( 1967): Slow operation: 92ms so far, now at attachApplicationLocked: immediately before bindApplication
+01-02 02:03:00.801 W/ActivityManager( 1967): Slow operation: 216ms so far, now at attachApplicationLocked: immediately after bindApplication
+01-02 02:03:00.802 W/ActivityManager( 1967): Slow operation: 216ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+01-02 02:03:00.802 W/ActivityManager( 1967): Slow operation: 217ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:03:00.812 W/ActivityManager( 1967): Slow operation: 226ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+01-02 02:03:00.819 W/system_server( 1967): Long monitor contention with owner Binder:1967_E (2941) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=6 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 180ms
+01-02 02:03:00.934 W/Looper  ( 1967): Slow dispatch took 120ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:03:01.116 I/Choreographer( 2630): Skipped 41 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:01.195 W/ActivityManager( 1967): Slow operation: 60ms so far, now at getContentProviderImpl: before checkContentProviderPermission
+01-02 02:03:01.195 W/ActivityManager( 1967): Slow operation: 60ms so far, now at getContentProviderImpl: after checkContentProviderPermission
+01-02 02:03:01.195 W/ActivityManager( 1967): Slow operation: 61ms so far, now at getContentProviderImpl: incProviderCountLocked
+01-02 02:03:01.195 W/ActivityManager( 1967): Slow operation: 61ms so far, now at getContentProviderImpl: before updateOomAdj
+01-02 02:03:01.202 I/ActivityTaskManager( 1967): Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +2s535ms
+01-02 02:03:01.205 W/ActivityManager( 1967): Slow operation: 70ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:03:01.205 W/ActivityManager( 1967): Slow operation: 70ms so far, now at getContentProviderImpl: done!
+01-02 02:03:01.240 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:03:01.240 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:03:01.240 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:03:01.357 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:03:01.358 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:03:01.358 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:03:01.358 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:03:01.506 W/ActivityManager( 1967): Slow operation: 76ms so far, now at getContentProviderImpl: after updateLruProcess
+01-02 02:03:01.506 W/ActivityManager( 1967): Slow operation: 76ms so far, now at getContentProviderImpl: before updateOomAdj
+01-02 02:03:01.506 W/ActivityManager( 1967): Slow operation: 76ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:03:01.507 W/ActivityManager( 1967): Slow operation: 76ms so far, now at getContentProviderImpl: done!
+01-02 02:03:02.049 W/ActivityManager( 1967): Slow operation: 257ms so far, now at getContentProviderImpl: before checkContentProviderPermission
+01-02 02:03:02.049 W/ActivityManager( 1967): Slow operation: 258ms so far, now at getContentProviderImpl: after checkContentProviderPermission
+01-02 02:03:02.049 W/ActivityManager( 1967): Slow operation: 258ms so far, now at getContentProviderImpl: incProviderCountLocked
+01-02 02:03:02.049 W/ActivityManager( 1967): Slow operation: 258ms so far, now at getContentProviderImpl: before updateOomAdj
+01-02 02:03:02.049 W/ActivityManager( 1967): Slow operation: 258ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:03:02.049 W/ActivityManager( 1967): Slow operation: 258ms so far, now at getContentProviderImpl: done!
+01-02 02:03:02.057 W/system_server( 1967): Long monitor contention with owner Binder:1967_1A (3366) at android.app.ContentProviderHolder com.android.server.am.ActivityManagerService.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int)(ActivityManagerService.java:6714) waiters=1 in int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int) for 177ms
+01-02 02:03:02.566 W/system_server( 1967): Long monitor contention with owner Binder:1967_F (2961) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=0 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 146ms
+01-02 02:03:02.978 W/ActivityManager( 1967): Slow operation: 95ms so far, now at getContentProviderImpl: after updateLruProcess
+01-02 02:03:02.978 W/ActivityManager( 1967): Slow operation: 95ms so far, now at getContentProviderImpl: before updateOomAdj
+01-02 02:03:02.978 W/ActivityManager( 1967): Slow operation: 96ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:03:02.978 W/ActivityManager( 1967): Slow operation: 96ms so far, now at getContentProviderImpl: done!
+01-02 02:03:03.721 W/ActivityManager( 1967): Slow operation: 208ms so far, now at startProcess: returned from zygote!
+01-02 02:03:03.721 W/ActivityManager( 1967): Slow operation: 208ms so far, now at startProcess: done updating battery stats
+01-02 02:03:03.721 W/ActivityManager( 1967): Slow operation: 209ms so far, now at startProcess: building log message
+01-02 02:03:03.721 I/ActivityManager( 1967): Start proc 3680:com.google.process.gapps/u0a129 for content provider {com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ProxyGalProvider}
+01-02 02:03:03.721 W/ActivityManager( 1967): Slow operation: 209ms so far, now at startProcess: starting to update pids map
+01-02 02:03:03.722 W/ActivityManager( 1967): Slow operation: 209ms so far, now at startProcess: done updating pids map
+01-02 02:03:04.128 I/Choreographer( 2630): Skipped 32 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:04.167 W/system_server( 1967): Long monitor contention with owner Binder:1967_B (2847) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int)(ActivityManagerService.java:13909) waiters=2 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 130ms
+01-02 02:03:04.169 W/system_server( 1967): Long monitor contention with owner Binder:1967_B (2847) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int)(ActivityManagerService.java:13909) waiters=4 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiver(android.app.IApplicationThread, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 118ms
+01-02 02:03:04.174 W/system_server( 1967): Long monitor contention with owner Binder:1967_B (2847) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int)(ActivityManagerService.java:13909) waiters=7 in android.content.ComponentName com.android.server.am.ActivityManagerService$LocalService.startServiceInPackage(int, android.content.Intent, java.lang.String, boolean, java.lang.String, int, boolean) for 101ms
+01-02 02:03:04.203 W/Looper  ( 1967): Slow dispatch took 166ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:03:04.224 I/ActivityManager( 1967): Start proc 3710:com.google.android.apps.messaging/u0a131 for service {com.google.android.apps.messaging/com.google.android.apps.messaging.rcsmigration.RcsMigrationService}
+01-02 02:03:04.434 W/ActivityManager( 1967): Slow operation: 76ms so far, now at attachApplicationLocked: immediately after bindApplication
+01-02 02:03:04.435 W/ActivityManager( 1967): Slow operation: 76ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+01-02 02:03:04.439 W/ActivityManager( 1967): Slow operation: 80ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:03:04.525 I/Choreographer( 3135): Skipped 102 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:04.970 I/ActivityManager( 1967): Start proc 3758:com.google.android.apps.photos/u0a145 for broadcast {com.google.android.apps.photos/com.google.android.apps.photos.sdcard.envcache.ExternalStorageStateChangeBroadcastReceiver}
+01-02 02:03:05.111 W/ActivityManager( 1967): Slow operation: 174ms so far, now at startProcess: returned from zygote!
+01-02 02:03:05.297 W/ActivityManager( 1967): Slow operation: 212ms so far, now at attachApplicationLocked: immediately after bindApplication
+01-02 02:03:05.298 W/ActivityManager( 1967): Slow operation: 212ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+01-02 02:03:05.299 W/ActivityManager( 1967): Slow operation: 213ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:03:05.310 W/ActivityManager( 1967): Slow operation: 225ms so far, now at attachApplicationLocked: after sendPendingBroadcastsLocked
+01-02 02:03:05.311 W/system_server( 1967): Long monitor contention with owner Binder:1967_8 (2419) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=0 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 208ms
+01-02 02:03:05.311 W/ActivityManager( 1967): Slow operation: 375ms so far, now at startProcess: done updating battery stats
+01-02 02:03:05.312 W/ActivityManager( 1967): Slow operation: 375ms so far, now at startProcess: building log message
+01-02 02:03:05.312 I/ActivityManager( 1967): Start proc 3768:com.google.android.gm/u0a137 for content provider {com.google.android.gm/com.android.exchange.provider.ExchangeDirectoryProvider}
+01-02 02:03:05.312 W/ActivityManager( 1967): Slow operation: 375ms so far, now at startProcess: starting to update pids map
+01-02 02:03:05.316 W/ActivityManager( 1967): Slow operation: 379ms so far, now at startProcess: done updating pids map
+01-02 02:03:05.317 W/system_server( 1967): Long monitor contention with owner Binder:1967_8 (2419) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=3 in void com.android.server.am.ActivityManagerService.publishService(android.os.IBinder, android.content.Intent, android.os.IBinder) for 194ms
+01-02 02:03:05.324 I/Choreographer( 3135): Skipped 44 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:05.608 W/ActivityManager( 1967): Slow operation: 287ms so far, now at attachApplicationLocked: immediately after bindApplication
+01-02 02:03:05.608 W/ActivityManager( 1967): Slow operation: 287ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+01-02 02:03:05.623 W/ActivityManager( 1967): Slow operation: 301ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:03:05.624 W/ActivityManager( 1967): Slow operation: 303ms so far, now at attachApplicationLocked: after updateOomAdjLocked
+01-02 02:03:05.625 W/system_server( 1967): Long monitor contention with owner Binder:1967_8 (2419) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=4 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 466ms
+01-02 02:03:05.629 W/system_server( 1967): Long monitor contention with owner Binder:1967_8 (2419) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=6 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 449ms
+01-02 02:03:05.643 W/system_server( 1967): Long monitor contention with owner Binder:1967_8 (2419) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=8 in void com.android.server.am.ActivityManagerService.getMyMemoryState(android.app.ActivityManager$RunningAppProcessInfo) for 349ms
+01-02 02:03:05.643 W/system_server( 1967): Long monitor contention with owner Binder:1967_18 (3327) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=5 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 321ms
+01-02 02:03:05.652 W/system_server( 1967): Long monitor contention with owner Binder:1967_18 (3327) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=9 in void com.android.server.am.ActivityManagerService.dispatchUidsChanged() for 345ms
+01-02 02:03:05.653 W/Looper  ( 1967): Slow dispatch took 353ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:03:05.704 W/system_server( 1967): Long monitor contention with owner Binder:1967_18 (3327) at void com.android.server.am.ActivityManagerService.attachApplication(android.app.IApplicationThread, long)(ActivityManagerService.java:5176) waiters=9 in void com.android.server.am.ActivityManagerService.removeContentProvider(android.os.IBinder, boolean) for 138ms
+01-02 02:03:06.205 W/Looper  ( 1967): Slow dispatch took 133ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:03:06.205 W/system_server( 1967): Long monitor contention with owner Binder:1967_13 (3154) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=1 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 128ms
+01-02 02:03:06.343 I/ActivityManager( 1967): Killing 2474:com.android.settings:CryptKeeper/1000 (adj 985): empty #17
+01-02 02:03:06.485 W/system_server( 1967): Long monitor contention with owner Binder:1967_5 (2243) at void com.android.server.am.ActivityManagerService.publishService(android.os.IBinder, android.content.Intent, android.os.IBinder)(ActivityManagerService.java:14091) waiters=8 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 141ms
+01-02 02:03:06.486 W/system_server( 1967): Long monitor contention with owner Binder:1967_3 (2045) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=5 in int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 139ms
+01-02 02:03:06.486 W/system_server( 1967): Long monitor contention with owner Binder:1967_3 (2045) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=6 in void com.android.server.am.ActivityManagerService.dispatchUidsChanged() for 136ms
+01-02 02:03:06.486 W/Looper  ( 1967): Slow dispatch took 141ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:03:06.486 W/system_server( 1967): Long monitor contention with owner Binder:1967_3 (2045) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=8 in void com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied() for 124ms
+01-02 02:03:06.707 I/ActivityManager( 1967): Killing 2513:com.google.android.setupwizard/u0a110 (adj 985): empty #17
+01-02 02:03:07.143 I/Choreographer( 3135): Skipped 45 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:07.716 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=0 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 410ms
+01-02 02:03:07.716 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=1 in int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 410ms
+01-02 02:03:07.942 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=5 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 160ms
+01-02 02:03:07.945 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=8 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 127ms
+01-02 02:03:07.946 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=9 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 119ms
+01-02 02:03:08.048 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:08.141 I/PackageManager( 1967): Un-granting permission android.permission.WRITE_SETTINGS from package com.lurveta.nexa (protectionLevel=1218 flags=0x20483e44)
+01-02 02:03:08.141 I/PackageManager( 1967): Un-granting permission android.permission.REQUEST_INSTALL_PACKAGES from package com.lurveta.nexa (protectionLevel=66 flags=0x20483e44)
+01-02 02:03:08.293 W/system_server( 1967): Long monitor contention with owner Binder:1967_4 (2066) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=2 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 223ms
+01-02 02:03:08.296 W/system_server( 1967): Long monitor contention with owner Binder:1967_4 (2066) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=4 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 225ms
+01-02 02:03:08.299 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int)(ActivityManagerService.java:15557) waiters=6 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 207ms
+01-02 02:03:08.302 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int)(ActivityManagerService.java:15557) waiters=8 in boolean com.android.server.am.ActivityManagerService.isUserAMonkey() for 208ms
+01-02 02:03:08.306 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int)(ActivityManagerService.java:15557) waiters=9 in android.app.ContentProviderHolder com.android.server.am.ActivityManagerService.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int) for 210ms
+01-02 02:03:08.307 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int)(ActivityManagerService.java:15557) waiters=11 in void com.android.server.am.ActivityManagerService.publishService(android.os.IBinder, android.content.Intent, android.os.IBinder) for 203ms
+01-02 02:03:08.368 I/PackageManager.DexOptimizer( 1967): Running dexopt (dexoptNeeded=1) on: /data/app/com.lurveta.nexa-WdkGEkUvq7m8wEqLAC5d1g==/base.apk pkg=com.lurveta.nexa isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/com.lurveta.nexa-WdkGEkUvq7m8wEqLAC5d1g==/oat classLoaderContext=PCL[]
+01-02 02:03:08.372 V/installd( 1827): DexInv: --- BEGIN '/data/app/com.lurveta.nexa-WdkGEkUvq7m8wEqLAC5d1g==/base.apk' ---
+01-02 02:03:08.428 W/ActivityManager( 1967): Slow operation: 51ms so far, now at startProcess: done updating battery stats
+01-02 02:03:08.428 W/ActivityManager( 1967): Slow operation: 51ms so far, now at startProcess: building log message
+01-02 02:03:08.428 I/ActivityManager( 1967): Start proc 3959:com.android.providers.calendar/u0a60 for content provider {com.android.providers.calendar/com.android.providers.calendar.CalendarProvider2}
+01-02 02:03:08.428 W/ActivityManager( 1967): Slow operation: 51ms so far, now at startProcess: starting to update pids map
+01-02 02:03:08.429 W/ActivityManager( 1967): Slow operation: 53ms so far, now at startProcess: returned from zygote!
+01-02 02:03:08.432 W/ActivityManager( 1967): Slow operation: 55ms so far, now at startProcess: done updating pids map
+01-02 02:03:08.571 I/dex2oat ( 3972): /apex/com.android.runtime/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --resolve-startup-const-strings=true --max-image-block-size=524288 --compiler-filter=speed-profile --classpath-dir=/data/app/com.lurveta.nexa-WdkGEkUvq7m8wEqLAC5d1g== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=install
+01-02 02:03:08.577 I/ActivityManager( 1967): Killing 2682:com.google.android.deskclock/u0a143 (adj 985): empty #17
+01-02 02:03:08.908 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:09.190 W/ActivityManager( 1967): Unable to start service Intent { cmp=com.google.android.gm/com.android.email.service.AttachmentService } U=0: not found
+01-02 02:03:09.254 I/ActivityManager( 1967): Start proc 4040:com.android.carrierconfig/u0a113 for service {com.android.carrierconfig/com.android.carrierconfig.DefaultCarrierConfigService}
+01-02 02:03:10.172 I/ActivityManager( 1967): Start proc 4088:com.android.dialer/u0a106 for broadcast {com.android.dialer/com.android.dialer.app.voicemail.LegacyVoicemailNotificationReceiver}
+01-02 02:03:10.679 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: returned from zygote!
+01-02 02:03:10.680 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: done updating battery stats
+01-02 02:03:10.680 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: building log message
+01-02 02:03:10.680 I/ActivityManager( 1967): Start proc 4146:com.google.android.youtube/u0a144 for service {com.google.android.youtube/com.google.android.apps.youtube.app.common.ads.AdIdListenerService}
+01-02 02:03:10.680 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: starting to update pids map
+01-02 02:03:10.680 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: done updating pids map
+01-02 02:03:10.875 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:10.880 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:11.633 I/ActivityManager( 1967): Start proc 4243:com.android.managedprovisioning/u0a58 for broadcast {com.android.managedprovisioning/com.android.managedprovisioning.ota.PreBootListener}
+01-02 02:03:11.934 I/ActivityManager( 1967): Killing 2973:com.android.documentsui/u0a68 (adj 985): empty #17
+01-02 02:03:12.168 W/system_server( 1967): Long monitor contention with owner Binder:1967_1A (3366) at java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int)(ActivityManagerService.java:6492) waiters=1 in void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int) for 106ms
+01-02 02:03:12.169 W/system_server( 1967): Long monitor contention with owner Binder:1967_1A (3366) at java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int)(ActivityManagerService.java:6492) waiters=3 in void com.android.server.am.ActivityManagerService.publishService(android.os.IBinder, android.content.Intent, android.os.IBinder) for 105ms
+01-02 02:03:12.808 I/ActivityManager( 1967): Killing 3163:com.android.externalstorage/u0a71 (adj 985): empty #17
+01-02 02:03:13.289 I/ActivityManager( 1967): Start proc 4381:com.google.android.gms.unstable/u0a117 for service {com.google.android.gms/com.google.android.gms.droidguard.DroidGuardService}
+01-02 02:03:13.792 I/ActivityManager( 1967): Killing 3209:com.android.keychain/1000 (adj 985): empty #17
+01-02 02:03:14.125 W/dex2oat ( 3972): Verification of void com.lurveta.nexa.m4.<init>(com.lurveta.nexa.k4$a, boolean) took 224.827ms
+01-02 02:03:14.175 W/dex2oat ( 3972): Verification of void com.lurveta.nexa.nq.recordatorioBorrar(java.lang.String) took 143.235ms
+01-02 02:03:14.450 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:14.463 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:14.945 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:16.836 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-02 02:03:16.839 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@b2a720e
+01-02 02:03:17.925 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerShellCommand$IntentReceiver.performReceive(ActivityManagerShellCommand.java:691)
+01-02 02:03:17.925 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.finishReceiver(ActivityManagerService.java:15677)
+01-02 02:03:17.925 W/FastPrintWriter( 1967): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:1993)
+01-02 02:03:17.925 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2741)
+01-02 02:03:19.143 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.nearby.discovery:ACTION_INIT_MESSAGES_PATH cmp=com.google.android.gms/.nearby.discovery.service.DiscoveryService } U=0: not found
+01-02 02:03:19.624 I/ActivityManager( 1967): Start proc 4602:com.android.keychain/1000 for service {com.android.keychain/com.android.keychain.KeyChainService}
+01-02 02:03:19.733 I/ActivityManager( 1967): Killing 3241:com.android.mtp/u0a56 (adj 985): empty #17
+01-02 02:03:20.111 V/installd( 1827): DexInv: --- END '/data/app/com.lurveta.nexa-WdkGEkUvq7m8wEqLAC5d1g==/base.apk' (success) ---
+01-02 02:03:20.116 I/PackageManager( 1967): Un-granting permission android.permission.WRITE_SETTINGS from package com.lurveta.nexa (protectionLevel=1218 flags=0x20483e44)
+01-02 02:03:20.116 I/PackageManager( 1967): Un-granting permission android.permission.REQUEST_INSTALL_PACKAGES from package com.lurveta.nexa (protectionLevel=66 flags=0x20483e44)
+01-02 02:03:20.780 I/ActivityTaskManager( 1967): START u0 {flg=0x10000000 cmp=com.lurveta.nexa/.MainActivity} from uid 0
+01-02 02:03:20.936 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: returned from zygote!
+01-02 02:03:20.944 W/ActivityManager( 1967): Slow operation: 68ms so far, now at startProcess: done updating battery stats
+01-02 02:03:20.945 W/ActivityManager( 1967): Slow operation: 68ms so far, now at startProcess: building log message
+01-02 02:03:20.945 I/ActivityManager( 1967): Start proc 4722:com.lurveta.nexa/u0a146 for activity {com.lurveta.nexa/com.lurveta.nexa.MainActivity}
+01-02 02:03:20.945 W/ActivityManager( 1967): Slow operation: 68ms so far, now at startProcess: starting to update pids map
+01-02 02:03:20.945 W/ActivityManager( 1967): Slow operation: 68ms so far, now at startProcess: done updating pids map
+01-02 02:03:21.007 W/ActivityManager( 1967): Slow operation: 60ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:03:21.320 W/RenderThread( 4722): type=1400 audit(0.0:14): avc: denied { write } for name="property_service" dev="tmpfs" ino=7343 scontext=u:r:untrusted_app:s0:c146,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.lurveta.nexa
+01-02 02:03:21.752 W/ActivityManager_Network( 1967): Total time waited for network rules to get updated: 200. Uid: 10146 procStateSeq: 1 UidRec: UidRecord{24a20b u0a146 TOP  change:active|uncached procs:1 seq(1,0,1)} validateUidRec: UidRecord{87a88e8 u0a146 TOP  procs:0 seq(0,0,1)}
+01-02 02:03:21.771 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:21.855 I/ActivityManager( 1967): Start proc 4763:com.google.android.webview:webview_service/u0a130 for service {com.google.android.webview/org.chromium.android_webview.services.VariationsSeedServer}
+01-02 02:03:21.986 I/ActivityManager( 1967): Start proc 4786:com.google.android.gms.ui/u0a117 for service {com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}
+01-02 02:03:22.033 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:22.464 W/GCM     ( 2112): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+01-02 02:03:22.465 W/GCM     ( 2112): Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+01-02 02:03:22.984 I/ActivityManager( 1967): Start proc 4839:com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0/u0ai9000 for  {com.lurveta.nexa/org.chromium.content.app.SandboxedProcessService0}
+01-02 02:03:23.011 E/chromium( 4722): [ERROR:filesystem_posix.cc(89)] stat /data/user/0/com.lurveta.nexa/cache/WebView/Crashpad: No such file or directory (2)
+01-02 02:03:23.011 E/chromium( 4722): [ERROR:filesystem_posix.cc(62)] mkdir /data/user/0/com.lurveta.nexa/cache/WebView/Crashpad: No such file or directory (2)
+01-02 02:03:23.150 I/ChromeSync( 2272): [Sync,SyncIntentOperation] Handling the intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 cmp=com.google.android.gms/.chimera.GmsIntentOperationService (has extras) }.
+01-02 02:03:23.197 I/ActivityManager( 1967): Killing 3300:com.google.android.projection.gearhead:shared/u0a109 (adj 985): empty #17
+01-02 02:03:23.468 I/ActivityManager( 1967): Killing 3043:com.android.printspooler/u0a76 (adj 985): empty #17
+01-02 02:03:23.557 I/ActivityManager( 1967): Start proc 4886:com.google.android.tts/u0a142 for service {com.google.android.tts/com.google.android.tts.service.GoogleTTSService}
+01-02 02:03:23.723 I/Choreographer( 4722): Skipped 155 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:23.763 I/ChromeSync( 2272): [Persistence,AffiliationManager] One of affiliation or grouping data for android://GT_cO9HSiSuLPhT5kVNbAqHaVNvlcm0JWuvnJiAX7cVomWbCBiBnalj0nMbM0W2-oMKcknjKHHwSu8QIZeYtfQ==@com.lurveta.nexa/ was not found. Marking affiliation data as stale...
+01-02 02:03:24.102 I/ActivityTaskManager( 1967): Displayed com.lurveta.nexa/.MainActivity: +3s299ms
+01-02 02:03:24.194 I/ActivityManager( 1967): Killing 3025:com.google.android.apps.restore/u0a62 (adj 985): empty #17
+01-02 02:03:24.478 I/Choreographer( 4722): Skipped 39 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:24.658 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:25.126 I/om.lurveta.nex( 4722): Compiler allocated 7222KB to compile void com.lurveta.nexa.t8.r()
+01-02 02:03:25.154 I/om.lurveta.nex( 4722): Compiler allocated 6331KB to compile void com.lurveta.nexa.t8.r()
+01-02 02:03:25.509 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:25.778 I/Choreographer( 4722): Skipped 48 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:25.913 W/system_server( 1967): Long monitor contention with owner Binder:1967_1B (3370) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int)(ActivityManagerService.java:13909) waiters=1 in boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection) for 113ms
+01-02 02:03:26.202 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:03:26.530 I/Choreographer( 4722): Skipped 31 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:26.739 W/system_server( 1967): Long monitor contention with owner android.anim (1990) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=4 in android.view.MagnificationSpec com.android.server.wm.WindowManagerService$LocalService.getCompatibleMagnificationSpecForWindow(android.os.IBinder) for 224ms
+01-02 02:03:26.826 W/system_server( 1967): Long monitor contention with owner Binder:1967_20 (3853) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=2 in android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int) for 312ms
+01-02 02:03:26.851 W/system_server( 1967): Long monitor contention with owner Binder:1967_20 (3853) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=3 in void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int) for 337ms
+01-02 02:03:26.852 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:03:26.872 W/ActivityTaskManager( 1967): Activity top resumed state loss timeout for ActivityRecord{483a040 u0 com.lurveta.nexa/.MainActivity t6}
+01-02 02:03:26.878 W/ActivityTaskManager( 1967): Activity pause timeout for ActivityRecord{483a040 u0 com.lurveta.nexa/.MainActivity t6}
+01-02 02:03:27.287 I/chatty  ( 4722): uid=10146(com.lurveta.nexa) Chrome_InProcGp identical 2 lines
+01-02 02:03:27.341 E/Layer   ( 1772): [Surface(name=AppWindowToken{4bf50be token=Token{85eeb79 ActivityRecord{483a040 u0 com.lurveta.nexa/.MainActivity t6}}})/@0x9239a59 - animation-leash#0] No local sync point found
+01-02 02:03:27.392 E/Layer   ( 1772): [Surface(name=AppWindowToken{4bf50be token=Token{85eeb79 ActivityRecord{483a040 u0 com.lurveta.nexa/.MainActivity t6}}})/@0x9239a59 - animation-leash#0] No local sync point found
+01-02 02:03:27.541 I/Choreographer( 4722): Skipped 60 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:27.623 W/Looper  ( 1967): Slow dispatch took 147ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:03:28.169 W/system_server( 1967): Long monitor contention with owner Binder:1967_1 (1984) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=0 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 154ms
+01-02 02:03:28.874 I/Choreographer( 3135): Skipped 64 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:29.172 W/system_server( 1967): Long monitor contention with owner Binder:1967_18 (3327) at boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection)(ActivityManagerService.java:14080) waiters=0 in boolean com.android.server.am.ActivityManagerService.stopServiceToken(android.content.ComponentName, android.os.IBinder, int) for 190ms
+01-02 02:03:29.207 W/system_server( 1967): Long monitor contention with owner Binder:1967_18 (3327) at boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection)(ActivityManagerService.java:14080) waiters=2 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 101ms
+01-02 02:03:29.383 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerShellCommand$IntentReceiver.performReceive(ActivityManagerShellCommand.java:691)
+01-02 02:03:29.383 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.finishReceiver(ActivityManagerService.java:15677)
+01-02 02:03:29.383 W/FastPrintWriter( 1967): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:1993)
+01-02 02:03:29.383 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2741)
+01-02 02:03:29.752 I/ActivityManager( 1967): Killing 3417:com.android.localtransport/1000 (adj 985): empty #17
+01-02 02:03:29.938 W/Looper  ( 1967): Slow dispatch took 135ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:03:30.059 I/Choreographer( 4722): Skipped 150 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:30.158 I/ActivityManager( 1967): Killing 3483:com.google.android.apps.docs/u0a136 (adj 985): empty #17
+01-02 02:03:30.388 D/ProfileInstaller( 4722): Installing profile for com.lurveta.nexa
+01-02 02:03:30.561 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=2 in void com.android.server.am.ActivityManagerService$LocalService.updateActivityUsageStats(android.content.ComponentName, int, int, android.os.IBinder, android.content.ComponentName) for 209ms
+01-02 02:03:30.566 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=0 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 239ms
+01-02 02:03:30.594 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=4 in void com.android.server.am.ActivityManagerService.trimApplications(java.lang.String) for 236ms
+01-02 02:03:30.621 I/Choreographer( 4722): Skipped 32 frames!  The application may be doing too much work on its main thread.
+01-02 02:03:30.757 W/Looper  ( 1967): Slow dispatch took 180ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=31
+01-02 02:03:30.758 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=2 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 117ms
+01-02 02:03:31.479 W/system_server( 1967): Long monitor contention with owner PackageManager (2012) at int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int)(ActivityManagerService.java:15557) waiters=2 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 690ms
+01-02 02:03:31.497 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=2 in int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 693ms
+01-02 02:03:31.500 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=2 in void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int) for 696ms
+01-02 02:03:31.552 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=3 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 737ms
+01-02 02:03:31.552 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=4 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 708ms
+01-02 02:03:31.553 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=5 in android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int) for 625ms
+01-02 02:03:31.554 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=6 in boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection) for 471ms
+01-02 02:03:31.558 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=7 in android.app.ContentProviderHolder com.android.server.am.ActivityManagerService.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int) for 350ms
+01-02 02:03:31.562 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=8 in boolean com.android.server.am.ActivityManagerService.isAppBad(android.content.pm.ApplicationInfo) for 346ms
+01-02 02:03:32.437 W/system_server( 1967): Long monitor contention with owner Binder:1967_16 (3315) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=1 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 264ms
+01-02 02:03:32.472 W/system_server( 1967): Long monitor contention with owner Binder:1967_16 (3315) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=3 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 214ms
+01-02 02:03:32.472 W/system_server( 1967): Long monitor contention with owner Binder:1967_16 (3315) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=4 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 216ms
+01-02 02:03:32.966 W/system_server( 1967): Long monitor contention with owner Binder:1967_9 (2440) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=2 in void com.android.server.am.ActivityManagerService$5.handleMessage(android.os.Message) for 103ms
+01-02 02:03:32.981 W/system_server( 1967): Long monitor contention with owner Binder:1967_9 (2440) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=4 in void com.android.server.am.ActivityManagerService.removeContentProvider(android.os.IBinder, boolean) for 116ms
+01-02 02:03:33.280 W/system_server( 1967): Long monitor contention with owner Binder:1967_14 (3181) at android.content.ComponentName com.android.server.am.ActivityManagerService.startService(android.app.IApplicationThread, android.content.Intent, java.lang.String, boolean, java.lang.String, int)(ActivityManagerService.java:13909) waiters=5 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 177ms
+01-02 02:03:33.281 W/system_server( 1967): Long monitor contention with owner Binder:1967_1C (3848) at void com.android.server.am.ActivityManagerService.finishReceiver(android.os.IBinder, int, java.lang.String, android.os.Bundle, boolean, int)(ActivityManagerService.java:15663) waiters=4 in void com.android.server.am.ActivityManagerService.removeContentProviderExternalUnchecked(java.lang.String, android.os.IBinder, int) for 159ms
+01-02 02:03:33.460 I/ActivityManager( 1967): Start proc 5121:com.google.android.apps.messaging:rcs/u0a131 for broadcast {com.google.android.apps.messaging/com.google.android.ims.library.phenotype.PhenotypeConfigurationReceiver}
+01-02 02:03:33.742 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerShellCommand$IntentReceiver.performReceive(ActivityManagerShellCommand.java:691)
+01-02 02:03:33.742 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.finishReceiver(ActivityManagerService.java:15677)
+01-02 02:03:33.742 W/FastPrintWriter( 1967): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:1993)
+01-02 02:03:33.742 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2741)
+01-02 02:03:41.112 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-02 02:03:41.114 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@7e2be54
+01-02 02:03:41.885 I/ActivityManager( 1967): Start proc 5427:com.google.android.apps.enterprise.dmagent/u0a126 for broadcast {com.google.android.apps.enterprise.dmagent/com.google.android.apps.enterprise.dmagent.AndroidIdReceiver}
+01-02 02:03:42.092 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerShellCommand$IntentReceiver.performReceive(ActivityManagerShellCommand.java:691)
+01-02 02:03:42.092 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.finishReceiver(ActivityManagerService.java:15677)
+01-02 02:03:42.092 W/FastPrintWriter( 1967): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:1993)
+01-02 02:03:42.092 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2741)
+01-02 02:03:42.381 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=2 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 171ms
+01-02 02:03:42.382 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=5 in int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 155ms
+01-02 02:03:42.383 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=6 in boolean com.android.server.am.ActivityManagerService.isAppBad(android.content.pm.ApplicationInfo) for 154ms
+01-02 02:03:42.386 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=7 in boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection) for 134ms
+01-02 02:03:43.958 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:44.142 W/Binder  ( 1967): 	at com.android.server.am.ActivityManagerService.getProviderMimeType(ActivityManagerService.java:7667)
+01-02 02:03:44.142 W/Binder  ( 1967): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:3205)
+01-02 02:03:44.142 W/Binder  ( 1967): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2741)
+01-02 02:03:45.171 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+01-02 02:03:45.172 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 (has extras) } to com.android.musicfx/.Compatibility$Receiver
+01-02 02:03:45.172 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 (has extras) } to com.google.android.apps.enterprise.dmagent/.AppUpdateReceiver
+01-02 02:03:45.172 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+01-02 02:03:45.172 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+01-02 02:03:45.173 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+01-02 02:03:45.174 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+01-02 02:03:45.174 W/BroadcastQueue( 1967): Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.lurveta.nexa flg=0x4000010 (has extras) } to com.google.android.ims/.receivers.RcsAutoStartReceiver
+01-02 02:03:45.187 I/ActivityManager( 1967): Start proc 5488:com.google.android.packageinstaller/u0a73 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver}
+01-02 02:03:45.460 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerShellCommand$IntentReceiver.performReceive(ActivityManagerShellCommand.java:691)
+01-02 02:03:45.460 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.finishReceiver(ActivityManagerService.java:15677)
+01-02 02:03:45.460 W/FastPrintWriter( 1967): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:1993)
+01-02 02:03:45.460 W/FastPrintWriter( 1967): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2741)
+01-02 02:03:46.725 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-02 02:03:46.727 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@4cda4d1
+01-02 02:03:47.405 I/ActivityManager( 1967): Start proc 5539:com.google.android.apps.pixelmigrate/u0a116 for broadcast {com.google.android.apps.pixelmigrate/com.google.android.apps.pixelmigrate.component.PhenotypeUpdateReceiver}
+01-02 02:03:47.656 I/ActivityManager( 1967): Start proc 5613:com.google.android.projection.gearhead:shared/u0a109 for broadcast {com.google.android.projection.gearhead/com.google.android.gearhead.common.phenotype.PhenotypeCommitter$CommitRequestReceiver}
+01-02 02:03:47.981 I/ActivityManager( 1967): Killing 2567:com.android.settings/1000 (adj 985): empty #17
+01-02 02:03:47.992 I/ActivityManager( 1967): Start proc 5644:com.google.android.apps.docs/u0a136 for broadcast {com.google.android.apps.docs/com.google.android.libraries.internal.growth.growthkit.internal.experiments.impl.PhenotypeBroadcastReceiver}
+01-02 02:03:48.088 W/ActivityManager( 1967): setHasOverlayUi called on unknown pid: 2567
+01-02 02:03:48.149 I/ActivityManager( 1967): Start proc 5667:com.google.android.gms:car/u0a117 for service {com.google.android.gms/com.google.android.gms.car.CarService}
+01-02 02:03:48.490 W/ActivityManager( 1967): Unable to start service Intent { act=local_action cmp=com.google.android.gms/.car.InCallService2 } U=0: not found
+01-02 02:03:48.508 I/ActivityManager( 1967): Killing 3680:com.google.process.gapps/u0a129 (adj 985): empty #17
+01-02 02:03:48.560 I/ActivityManager( 1967): Killing 4040:com.android.carrierconfig/u0a113 (adj 985): empty #17
+01-02 02:03:48.575 I/ActivityManager( 1967): Start proc 5731:com.google.android.configupdater/u0a103 for broadcast {com.google.android.configupdater/com.google.android.configupdater.PhenotypeBroadcastReceiver}
+01-02 02:03:48.640 I/ActivityManager( 1967): Killing 4243:com.android.managedprovisioning/u0a58 (adj 985): empty #17
+01-02 02:03:49.840 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:49.894 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:50.372 I/ActivityManager( 1967): Start proc 5775:com.google.android.setupwizard/u0a110 for service {com.google.android.setupwizard/com.google.android.setupwizard.logging.ClearcutLogsUploaderService}
+01-02 02:03:50.589 I/ActivityManager( 1967): Killing 4146:com.google.android.youtube/u0a144 (adj 985): empty #17
+01-02 02:03:51.610 I/ActivityManager( 1967): Start proc 5824:com.android.settings/1000 for broadcast {com.android.settings/com.android.settings.SettingsInitialize}
+01-02 02:03:52.703 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-02 02:03:52.704 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@93205d7
+01-02 02:03:54.768 I/ActivityManager( 1967): Posting BOOT_COMPLETED user #0
+01-02 02:03:55.791 I/ActivityManager( 1967): Start proc 5871:com.google.android.calendar/u0a141 for broadcast {com.google.android.calendar/com.google.android.calendar.SyncUpgradeReceiver}
+01-02 02:03:56.041 I/ActivityManager( 1967): Killing 3758:com.google.android.apps.photos/u0a145 (adj 985): empty #17
+01-02 02:03:56.053 I/ActivityManager( 1967): Start proc 5923:com.android.camera2/u0a133 for broadcast {com.android.camera2/com.android.camera.DisableCameraReceiver}
+01-02 02:03:56.110 I/ActivityManager( 1967): Killing 4602:com.android.keychain/1000 (adj 985): empty #17
+01-02 02:03:56.119 I/ActivityManager( 1967): Start proc 5949:com.android.contacts/u0a111 for broadcast {com.android.contacts/com.android.contacts.interactions.OnBootOrUpgradeReceiver}
+01-02 02:03:56.155 W/Binder  ( 1967): 	at com.android.server.am.ActivityManagerService.getProviderMimeType(ActivityManagerService.java:7667)
+01-02 02:03:56.155 W/Binder  ( 1967): 	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:3205)
+01-02 02:03:56.155 W/Binder  ( 1967): 	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2741)
+01-02 02:03:56.157 I/ActivityManager( 1967): Killing 3194:com.android.cellbroadcastreceiver/u0a61 (adj 985): empty #17
+01-02 02:03:56.179 I/ActivityManager( 1967): Start proc 5971:com.android.dynsystem/1000 for broadcast {com.android.dynsystem/com.android.dynsystem.BootCompletedReceiver}
+01-02 02:03:56.311 I/ActivityManager( 1967): Killing 4763:com.google.android.webview:webview_service/u0a130 (adj 985): empty #17
+01-02 02:03:56.328 I/ActivityManager( 1967): Start proc 5993:com.android.managedprovisioning/u0a58 for broadcast {com.android.managedprovisioning/com.android.managedprovisioning.preprovisioning.BootReminder}
+01-02 02:03:56.346 I/ActivityManager( 1967): Killing 5488:com.google.android.packageinstaller/u0a73 (adj 985): empty #17
+01-02 02:03:56.355 I/ActivityManager( 1967): Start proc 6013:com.android.nfc/1027 for broadcast {com.android.nfc/com.android.nfc.NfcBootCompletedReceiver}
+01-02 02:03:56.385 I/ActivityManager( 1967): Killing 6013:com.android.nfc/1027 (adj 0): change com.android.nfc
+01-02 02:03:56.409 I/ActivityManager( 1967): Start proc 6033:com.android.omadm.service/u0a115 for broadcast {com.android.omadm.service/com.android.omadm.service.DMIntentReceiver}
+01-02 02:03:56.422 I/ActivityManager( 1967): Killing 3768:com.google.android.gm/u0a137 (adj 985): empty #17
+01-02 02:03:56.485 I/ActivityManager( 1967): Killing 5539:com.google.android.apps.pixelmigrate/u0a116 (adj 985): empty #17
+01-02 02:03:56.597 I/ActivityManager( 1967): Start proc 6061:com.android.traceur/u0a81 for broadcast {com.android.traceur/com.android.traceur.Receiver}
+01-02 02:03:56.638 I/ActivityManager( 1967): Killing 5613:com.google.android.projection.gearhead:shared/u0a109 (adj 985): empty #17
+01-02 02:03:56.649 I/ActivityManager( 1967): Start proc 6083:com.google.android.angle/u0a108 for broadcast {com.google.android.angle/com.android.angle.common.Receiver}
+01-02 02:03:56.708 I/ActivityManager( 1967): Killing 5667:com.google.android.gms:car/u0a117 (adj 985): empty #17
+01-02 02:03:56.747 W/ActivityManager( 1967): Failure disconnecting service com.google.android.projection.gearhead/com.google.android.gearhead.service.SharedService to connection android.os.BinderProxy@aeaf052 (in com.google.android.projection.gearhead:shared)
+01-02 02:03:56.747 W/ActivityManager( 1967): android.os.DeadObjectException
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at android.os.BinderProxy.transact(BinderProxy.java:510)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at android.app.IServiceConnection$Stub$Proxy.connected(IServiceConnection.java:129)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at com.android.server.am.ActiveServices.bringDownServiceLocked(ActiveServices.java:2896)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at com.android.server.am.ActiveServices.bringDownServiceIfNeededLocked(ActiveServices.java:2877)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:3164)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:3547)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:13694)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3596)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3748)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1504)
+01-02 02:03:56.747 W/ActivityManager( 1967): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:620)
+01-02 02:03:56.748 W/ActivityManager( 1967): Exception when unbinding service com.google.android.gms/.car.CarService
+01-02 02:03:56.748 W/ActivityManager( 1967): android.os.DeadObjectException
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at android.os.BinderProxy.transactNative(Native Method)
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at android.os.BinderProxy.transact(BinderProxy.java:510)
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at android.app.IApplicationThread$Stub$Proxy.scheduleUnbindService(IApplicationThread.java:1612)
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at com.android.server.am.ActiveServices.removeConnectionLocked(ActiveServices.java:3146)
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at com.android.server.am.ActiveServices.killServicesLocked(ActiveServices.java:3547)
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.cleanUpApplicationRecordLocked(ActivityManagerService.java:13694)
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.handleAppDiedLocked(ActivityManagerService.java:3596)
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService.appDiedLocked(ActivityManagerService.java:3748)
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at com.android.server.am.ActivityManagerService$AppDeathRecipient.binderDied(ActivityManagerService.java:1504)
+01-02 02:03:56.748 W/ActivityManager( 1967): 	at android.os.BinderProxy.sendDeathNotice(BinderProxy.java:620)
+01-02 02:03:56.868 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.CoreSettingsObserver.onChange(boolean)(CoreSettingsObserver.java:106) waiters=3 in void com.android.server.am.ActivityManagerService.removeContentProvider(android.os.IBinder, boolean) for 101ms
+01-02 02:03:56.874 W/Looper  ( 1967): Slow dispatch took 125ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:03:56.878 I/ActivityManager( 1967): Start proc 6113:com.android.cellbroadcastreceiver/u0a61 for broadcast {com.android.cellbroadcastreceiver/com.android.cellbroadcastreceiver.CellBroadcastReceiver}
+01-02 02:03:56.899 I/ActivityManager( 1967): Start proc 6128:com.google.android.apps.maps/u0a140 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.navigation.service.detection.StartDetectionReceiver}
+01-02 02:03:57.638 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:57.649 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:57.661 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:57.664 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:57.668 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:57.671 I/ActivityManager( 1967): Killing 5644:com.google.android.apps.docs/u0a136 (adj 985): empty #17
+01-02 02:03:57.786 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:03:57.847 I/ActivityManager( 1967): Start proc 6194:com.google.android.apps.photos/u0a145 for broadcast {com.google.android.apps.photos/com.google.android.apps.photos.backup.freestorage.full.PixelOfferReceiver}
+01-02 02:03:57.981 I/ActivityManager( 1967): Killing 5775:com.google.android.setupwizard/u0a110 (adj 985): empty #17
+01-02 02:03:58.072 I/ActivityManager( 1967): Start proc 6232:com.google.android.apps.wallpaper/u0a105 for broadcast {com.google.android.apps.wallpaper/com.android.wallpaper.module.RotationWallpaperMoveReceiver}
+01-02 02:03:58.352 I/ActivityManager( 1967): Killing 5923:com.android.camera2/u0a133 (adj 985): empty #17
+01-02 02:03:58.362 I/ActivityManager( 1967): Start proc 6277:com.google.android.deskclock/u0a143 for broadcast {com.google.android.deskclock/com.android.deskclock.AlarmInitReceiver}
+01-02 02:03:58.465 I/ActivityManager( 1967): Killing 5949:com.android.contacts/u0a111 (adj 985): empty #17
+01-02 02:03:58.477 I/ActivityManager( 1967): Start proc 6306:com.google.android.gm/u0a137 for broadcast {com.google.android.gm/com.google.android.gm.GoogleMailDeviceStartupReceiver}
+01-02 02:03:58.638 I/ActivityManager( 1967): Killing 4786:com.google.android.gms.ui/u0a117 (adj 985): empty #17
+01-02 02:03:58.850 W/ActivityManager( 1967): Unable to start service Intent { cmp=com.google.android.gm/com.android.email.service.AttachmentService } U=0: not found
+01-02 02:03:58.950 I/ActivityManager( 1967): Killing 6306:com.google.android.gm/u0a137 (adj 0): change com.google.android.gm
+01-02 02:03:58.951 W/ActivityManager( 1967): Scheduling restart of crashed service com.google.android.gm/com.android.email.job.UpgradeJob$UpgradeJobService in 1000ms
+01-02 02:03:58.951 W/ActivityManager( 1967): Scheduling restart of crashed service com.google.android.gm/.job.GmailInitialSetupJob$GmailInitialSetupJobService in 11000ms
+01-02 02:03:59.025 I/ActivityManager( 1967): Start proc 6355:com.google.android.gm/u0a137 for content provider {com.google.android.gm/com.android.exchange.provider.ExchangeDirectoryProvider}
+01-02 02:03:59.143 W/ActivityManager( 1967): Slow operation: 83ms so far, now at attachApplicationLocked: immediately after bindApplication
+01-02 02:03:59.143 W/ActivityManager( 1967): Slow operation: 83ms so far, now at attachApplicationLocked: after updateLruProcessLocked
+01-02 02:03:59.145 W/ActivityManager( 1967): Slow operation: 85ms so far, now at attachApplicationLocked: after mServices.attachApplicationLocked
+01-02 02:03:59.177 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-02 02:03:59.208 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@69d406a
+01-02 02:03:59.212 I/ActivityManager( 1967): Start proc 6380:com.android.chrome/u0a135 for service {com.android.chrome/org.chromium.chrome.browser.customtabs.CustomTabsConnectionService}
+01-02 02:03:59.372 I/ActivityManager( 1967): Killing 5971:com.android.dynsystem/1000 (adj 985): empty #17
+01-02 02:03:59.473 I/ActivityManager( 1967): Start proc 6421:com.google.android.onetimeinitializer/u0a112 for broadcast {com.google.android.onetimeinitializer/com.google.android.onetimeinitializer.OneTimeInitializerReceiver}
+01-02 02:03:59.565 I/ActivityManager( 1967): Killing 5427:com.google.android.apps.enterprise.dmagent/u0a126 (adj 925): change com.google.android.apps.enterprise.dmagent
+01-02 02:03:59.648 W/ActivityManager( 1967): Slow operation: 59ms so far, now at startProcess: done updating battery stats
+01-02 02:03:59.648 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: building log message
+01-02 02:03:59.648 I/ActivityManager( 1967): Start proc 6448:com.google.android.packageinstaller/u0a73 for broadcast {com.google.android.packageinstaller/com.android.packageinstaller.TemporaryFileManager}
+01-02 02:03:59.648 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: starting to update pids map
+01-02 02:03:59.648 W/ActivityManager( 1967): Slow operation: 60ms so far, now at startProcess: done updating pids map
+01-02 02:03:59.719 W/ActivityManager( 1967): Unable to start service Intent { cmp=com.google.android.gm/com.android.email.service.AttachmentService } U=0: not found
+01-02 02:04:00.920 I/ActivityManager( 1967): Killing 5993:com.android.managedprovisioning/u0a58 (adj 985): empty #17
+01-02 02:04:00.978 I/ActivityManager( 1967): Killing 4381:com.google.android.gms.unstable/u0a117 (adj 985): empty #17
+01-02 02:04:01.012 I/ActivityManager( 1967): Start proc 6490:com.google.android.projection.gearhead:shared/u0a109 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.app.fzero.FzeroReceiver}
+01-02 02:04:01.161 I/ActivityManager( 1967): Killing 6033:com.android.omadm.service/u0a115 (adj 985): empty #17
+01-02 02:04:01.322 I/ActivityManager( 1967): Killing 5824:com.android.settings/1000 (adj 985): empty #17
+01-02 02:04:01.332 I/ActivityManager( 1967): Start proc 6526:com.google.android.projection.gearhead:projection/u0a109 for broadcast {com.google.android.projection.gearhead/com.google.android.apps.auto.components.notifications.listener.impl.BootReceiver}
+01-02 02:04:01.520 I/ActivityManager( 1967): Start proc 6553:com.google.android.gms:car/u0a117 for service {com.google.android.gms/com.google.android.gms.car.CarService}
+01-02 02:04:01.664 I/ActivityManager( 1967): Start proc 6588:com.google.android.gms.ui/u0a117 for service {com.google.android.gms/com.google.android.gms.chimera.UiIntentOperationService}
+01-02 02:04:01.799 I/ActivityManager( 1967): Killing 6061:com.android.traceur/u0a81 (adj 985): empty #17
+01-02 02:04:01.817 I/ActivityManager( 1967): Start proc 6620:com.google.android.setupwizard/u0a110 for broadcast {com.google.android.setupwizard/com.google.android.setupwizard.deferred.ComponentStateMitigationReceiver}
+01-02 02:04:01.889 W/ActivityManager( 1967): Slow operation: 57ms so far, now at startProcess: returned from zygote!
+01-02 02:04:01.893 W/ActivityManager( 1967): Slow operation: 61ms so far, now at startProcess: done updating battery stats
+01-02 02:04:01.893 W/ActivityManager( 1967): Slow operation: 61ms so far, now at startProcess: building log message
+01-02 02:04:01.893 I/ActivityManager( 1967): Start proc 6642:com.google.android.gms.unstable/u0a117 for service {com.google.android.gms/com.google.android.gms.droidguard.DroidGuardService}
+01-02 02:04:01.893 W/ActivityManager( 1967): Slow operation: 61ms so far, now at startProcess: starting to update pids map
+01-02 02:04:01.893 W/ActivityManager( 1967): Slow operation: 61ms so far, now at startProcess: done updating pids map
+01-02 02:04:01.948 I/ActivityManager( 1967): Killing 6083:com.google.android.angle/u0a108 (adj 985): empty #17
+01-02 02:04:01.961 I/ActivityManager( 1967): Start proc 6671:com.google.process.gapps/u0a129 for broadcast {com.google.android.syncadapters.contacts/com.google.android.syncadapters.contacts.ContactsSyncAdapterBroadcastReceiver}
+01-02 02:04:02.066 I/ActivityManager( 1967): Start proc 6704:com.google.android.videos/u0a127 for broadcast {com.google.android.videos/com.google.android.apps.play.movies.common.service.pinning.TransferService$Receiver}
+01-02 02:04:02.074 I/ActivityManager( 1967): Killing 6113:com.android.cellbroadcastreceiver/u0a61 (adj 985): empty #17
+01-02 02:04:02.205 W/ActivityManager( 1967): Unable to start service Intent { act=local_action cmp=com.google.android.gms/.car.InCallService2 } U=0: not found
+01-02 02:04:02.233 I/ActivityManager( 1967): Killing 6128:com.google.android.apps.maps/u0a140 (adj 985): empty #17
+01-02 02:04:02.323 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.nearby.discovery:ACTION_INIT_MESSAGES_PATH cmp=com.google.android.gms/.nearby.discovery.service.DiscoveryService } U=0: not found
+01-02 02:04:02.452 W/ActivityManager( 1967): Unable to start service Intent { act=com.android.vending.contentfilters.IContentFiltersService.BIND pkg=com.android.vending } U=0: not found
+01-02 02:04:02.721 W/Looper  ( 1967): Slow dispatch took 109ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=31
+01-02 02:04:03.645 I/ActivityManager( 1967): Killing 5121:com.google.android.apps.messaging:rcs/u0a131 (adj 985): empty #17
+01-02 02:04:03.673 I/ActivityManager( 1967): Start proc 6840:com.google.android.youtube/u0a144 for broadcast {com.google.android.youtube/com.google.android.libraries.youtube.mdx.background.MdxBackgroundScanBootReceiver}
+01-02 02:04:03.802 W/Looper  ( 1967): Slow dispatch took 100ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:04:03.803 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:04:04.567 I/ActivityManager( 1967): Killing 6232:com.google.android.apps.wallpaper/u0a105 (adj 985): empty #17
+01-02 02:04:04.602 I/ActivityManager( 1967): Finished processing BOOT_COMPLETED for u0
+01-02 02:04:04.836 I/ActivityManager( 1967): Killing 5871:com.google.android.calendar/u0a141 (adj 985): empty #17
+01-02 02:04:06.946 I/ActivityManager( 1967): Start proc 6989:com.google.android.calendar/u0a141 for broadcast {com.google.android.calendar/com.google.android.apps.calendar.config.phenotypesupport.broadcast.PhenotypeBroadcastReceiver}
+01-02 02:04:07.228 I/ActivityManager( 1967): Start proc 7037:com.google.android.apps.maps/u0a140 for broadcast {com.google.android.apps.maps/com.google.android.apps.gmm.ugc.ataplace.AtAPlaceService}
+01-02 02:04:07.443 I/ActivityManager( 1967): Killing 5731:com.google.android.configupdater/u0a103 (adj 985): empty #17
+01-02 02:04:07.521 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:04:07.570 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:04:08.926 I/ActivityManager( 1967): Killing 6277:com.google.android.deskclock/u0a143 (adj 985): empty #17
+01-02 02:04:09.848 I/ActivityManager( 1967): Killing 6380:com.android.chrome/u0a135 (adj 985): empty #17
+01-02 02:04:13.403 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.c2dm.intent.REGISTRATION pkg=com.google.android.apps.maps } U=0: not found
+01-02 02:04:16.048 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:04:16.057 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:04:21.370 I/ActivityManager( 1967): Killing 6421:com.google.android.onetimeinitializer/u0a112 (adj 975): empty #17
+01-02 02:04:21.522 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:04:23.080 I/om.lurveta.nex( 4722): Compiler allocated 5751KB to compile java.lang.String com.lurveta.nexa.uh.r(java.lang.String)
+01-02 02:04:23.120 I/Choreographer( 4722): Skipped 31 frames!  The application may be doing too much work on its main thread.
+01-02 02:04:23.200 I/om.lurveta.nex( 4722): Compiler allocated 5587KB to compile java.lang.String com.lurveta.nexa.uh.r(java.lang.String)
+01-02 02:04:23.806 I/Choreographer( 4722): Skipped 40 frames!  The application may be doing too much work on its main thread.
+01-02 02:04:27.471 I/ActivityManager( 1967): Killing 6448:com.google.android.packageinstaller/u0a73 (adj 975): empty #17
+01-02 02:04:29.955 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:04:31.098 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN flg=0x10040000 cmp=com.android.dialer/com.android.incallui.InCallActivity (has extras)} from uid 10106
+01-02 02:04:31.264 W/system_server( 1967): Long monitor contention with owner Binder:1967_B (2847) at int com.android.server.wm.ActivityStarter.startActivityMayWait(android.app.IApplicationThread, int, java.lang.String, int, int, android.content.Intent, java.lang.String, android.service.voice.IVoiceInteractionSession, com.android.internal.app.IVoiceInteractor, android.os.IBinder, java.lang.String, int, int, android.app.ProfilerInfo, android.app.WaitResult, android.content.res.Configuration, com.android.server.wm.SafeActivityOptions, boolean, int, com.android.server.wm.TaskRecord, java.lang.String, boolean, com.android.server.am.PendingIntentRecord, boolean)(ActivityStarter.java:1217) waiters=2 in void com.android.server.wm.WindowManagerService.reportSystemGestureExclusionChanged(com.android.server.wm.Session, android.view.IWindow, java.util.List) for 145ms
+01-02 02:04:31.278 W/ActivityManager( 1967): Slow operation: 135ms so far, now at getContentProviderImpl: after updateLruProcess
+01-02 02:04:31.278 W/ActivityManager( 1967): Slow operation: 135ms so far, now at getContentProviderImpl: before updateOomAdj
+01-02 02:04:31.314 W/ActivityManager( 1967): Slow operation: 172ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:04:31.314 W/ActivityManager( 1967): Slow operation: 172ms so far, now at getContentProviderImpl: done!
+01-02 02:04:32.502 I/Choreographer( 4722): Skipped 36 frames!  The application may be doing too much work on its main thread.
+01-02 02:04:33.792 I/Choreographer( 4088): Skipped 60 frames!  The application may be doing too much work on its main thread.
+01-02 02:04:33.930 I/ActivityTaskManager( 1967): Displayed com.android.dialer/com.android.incallui.InCallActivity: +2s706ms
+01-02 02:04:35.329 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:04:37.339 I/ActivityManager( 1967): Start proc 7358:com.google.android.apps.messaging:rcs/u0a131 for broadcast {com.google.android.apps.messaging/com.google.android.ims.library.phenotype.PhenotypeConfigurationReceiver}
+01-02 02:04:37.787 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:04:37.813 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-02 02:04:37.815 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@f8a5835
+01-02 02:04:38.488 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.drive.ApiService.RESET_AFTER_BOOT flg=0x4 cmp=com.google.android.gms/.drive.api.ApiService (has extras) } U=0: not found
+01-02 02:04:38.613 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-02 02:04:38.614 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@1f5fa82
+01-02 02:04:39.971 W/system_server( 1967): Long monitor contention with owner Binder:1967_C (2885) at boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection)(ActivityManagerService.java:14080) waiters=3 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 102ms
+01-02 02:04:40.942 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=0 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiver(android.app.IApplicationThread, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 531ms
+01-02 02:04:40.943 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=1 in void com.android.server.am.ActivityManagerService.publishService(android.os.IBinder, android.content.Intent, android.os.IBinder) for 508ms
+01-02 02:04:40.955 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=3 in java.lang.String com.android.server.am.ActivityManagerService.checkContentProviderAccess(java.lang.String, int) for 446ms
+01-02 02:04:40.960 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=4 in boolean com.android.server.am.ActivityManagerService.unbindService(android.app.IServiceConnection) for 449ms
+01-02 02:04:40.969 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:04:40.970 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=8 in void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int) for 276ms
+01-02 02:04:40.984 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=6 in boolean com.android.server.am.ActivityManagerService.isAppStartModeDisabled(int, java.lang.String) for 406ms
+01-02 02:04:40.984 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=10 in void com.android.server.am.ActivityManagerService$LocalService.scheduleAppGcs() for 136ms
+01-02 02:04:40.984 W/system_server( 1967): Long monitor contention with owner Binder:1967_A (2510) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=11 in int com.android.server.am.ActivityManagerService.broadcastIntent(android.app.IApplicationThread, android.content.Intent, java.lang.String, android.content.IIntentReceiver, int, java.lang.String, android.os.Bundle, java.lang.String[], int, android.os.Bundle, boolean, boolean, int) for 129ms
+01-02 02:04:41.382 W/ActivityManager( 1967): Unable to start service Intent { act=com.google.android.gms.auth.key.retrieval.service.START pkg=com.google.android.gms } U=0: not found
+01-02 02:04:41.384 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@c8e4ba9
+01-02 02:04:41.724 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:04:41.819 W/Looper  ( 1967): Slow dispatch took 116ms android.ui h=com.android.server.policy.PhoneWindowManager$PolicyHandler c=com.android.server.policy.-$$Lambda$PhoneWindowManager$DisplayHomeButtonHandler$ljCIzo7y96OZCYYMVaAi6LAwRAE@5736566 m=0
+01-02 02:04:42.149 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:04:42.414 I/ActivityManager( 1967): Start proc 7490:com.android.calllogbackup/u0a54 for broadcast {com.android.calllogbackup/com.android.calllogbackup.CallLogChangeReceiver}
+01-02 02:04:42.486 I/ActivityManager( 1967): Killing 6194:com.google.android.apps.photos/u0a145 (adj 975): empty #17
+01-02 02:04:43.922 I/ActivityManager( 1967): Killing 6526:com.google.android.projection.gearhead:projection/u0a109 (adj 975): empty #17
+01-02 02:04:44.335 I/ActivityManager( 1967): Killing 6553:com.google.android.gms:car/u0a117 (adj 985): empty #17
+01-02 02:04:44.393 W/ActivityManager( 1967): Scheduling restart of crashed service com.google.android.gms/.car.CarService in 1000ms
+01-02 02:04:45.406 I/ActivityManager( 1967): Start proc 7512:com.google.android.gms:car/u0a117 for service {com.google.android.gms/com.google.android.gms.car.CarService}
+01-02 02:04:45.935 W/ActivityManager( 1967): Unable to start service Intent { act=local_action cmp=com.google.android.gms/.car.InCallService2 } U=0: not found
+01-02 02:04:46.014 I/ActivityManager( 1967): Killing 6490:com.google.android.projection.gearhead:shared/u0a109 (adj 985): empty #17
+01-02 02:04:46.205 W/ActivityManager( 1967): Unbind failed: could not find connection for android.os.BinderProxy@9b12b53
+01-02 02:04:46.983 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:04:56.343 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:04:57.163 I/Choreographer( 4722): Skipped 31 frames!  The application may be doing too much work on its main thread.
+01-02 02:04:57.307 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN flg=0x10040000 cmp=com.android.dialer/com.android.incallui.InCallActivity (has extras)} from uid 10106
+01-02 02:04:58.148 I/Choreographer( 4088): Skipped 31 frames!  The application may be doing too much work on its main thread.
+01-02 02:04:58.199 I/ActivityTaskManager( 1967): Displayed com.android.dialer/com.android.incallui.InCallActivity: +852ms
+01-02 02:05:02.959 I/ActivityManager( 1967): Start proc 7699:com.google.android.apps.wallpaper/u0a105 for broadcast {com.google.android.apps.wallpaper/com.android.wallpaper.module.DailyLoggingAlarmReceiver}
+01-02 02:05:03.054 I/ActivityManager( 1967): Killing 6620:com.google.android.setupwizard/u0a110 (adj 985): empty #17
+01-02 02:05:04.451 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:05:06.687 W/ActivityManager( 1967): Background start not allowed: service Intent { cmp=com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService } to com.google.android.apps.messaging/.shared.datamodel.action.execution.ActionExecutorImpl$EmptyService from pid=3710 uid=10131 pkg=com.google.android.apps.messaging startFg?=false
+01-02 02:05:07.083 W/system_server( 1967): Long monitor contention with owner android.anim (1990) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=3 in int com.android.server.wm.WindowManagerService$LocalService.getDisplayIdForWindow(android.os.IBinder) for 191ms
+01-02 02:05:07.085 W/system_server( 1967): Long monitor contention with owner android.anim (1990) at void com.android.server.wm.WindowSurfacePlacer.lambda$new$0$WindowSurfacePlacer()(WindowSurfacePlacer.java:61) waiters=2 in com.android.server.wm.WindowProcessController com.android.server.wm.ActivityTaskManagerService$LocalService.getTopApp() for 210ms
+01-02 02:05:07.129 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:05:07.494 W/Looper  ( 1967): Slow dispatch took 123ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=31
+01-02 02:05:08.208 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:05:08.440 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:05:13.360 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:05:15.106 I/Choreographer( 4722): Skipped 41 frames!  The application may be doing too much work on its main thread.
+01-02 02:05:23.168 I/Telecom ( 1967): Event: RecordEntry TC@3: REQUEST_REJECT, com.lurveta.nexa: TSI.eC@AT0
+01-02 02:05:23.316 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:05:23.907 I/Choreographer( 4722): Skipped 44 frames!  The application may be doing too much work on its main thread.
+01-02 02:05:24.535 I/Choreographer( 4722): Skipped 36 frames!  The application may be doing too much work on its main thread.
+01-02 02:05:28.912 W/AppOps  ( 1967): Noting op not finished: uid 10146 pkg com.lurveta.nexa code 27 time=1798855523172 duration=0
+01-02 02:05:35.212 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:05:35.216 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:05:40.013 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:05:41.787 I/Choreographer( 4722): Skipped 36 frames!  The application may be doing too much work on its main thread.
+01-02 02:05:44.269 I/ActivityManager( 1967): Killing 6671:com.google.process.gapps/u0a129 (adj 985): empty #17
+01-02 02:05:53.362 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:05:53.476 W/system_server( 1967): Long monitor contention with owner ActivityManager (1995) at void com.android.server.am.BroadcastQueue.processNextBroadcast(boolean)(BroadcastQueue.java:948) waiters=1 in boolean com.android.server.am.ActivityManagerService.isUserAMonkey() for 168ms
+01-02 02:05:54.344 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN flg=0x10040000 cmp=com.android.dialer/com.android.incallui.InCallActivity (has extras)} from uid 10106
+01-02 02:05:55.285 I/ActivityTaskManager( 1967): Displayed com.android.dialer/com.android.incallui.InCallActivity: +885ms
+01-02 02:05:55.715 W/Looper  ( 1967): Slow dispatch took 181ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=53
+01-02 02:06:01.224 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:06:03.711 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:06:04.904 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:06:05.074 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:06:10.133 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:06:18.518 I/WindowManager( 1967): interceptKeyBeforeQueueing: CALL key-down while ringing: Answer the call!
+01-02 02:06:18.598 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:06:27.074 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:06:30.693 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:06:30.696 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:06:35.818 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:06:44.129 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:06:45.189 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN flg=0x10040000 cmp=com.android.dialer/com.android.incallui.InCallActivity (has extras)} from uid 10106
+01-02 02:06:46.294 I/ActivityTaskManager( 1967): Displayed com.android.dialer/com.android.incallui.InCallActivity: +1s13ms
+01-02 02:06:52.061 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:06:54.128 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:06:56.296 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:06:56.343 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:07:01.248 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:07:02.955 I/Choreographer( 4722): Skipped 36 frames!  The application may be doing too much work on its main thread.
+01-02 02:07:11.896 I/Telecom ( 1967): Event: RecordEntry TC@7: REQUEST_REJECT, com.lurveta.nexa: TSI.eC@AlQ
+01-02 02:07:12.373 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:07:13.159 I/Choreographer( 4722): Skipped 39 frames!  The application may be doing too much work on its main thread.
+01-02 02:07:17.796 W/AppOps  ( 1967): Noting op not finished: uid 10146 pkg com.lurveta.nexa code 27 time=1798855631909 duration=0
+01-02 02:07:23.605 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:07:23.612 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:07:28.410 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:07:42.182 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:07:42.956 I/Choreographer( 4722): Skipped 32 frames!  The application may be doing too much work on its main thread.
+01-02 02:07:43.307 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN flg=0x10040000 cmp=com.android.dialer/com.android.incallui.InCallActivity (has extras)} from uid 10106
+01-02 02:07:44.557 I/Choreographer( 4088): Skipped 31 frames!  The application may be doing too much work on its main thread.
+01-02 02:07:44.588 I/ActivityTaskManager( 1967): Displayed com.android.dialer/com.android.incallui.InCallActivity: +1s260ms
+01-02 02:07:44.927 I/Choreographer( 4722): Skipped 53 frames!  The application may be doing too much work on its main thread.
+01-02 02:07:50.119 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:07:52.305 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:07:53.278 W/ActivityManager( 1967): Slow operation: 58ms so far, now at getContentProviderImpl: after updateLruProcess
+01-02 02:07:53.278 W/ActivityManager( 1967): Slow operation: 59ms so far, now at getContentProviderImpl: before updateOomAdj
+01-02 02:07:53.321 W/ActivityManager( 1967): Slow operation: 101ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:07:53.321 W/ActivityManager( 1967): Slow operation: 102ms so far, now at getContentProviderImpl: done!
+01-02 02:07:53.347 W/system_server( 1967): Long monitor contention with owner Binder:1967_17 (3326) at android.app.ContentProviderHolder com.android.server.am.ActivityManagerService.getContentProviderImpl(android.app.IApplicationThread, java.lang.String, android.os.IBinder, int, java.lang.String, java.lang.String, boolean, int)(ActivityManagerService.java:6714) waiters=0 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 106ms
+01-02 02:07:54.416 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:07:54.421 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:07:59.696 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:08:06.351 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:08:07.719 I/Choreographer( 4722): Skipped 45 frames!  The application may be doing too much work on its main thread.
+01-02 02:08:18.335 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:08:18.343 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:08:23.211 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:08:32.307 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:08:33.342 I/Choreographer( 4722): Skipped 34 frames!  The application may be doing too much work on its main thread.
+01-02 02:08:33.484 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN flg=0x10040000 cmp=com.android.dialer/com.android.incallui.InCallActivity (has extras)} from uid 10106
+01-02 02:08:34.520 I/ActivityTaskManager( 1967): Displayed com.android.dialer/com.android.incallui.InCallActivity: +990ms
+01-02 02:08:34.903 I/Choreographer( 4722): Skipped 30 frames!  The application may be doing too much work on its main thread.
+01-02 02:08:40.197 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:08:42.775 W/system_server( 1967): Long monitor contention with owner Binder:1967_15 (3186) at int com.android.server.am.ActivityManagerService.bindIsolatedService(android.app.IApplicationThread, android.os.IBinder, android.content.Intent, java.lang.String, android.app.IServiceConnection, int, java.lang.String, java.lang.String, int)(ActivityManagerService.java:14067) waiters=0 in android.content.Intent com.android.server.am.ActivityManagerService.registerReceiver(android.app.IApplicationThread, java.lang.String, android.content.IIntentReceiver, android.content.IntentFilter, java.lang.String, int, int) for 241ms
+01-02 02:08:42.779 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:08:43.176 W/ActivityManager( 1967): Slow operation: 94ms so far, now at getContentProviderImpl: after updateLruProcess
+01-02 02:08:43.176 W/ActivityManager( 1967): Slow operation: 94ms so far, now at getContentProviderImpl: before updateOomAdj
+01-02 02:08:43.274 W/ActivityManager( 1967): Slow operation: 193ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:08:43.274 W/ActivityManager( 1967): Slow operation: 193ms so far, now at getContentProviderImpl: done!
+01-02 02:08:43.960 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:08:44.181 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:08:49.086 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:08:58.736 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:08:59.658 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN flg=0x10040000 cmp=com.android.dialer/com.android.incallui.InCallActivity (has extras)} from uid 10106
+01-02 02:09:00.757 I/ActivityTaskManager( 1967): Displayed com.android.dialer/com.android.incallui.InCallActivity: +1s85ms
+01-02 02:09:01.174 I/Choreographer( 4722): Skipped 31 frames!  The application may be doing too much work on its main thread.
+01-02 02:09:06.863 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:09:09.369 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:09:09.675 W/ActivityManager( 1967): Slow operation: 106ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:09:09.675 W/ActivityManager( 1967): Slow operation: 106ms so far, now at getContentProviderImpl: done!
+01-02 02:09:09.700 W/system_server( 1967): Long monitor contention with owner Binder:1967_16 (3315) at android.content.ComponentName com.android.server.am.ActivityManagerService$LocalService.startServiceInPackage(int, android.content.Intent, java.lang.String, boolean, java.lang.String, int, boolean)(ActivityManagerService.java:18235) waiters=2 in void com.android.server.am.ActivityManagerService$LocalService.scheduleAppGcs() for 132ms
+01-02 02:09:09.812 W/Looper  ( 1967): Slow dispatch took 158ms android.ui h=com.android.server.am.ActivityManagerService$UiHandler c=null m=31
+01-02 02:09:09.813 W/system_server( 1967): Long monitor contention with owner Binder:1967_1B (3370) at void com.android.server.am.ActivityManagerService.serviceDoneExecuting(android.os.IBinder, int, int, int)(ActivityManagerService.java:14111) waiters=3 in boolean com.android.server.am.ActivityManagerService.refContentProvider(android.os.IBinder, int, int) for 131ms
+01-02 02:09:10.659 I/ActivityTaskManager( 1967): START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+01-02 02:09:10.867 W/ActivityManager( 1967): Unable to start service Intent { act=android.service.appprediction.AppPredictionService cmp=com.google.android.as/com.google.android.apps.miphone.aiai.app.AiAiPredictionService } U=0: not found
+01-02 02:09:15.969 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:09:22.740 I/Telecom ( 1967): Event: RecordEntry TC@12: REQUEST_REJECT, com.lurveta.nexa: TSI.eC@A5Q
+01-02 02:09:22.913 W/BroadcastQueue( 1967): Permission Denial: receiving Intent { act=android.intent.action.PHONE_STATE flg=0x1000010 (has extras) } to ProcessRecord{68f302e 4722:com.lurveta.nexa/u0a146} (pid=4722, uid=10146) requires android.permission.READ_PRIVILEGED_PHONE_STATE due to sender android (uid 1000)
+01-02 02:09:23.285 W/ActivityManager( 1967): Slow operation: 63ms so far, now at getContentProviderImpl: after updateOomAdj
+01-02 02:09:23.285 W/ActivityManager( 1967): Slow operation: 63ms so far, now at getContentProviderImpl: done!
+01-02 02:09:23.829 I/Choreographer( 4722): Skipped 38 frames!  The application may be doing too much work on its main thread.
+01-02 02:09:28.068 W/AppOps  ( 1967): Noting op not finished: uid 10146 pkg com.lurveta.nexa code 27 time=1798855762741 duration=0
+01-02 02:09:32.060 I/ActivityManager( 1967): Killing 3959:com.android.providers.calendar/u0a60 (adj 985): empty #17
+01-02 02:09:34.990 I/ActivityManager( 1967): Killing 6840:com.google.android.youtube/u0a144 (adj 985): empty #17

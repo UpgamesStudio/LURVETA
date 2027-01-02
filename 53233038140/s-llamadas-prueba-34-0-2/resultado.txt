@@ -1,0 +1,29 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-prueba.apk sha256 4f5e4c22e810d0d667d806392faf62e148d21a67bc9728b1c404a94f8abe4bd5
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 2087
+oyendo: True
+  NO DESPERTÓ n001 coqui-es-css10 llamadas-limpio «Nexa.» 
+  NO DESPERTÓ n027 supertonic#4-aguda llamadas-tele «Oye, Nexa.» 
+  NO DESPERTÓ n033 coqui-es-css10-aguda llamadas-lejos «Oye, Nexa.» 
+  NO DESPERTÓ n039 supertonic#6-aguda llamadas-limpio «Hola, Nexa.» 
+  NO DESPERTÓ n045 supertonic#1-aguda llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n047 supertonic#3-grave llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n049 supertonic#5 llamadas-lejos «Hola, Nexa.» 
+  NO DESPERTÓ n061 supertonic#7 llamadas-tele «Nexa, pon una alarma a las seis.» 
+  NO DESPERTÓ n081 supertonic#6-aguda llamadas-tele «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n083 supertonic#8-grave llamadas-tele «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n089 supertonic#3-grave llamadas-lejos «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n095 coqui-es-css10-grave llamadas-limpio «Nexa, llama a mi mamá.» 
+  NO DESPERTÓ n137 coqui-es-css10-grave llamadas-tele «Nexa, por favor, sube el volumen.» 
+llamadas: 72 audios, despertó 59
+espera desde que termina el audio, ms: mediana 467, el 90 % antes de 1005, mínimo -1094, máximo 1333 (39 medidas)
+procesador usado por Nexa: 402 s en 1004 s
+memoria: TOTAL 228421 177668 24908 0 391380 757352 705630 47687
+  llamadas-limpio: 21 de 24
+  llamadas-tele: 17 de 24
+  llamadas-lejos: 21 de 24
+de su registro: ['02/01 02:16:35 oído por texto: 50 vistas en 0.2 h, 38 despertó · espera media 299 ms, el 10% más lento 607 ms · procesador 12 s · batería 100% → 100%']
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

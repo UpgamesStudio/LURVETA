@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">02/01 02:16:12 oído propio abre el micrófono
+02/01 02:16:16 oído propio: oyó nexa
+02/01 02:16:17 oído propio suelta el micrófono: pausa
+02/01 02:16:23 oído propio suelta el micrófono: pausa
+02/01 02:16:30 oído propio abre el micrófono
+02/01 02:16:34 oído propio: oyó nexa
+02/01 02:16:35 oído propio suelta el micrófono: pausa
+02/01 02:16:40 oído propio suelta el micrófono: pausa
+02/01 02:16:47 oído propio abre el micrófono
+02/01 02:16:52 oído propio: oyó nexa
+02/01 02:16:53 oído propio suelta el micrófono: pausa
+02/01 02:16:59 oído propio suelta el micrófono: pausa
+02/01 02:17:06 oído propio abre el micrófono
+02/01 02:17:09 oído propio: oyó nexa
+02/01 02:17:11 oído propio suelta el micrófono: pausa
+02/01 02:17:16 oído propio suelta el micrófono: pausa
+02/01 02:17:23 oído propio abre el micrófono
+02/01 02:17:27 oído por texto: 50 vistas en 0.2 h, 41 despertó · espera media 417 ms, el 10% más lento 681 ms · procesador 15 s · batería 100% → 100%
+02/01 02:17:27 oído propio: oyó nexa
+02/01 02:17:29 oído propio suelta el micrófono: pausa
+02/01 02:17:34 oído propio abre el micrófono
+02/01 02:17:34 oído propio suelta el micrófono: pausa
+02/01 02:17:34 oído propio suelta el micrófono: pausa
+02/01 02:17:41 oído propio abre el micrófono
+02/01 02:17:44 oído propio: oyó nexa
+02/01 02:17:46 oído propio suelta el micrófono: pausa
+02/01 02:17:51 oído propio suelta el micrófono: pausa
+02/01 02:17:58 oído propio abre el micrófono
+02/01 02:18:11 oído propio: oyó nexa
+02/01 02:18:12 oído propio suelta el micrófono: pausa
+02/01 02:18:17 oído propio suelta el micrófono: pausa
+02/01 02:18:24 oído propio abre el micrófono
+02/01 02:18:42 oído propio: oyó nexa
+02/01 02:18:43 oído propio suelta el micrófono: pausa
+02/01 02:18:49 oído propio abre el micrófono
+02/01 02:18:49 oído propio suelta el micrófono: pausa
+02/01 02:18:49 oído propio suelta el micrófono: pausa
+02/01 02:18:55 oído propio abre el micrófono
+02/01 02:18:59 oído propio: oyó nexa
+02/01 02:19:01 oído propio suelta el micrófono: pausa
+02/01 02:19:06 oído propio abre el micrófono
+02/01 02:19:06 oído propio suelta el micrófono: pausa
+02/01 02:19:06 oído propio suelta el micrófono: pausa
+02/01 02:19:13 oído propio abre el micrófono
+02/01 02:19:16 oído propio: oyó nexa
+02/01 02:19:18 oído propio suelta el micrófono: pausa
+02/01 02:19:23 oído propio abre el micrófono
+02/01 02:19:23 oído propio suelta el micrófono: pausa
+02/01 02:19:23 oído propio suelta el micrófono: pausa
+02/01 02:19:30 oído propio abre el micrófono
+02/01 02:19:33 oído propio: oyó nexa
+02/01 02:19:35 oído propio suelta el micrófono: pausa
+02/01 02:19:36 oído propio suelta el micrófono: pausa
+02/01 02:19:43 oído propio abre el micrófono
+02/01 02:19:47 oído propio: oyó nexa
+02/01 02:19:48 oído propio suelta el micrófono: pausa
+02/01 02:19:50 oído propio suelta el micrófono: pausa
+02/01 02:19:57 oído propio abre el micrófono
+02/01 02:20:02 oído propio: oyó nexa
+02/01 02:20:04 oído propio suelta el micrófono: pausa
+02/01 02:20:09 oído propio abre el micrófono
+02/01 02:20:09 oído propio suelta el micrófono: pausa
+02/01 02:20:09 oído propio suelta el micrófono: pausa
+02/01 02:20:16 oído propio abre el micrófono
+02/01 02:20:21 oído propio: oyó nexa
+02/01 02:20:23 oído propio suelta el micrófono: pausa
+02/01 02:20:28 oído propio suelta el micrófono: pausa
+02/01 02:20:35 oído propio abre el micrófono
+02/01 02:20:47 oído propio: oyó nexa
+02/01 02:20:49 oído propio suelta el micrófono: pausa
+02/01 02:20:51 oído propio suelta el micrófono: pausa
+02/01 02:20:58 oído propio abre el micrófono
+02/01 02:21:03 oído propio: oyó nexa
+02/01 02:21:04 oído propio suelta el micrófono: pausa
+02/01 02:21:09 oído propio suelta el micrófono: pausa
+02/01 02:21:16 oído propio abre el micrófono
+02/01 02:21:20 oído propio: oyó nexa
+02/01 02:21:21 oído propio suelta el micrófono: pausa
+02/01 02:21:27 oído propio suelta el micrófono: pausa
+02/01 02:21:34 oído propio abre el micrófono</string>
+</map>

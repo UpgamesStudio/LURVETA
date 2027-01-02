@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">02/01 02:04:03 oído por texto: este celular puede (oido_texto_rapido)
+02/01 02:04:03 empieza el oído propio
+02/01 02:04:03 oído propio abre el micrófono
+02/01 02:04:04 oído por texto: Whisper listo
+02/01 02:05:03 oído propio oyendo · nivel medio 249 · abrió el micrófono 1 veces en la última hora
+02/01 02:06:03 oído propio oyendo · nivel medio 627 · abrió el micrófono 1 veces en la última hora
+02/01 02:07:03 oído propio oyendo · nivel medio 764 · abrió el micrófono 1 veces en la última hora
+02/01 02:08:04 oído propio oyendo · nivel medio 620 · abrió el micrófono 1 veces en la última hora
+02/01 02:09:04 oído propio oyendo · nivel medio 593 · abrió el micrófono 1 veces en la última hora
+02/01 02:10:04 oído propio oyendo · nivel medio 639 · abrió el micrófono 1 veces en la última hora
+02/01 02:11:04 oído propio oyendo · nivel medio 615 · abrió el micrófono 1 veces en la última hora
+02/01 02:12:04 oído propio oyendo · nivel medio 641 · abrió el micrófono 1 veces en la última hora
+02/01 02:13:04 oído propio oyendo · nivel medio 584 · abrió el micrófono 1 veces en la última hora
+02/01 02:14:04 oído propio oyendo · nivel medio 659 · abrió el micrófono 1 veces en la última hora
+02/01 02:15:04 oído propio oyendo · nivel medio 635 · abrió el micrófono 1 veces en la última hora
+02/01 02:16:04 oído propio oyendo · nivel medio 553 · abrió el micrófono 1 veces en la última hora
+02/01 02:17:04 oído propio oyendo · nivel medio 593 · abrió el micrófono 1 veces en la última hora
+02/01 02:18:04 oído propio oyendo · nivel medio 583 · abrió el micrófono 1 veces en la última hora
+02/01 02:19:04 oído propio oyendo · nivel medio 631 · abrió el micrófono 1 veces en la última hora
+02/01 02:20:05 oído propio oyendo · nivel medio 696 · abrió el micrófono 1 veces en la última hora
+02/01 02:21:05 oído propio oyendo · nivel medio 633 · abrió el micrófono 1 veces en la última hora
+02/01 02:22:05 oído propio oyendo · nivel medio 646 · abrió el micrófono 1 veces en la última hora
+02/01 02:23:05 oído propio oyendo · nivel medio 709 · abrió el micrófono 1 veces en la última hora
+02/01 02:24:05 oído propio oyendo · nivel medio 545 · abrió el micrófono 1 veces en la última hora
+02/01 02:25:05 oído propio oyendo · nivel medio 750 · abrió el micrófono 1 veces en la última hora
+02/01 02:26:05 oído propio oyendo · nivel medio 638 · abrió el micrófono 1 veces en la última hora</string>
+</map>

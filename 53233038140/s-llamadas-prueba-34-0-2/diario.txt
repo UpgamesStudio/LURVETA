@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="oido_diario">02/01 02:16:19 oído propio: oyó nexa
+02/01 02:16:20 oído propio suelta el micrófono: pausa
+02/01 02:16:25 oído propio suelta el micrófono: pausa
+02/01 02:16:32 oído propio abre el micrófono
+02/01 02:16:35 oído por texto: 50 vistas en 0.2 h, 38 despertó · espera media 299 ms, el 10% más lento 607 ms · procesador 12 s · batería 100% → 100%
+02/01 02:16:35 oído propio: oyó nexa
+02/01 02:16:37 oído propio suelta el micrófono: pausa
+02/01 02:16:42 oído propio suelta el micrófono: pausa
+02/01 02:16:49 oído propio abre el micrófono
+02/01 02:16:53 oído propio: oyó nexa
+02/01 02:16:55 oído propio suelta el micrófono: pausa
+02/01 02:17:00 oído propio suelta el micrófono: pausa
+02/01 02:17:07 oído propio abre el micrófono
+02/01 02:17:10 oído propio: oyó nexa
+02/01 02:17:12 oído propio suelta el micrófono: pausa
+02/01 02:17:16 oído propio abre el micrófono
+02/01 02:17:21 oído propio: oyó nexa
+02/01 02:17:23 oído propio suelta el micrófono: pausa
+02/01 02:17:28 oído propio suelta el micrófono: pausa
+02/01 02:17:35 oído propio abre el micrófono
+02/01 02:17:40 oído propio: oyó nexa
+02/01 02:17:42 oído propio suelta el micrófono: pausa
+02/01 02:17:47 oído propio suelta el micrófono: pausa
+02/01 02:17:54 oído propio abre el micrófono
+02/01 02:17:59 oído propio: oyó nexa
+02/01 02:18:00 oído propio suelta el micrófono: pausa
+02/01 02:18:06 oído propio abre el micrófono
+02/01 02:18:06 oído propio suelta el micrófono: pausa
+02/01 02:18:06 oído propio suelta el micrófono: pausa
+02/01 02:18:12 oído propio abre el micrófono
+02/01 02:18:17 oído propio: oyó nexa
+02/01 02:18:18 oído propio suelta el micrófono: pausa
+02/01 02:18:24 oído propio suelta el micrófono: pausa
+02/01 02:18:30 oído propio abre el micrófono
+02/01 02:18:34 oído propio: oyó nexa
+02/01 02:18:35 oído propio suelta el micrófono: pausa
+02/01 02:18:41 oído propio suelta el micrófono: pausa
+02/01 02:18:47 oído propio abre el micrófono
+02/01 02:18:51 oído propio: oyó nexa
+02/01 02:18:53 oído propio suelta el micrófono: pausa
+02/01 02:18:58 oído propio abre el micrófono
+02/01 02:18:58 oído propio suelta el micrófono: pausa
+02/01 02:18:58 oído propio suelta el micrófono: pausa
+02/01 02:19:05 oído propio abre el micrófono
+02/01 02:19:08 oído propio: oyó nexa
+02/01 02:19:10 oído propio suelta el micrófono: pausa
+02/01 02:19:12 oído propio abre el micrófono
+02/01 02:19:12 oído propio suelta el micrófono: pausa
+02/01 02:19:12 oído propio suelta el micrófono: pausa
+02/01 02:19:18 oído propio abre el micrófono
+02/01 02:19:22 oído propio: oyó nexa
+02/01 02:19:23 oído propio suelta el micrófono: pausa
+02/01 02:19:25 oído propio suelta el micrófono: pausa
+02/01 02:19:31 oído propio abre el micrófono
+02/01 02:19:35 oído propio: oyó nexa
+02/01 02:19:37 oído propio suelta el micrófono: pausa
+02/01 02:19:42 oído propio suelta el micrófono: pausa
+02/01 02:19:49 oído propio abre el micrófono
+02/01 02:19:54 oído propio: oyó nexa
+02/01 02:19:56 oído propio suelta el micrófono: pausa
+02/01 02:19:58 oído propio abre el micrófono
+02/01 02:19:58 oído propio suelta el micrófono: pausa
+02/01 02:19:58 oído propio suelta el micrófono: pausa
+02/01 02:20:04 oído propio abre el micrófono
+02/01 02:20:10 oído propio: oyó nexa
+02/01 02:20:11 oído propio suelta el micrófono: pausa
+02/01 02:20:13 oído propio suelta el micrófono: pausa
+02/01 02:20:19 oído propio abre el micrófono
+02/01 02:20:31 oído propio: oyó nexa
+02/01 02:20:33 oído propio suelta el micrófono: pausa
+02/01 02:20:34 oído propio suelta el micrófono: pausa
+02/01 02:20:41 oído propio abre el micrófono
+02/01 02:20:45 oído propio: oyó nexa
+02/01 02:20:46 oído propio suelta el micrófono: pausa
+02/01 02:20:52 oído propio suelta el micrófono: pausa
+02/01 02:20:59 oído propio abre el micrófono
+02/01 02:21:02 oído propio: oyó nexa
+02/01 02:21:04 oído propio suelta el micrófono: pausa
+02/01 02:21:09 oído propio suelta el micrófono: pausa
+02/01 02:21:16 oído propio abre el micrófono</string>
+</map>

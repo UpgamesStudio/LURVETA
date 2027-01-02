@@ -1,0 +1,12 @@
+ACTIVITY MANAGER PROCESS EXIT INFO (dumpsys activity exit-info)
+Last Timestamp of Persistence Into Persistent Storage: 1970-01-01 00:00:00.000
+  package: com.lurveta.nexa
+    Historical Process Exit for uid=10174
+        ApplicationExitInfo #0:
+          timestamp=2027-01-02 02:06:08.070 pid=7142 realUid=99000 packageUid=10174 definingUid=10123 user=0
+          process=com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0 reason=13 (OTHER KILLS BY SYSTEM) subreason=17 (ISOLATED NOT NEEDED) status=0
+          importance=300 pss=41MB rss=138MB description=isolated not needed state=empty trace=null
+        ApplicationExitInfo #1:
+          timestamp=2027-01-02 02:06:08.068 pid=4505 realUid=10174 packageUid=10174 definingUid=10174 user=0
+          process=com.lurveta.nexa reason=10 (USER REQUESTED) subreason=21 (FORCE STOP) status=0
+          importance=100 pss=170MB rss=314MB description=stop com.lurveta.nexa due to from pid 8115 state=empty trace=null

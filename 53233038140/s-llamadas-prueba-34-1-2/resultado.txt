@@ -1,0 +1,32 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-prueba.apk sha256 4f5e4c22e810d0d667d806392faf62e148d21a67bc9728b1c404a94f8abe4bd5
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3549
+oyendo: True
+  NO DESPERTÓ n008 supertonic#6-grave llamadas-tele «Nexa.» 
+  NO DESPERTÓ n012 coqui-es-css10-aguda llamadas-tele «Nexa.» 
+  NO DESPERTÓ n018 supertonic#5-aguda llamadas-lejos «Nexa.» 
+  NO DESPERTÓ n022 coqui-es-css10 llamadas-limpio «Oye, Nexa.» 
+  NO DESPERTÓ n026 supertonic#3-grave llamadas-tele «Oye, Nexa.» 
+  NO DESPERTÓ n030 supertonic#7-aguda llamadas-tele «Oye, Nexa.» 
+  NO DESPERTÓ n036 supertonic#2-aguda llamadas-lejos «Oye, Nexa.» 
+  NO DESPERTÓ n048 supertonic#4-aguda llamadas-tele «Hola, Nexa.» 
+  NO DESPERTÓ n054 coqui-es-css10-aguda llamadas-lejos «Hola, Nexa.» 
+  NO DESPERTÓ n064 coqui-es-css10 llamadas-tele «Nexa, pon una alarma a las seis.» 
+  NO DESPERTÓ n078 supertonic#3-aguda llamadas-limpio «Oiga, Nexa, ¿qué tengo hoy?» 
+  NO DESPERTÓ n096 supertonic#0-aguda llamadas-limpio «Nexa, llama a mi mamá.» 
+  NO DESPERTÓ n116 coqui-es-css10-grave llamadas-tele «Ey, Nexa.» 
+  NO DESPERTÓ n120 supertonic#3-aguda llamadas-tele «Ey, Nexa.» 
+  NO DESPERTÓ n122 supertonic#5-grave llamadas-lejos «Ey, Nexa.» 
+  NO DESPERTÓ n138 supertonic#0-aguda llamadas-tele «Nexa, por favor, sube el volumen.» 
+llamadas: 72 audios, despertó 56
+espera desde que termina el audio, ms: mediana 531, el 90 % antes de 1068, mínimo -1230, máximo 1203 (38 medidas)
+procesador usado por Nexa: 406 s en 1040 s
+memoria: TOTAL 230524 179276 25012 0 394492 755227 705525 45317
+  llamadas-limpio: 21 de 24
+  llamadas-tele: 15 de 24
+  llamadas-lejos: 20 de 24
+de su registro: ['02/01 02:17:27 oído por texto: 50 vistas en 0.2 h, 41 despertó · espera media 417 ms, el 10% más lento 681 ms · procesador 15 s · batería 100% → 100%']
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0

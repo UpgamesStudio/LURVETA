@@ -1,0 +1,83 @@
+Android 14 · página 4096 · procesador avx2 fma f16c bmi2
+cuarto: registrada: 0 pista: 1
+archivo nueva-prueba.apk sha256 4f5e4c22e810d0d667d806392faf62e148d21a67bc9728b1c404a94f8abe4bd5
+instala: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2
+app que llama: All files should be loaded. Notifying the device.
+abre: Status: ok TotalTime: 2459
+oyendo: True
+ventanas de Nexa antes: ['com.lurveta.nexa', 'com.lurveta.nexa']
+== desbloqueado, rechazar con el dedo
+  a-desbloqueado: mCallState=1
+Failed to write while dumping service telephony.registry: Broken pipe
+MAL  la rechaza
+BIEN desbloqueado: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN desbloqueado: Nexa vuelve a oír
+== en otra app
+  b-otra-app: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN la rechaza
+BIEN en otra app: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN en otra app: Nexa vuelve a oír
+== la misma persona insiste tres veces seguidas
+  c-insiste-0: mCallState=0
+  c-insiste-1: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+  c-insiste-2: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN insiste tres veces: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN insiste tres veces: Nexa vuelve a oír
+== contestar «no» con la voz
+   mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+  la voz la rechazó
+BIEN contestar no con la voz: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN contestar no con la voz: Nexa vuelve a oír
+== el que llama cuelga
+  cuelga a los 0.5 s: a los 5 s sobra []
+  cuelga a los 1 s: a los 5 s sobra []
+  cuelga a los 1.5 s: a los 5 s sobra []
+  cuelga a los 3 s: a los 5 s sobra []
+  cuelga a los 6 s: a los 5 s sobra []
+  cuelga a los 12 s: a los 5 s sobra []
+BIEN el que llama cuelga: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN el que llama cuelga: Nexa vuelve a oír
+== contestada a mano apenas entra
+   mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe micrófono: []
+BIEN quedó contestada
+BIEN durante la llamada Nexa no graba
+  ventanas ['com.lurveta.nexa', 'com.lurveta.nexa']
+BIEN contestada a mano: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN contestada a mano: Nexa vuelve a oír
+== contestada con el botón de Nexa
+   mCallState=2
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN la contesta
+BIEN durante la llamada Nexa no graba
+BIEN contestada con Nexa: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN contestada con Nexa: Nexa vuelve a oír
+== llamada de WhatsApp (app de mentira)
+MAL  WhatsApp: la rechaza
+BIEN WhatsApp rechazada: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN WhatsApp rechazada: Nexa vuelve a oír
+BIEN WhatsApp, cuelga el que llama: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN WhatsApp, cuelga el que llama: Nexa vuelve a oír
+== bloqueado
+  j-bloqueado-apagada: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN bloqueado, pantalla apagada: la rechaza
+BIEN bloqueado, pantalla apagada: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+  oye bloqueado: True
+  j-bloqueado-encendida: mCallState=0
+Failed to write while dumping service telephony.registry: Broken pipe
+BIEN bloqueado, pantalla encendida: la rechaza
+BIEN bloqueado, pantalla encendida: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+  oye bloqueado: True
+BIEN bloqueado, perdida: a los 20 s no queda nada de Nexa en la pantalla (sobra [])
+BIEN al desbloquear no hay nada pegado (sobra [])
+BIEN al desbloquear, Nexa oye
+== después de todo, la llaman por su nombre
+BIEN despierta 5 de 6
+BIEN caídas de Nexa: 0
+MAL  Nexa no se cierra sola: 1
+  cierre: 2027-01-02 02:04:11.286 12 (DEPENDENCY DIED) 0 (UNKNOWN) · depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)

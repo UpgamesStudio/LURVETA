@@ -1,0 +1,30 @@
+Android 15 · página 4096 · procesador avx2 fma f16c bmi2
+archivo vieja-prueba.apk sha256 925139139c43771945de609db2f3030b401659799161e7b8ce021b728e1340ca
+instala: Success · versionCode=22 minSdk=24 targetSdk=36 versionName=0.7.1 Failed to write while dumping service package: Broken pipe
+abre: Status: ok TotalTime: 3060
+encima, nueva-prueba.apk sha256 4f5e4c22e810d0d667d806392faf62e148d21a67bc9728b1c404a94f8abe4bd5: Success · versionCode=23 minSdk=24 targetSdk=36 versionName=0.7.2 Failed to write while dumping service package: Broken pipe
+BIEN no se pierde ningún dato guardado (11 archivos; faltan {})
+  valores que cambiaron: {}
+BIEN la marca sigue
+BIEN los mismos 19 permisos
+BIEN siguen la accesibilidad y el acceso a los avisos
+BIEN el servicio de accesibilidad vuelve solo, sin abrir la app
+BIEN y oye sin abrir la app
+abre: Status: ok TotalTime: 1755
+BIEN abre y no se cae (caídas 0)
+  su registro: ['02/01 02:04:27 oído propio: vuelve a llegar sonido', '02/01 02:04:29 oído propio suelta el micrófono: pausa', '02/01 02:04:30 oído propio suelta el micrófono: pausa', '02/01 02:04:33 oído propio abre el micrófono', '02/01 02:04:38 oído propio: solo llegan ceros (Android le da silencio)</string>']
+  pantallas: 7
+BIEN pantalla ApoyoActivity: sin caída · mCurrentFocus=Window{827fcf1 u0 com.lurveta.nexa/com.lurveta.nexa.ApoyoActivity} 
+BIEN pantalla CamaraNexa: sin caída · mCurrentFocus=Window{d0ba9a u0 com.google.android.apps.nexuslauncher/com.google. 
+BIEN pantalla CreacionActivity: sin caída · mCurrentFocus=Window{c1fe080 u0 com.lurveta.nexa/com.lurveta.nexa.CreacionActivi 
+BIEN pantalla MainActivity: sin caída · mCurrentFocus=Window{bd49400 u0 com.lurveta.nexa/com.lurveta.nexa.MainActivity}  
+BIEN pantalla CamaraManoActivity: sin caída · mCurrentFocus=Window{a397309 u0 com.lurveta.nexa/com.lurveta.os.CamaraManoActivi 
+BIEN pantalla InicioActivity: sin caída · mCurrentFocus=Window{55bb84 u0 com.lurveta.nexa/com.lurveta.os.InicioActivity} F 
+BIEN pantalla SeguroActivity: sin caída · mCurrentFocus=Window{ddbe779 u0 com.lurveta.nexa/com.lurveta.os.SeguroActivity}  
+== recién instalada, sin permisos ni ajustes
+instala: Success
+abre: Status: ok TotalTime: 1407
+BIEN recién instalada abre y sigue abierta un minuto
+  clases o bibliotecas que no abren: [' 3194  3194 D nativeloader: Load libtensorflowlite_jni_gms_client.so using ns clns-7 from class loader (caller=/data/app/~~M9AWGeO-OgMuDsaJxi0AMA==/com.lurveta.nexa-m1gL6SngMTRHqaP-32XjcQ==/base.apk): ', ' 4486  4486 D nativeloader: Load libtensorflowlite_jni_gms_client.so using ns clns-7 from class loader (caller=/data/app/~~M9AWGeO-OgMuDsaJxi0AMA==/com.lurveta.nexa-m1gL6SngMTRHqaP-32XjcQ==/base.apk): ', ' 4662  4662 D nativeloader: Load libtensorflowlite_jni_gms_client.so using ns clns-7 from class loader (caller=/data/app/~~9gD80aSTheVYl9bivda9ug==/com.lurveta.nexa-DdkVIILfZFmbresATNwbFg==/base.apk): ']
+BIEN caídas de Nexa: 0
+BIEN Nexa no se cierra sola: 0
